@@ -332,6 +332,30 @@ body.auth-locked>header,body.auth-locked>.wrap,body.auth-locked>footer{display:n
 #authScreen button{width:100%;margin-top:18px;min-height:46px}
 #authMessage{font-size:13px;color:#b91c1c;min-height:20px;margin-top:10px}
 #logoutBtn{margin-inline-start:6px}
+
+/* Corporate dashboard refinement */
+
+.dashboard-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:24px 28px;margin:0 0 18px;border-radius:17px;background:linear-gradient(115deg,#0f172a 0%,#1e3a4b 72%,#0f766e 100%);color:#fff;box-shadow:0 9px 24px rgba(15,23,42,.12)}
+.dashboard-hero h1{font-size:22px;margin:7px 0 5px;color:#fff}.dashboard-hero p{font-size:13px;color:#cbd5e1;margin:0}.hero-kicker{font-size:10px;letter-spacing:1.5px;color:#5eead4;font-weight:800}.hero-mark{text-align:center;border:1px solid rgba(94,234,212,.35);background:rgba(255,255,255,.06);border-radius:13px;padding:12px 18px;min-width:145px}.hero-mark strong{display:block;font-size:30px;line-height:1.1;color:#5eead4}.hero-mark span{display:block;font-size:9px;letter-spacing:1px;color:#cbd5e1;margin-top:5px}
+@media(max-width:600px){.dashboard-hero{padding:18px;gap:10px}.dashboard-hero h1{font-size:18px}.hero-mark{min-width:88px;padding:9px}.hero-mark strong{font-size:23px}.hero-mark span{font-size:7px}}
+
+.top{max-width:1120px}
+.wrap{max-width:1120px;padding:22px 20px 54px}
+header{padding:18px 22px}
+.brand{font-size:24px}
+#prototypeNotice{border-radius:12px;border-inline-start:4px solid #d97706;box-shadow:0 2px 8px rgba(15,23,42,.035)}
+.tabs{gap:10px;padding-bottom:14px}
+.tabs button{padding:11px 18px;border-radius:10px}
+.card{padding:22px;margin-bottom:17px;border-radius:15px}
+h2{font-size:19px}
+.grid{gap:15px}
+.report{padding:17px 18px;border-radius:12px;transition:box-shadow .18s ease,transform .18s ease}
+.report:hover{box-shadow:0 7px 18px rgba(15,23,42,.08);transform:translateY(-1px)}
+#historyView .card{min-height:260px}
+#search{margin:8px 0 14px}
+footer{max-width:1120px;margin:auto}
+@media(max-width:700px){.top{align-items:flex-start}.wrap{padding:13px 11px 42px}.card{padding:15px}.brand{font-size:20px}header{padding:14px 12px}}
+
 </style></head>
 <body class="auth-locked">
 <div id="authScreen">
@@ -363,6 +387,12 @@ body.auth-locked>header,body.auth-locked>.wrap,body.auth-locked>footer{display:n
     <span>💡</span>
     <span>التقارير تُحفظ في الأرشيف الخاص على GitHub، ويمكن للمستخدمين المصرّح لهم الوصول إليها من أجهزتهم بعد تسجيل الدخول.</span>
   </div>
+
+
+  <section class="dashboard-hero" aria-label="F16 overview">
+    <div><span class="hero-kicker">FACILITY MANAGEMENT · F16</span><h1>إدارة تسليم واستلام الشيفت</h1><p>سجل موحّد لمتابعة الأعمال التشغيلية، الأعطال، والملاحظات بين الشيفتات.</p></div>
+    <div class="hero-mark"><strong>F16</strong><span>DIGITAL HANDOVER</span></div>
+  </section>
 
   <div class="tabs no-print" id="tabs">
     <button class="active" onclick="showTab('form')" id="tabForm">📝 تقرير جديد</button>
@@ -609,7 +639,33 @@ async function exportReport(id) {
     setTimeout(()=>w.print(),500);
   } catch (error) { alert((lang==='ar'?'تعذر تجهيز التقرير: ':'Could not prepare report: ') + error.message); }
 }
-function reportHTML(r,print=false){let esc=s=>String(s||'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let list=(arr,fn)=>arr?.length?'<ul>'+arr.map(x=>'<li>'+fn(x)+'</li>').join('')+'</ul>':'—';return `<!doctype html><html dir="rtl"><meta charset="utf-8"><title>F16 Handover ${esc(r.date)}</title><style>body{font-family:Arial;margin:25px;color:#17243d}h1{background:#17243d;color:white;padding:16px}h2{color:#128b8b;border-bottom:1px solid #ccc;padding-bottom:6px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccd3dc;padding:8px;text-align:right}small{color:#667085}@media print{button{display:none}}</style><h1>F16 | Facility Management Handover Report</h1><p>التاريخ: ${esc(r.date)} | الشيفت: ${esc(r.shift)} | الحالة: ${esc(r.building)}</p><p>المسلّم: ${esc(r.sender)} | المستلم: ${esc(r.receiver)}</p><h2>1. Completed Tasks & Activities</h2>${list(r.tasks,esc)}<h2>2. Building & Operational Status</h2><p>الشكاوى: ${esc(r.complaints)} — ${esc(r.complaintDetails)}</p><p>أعطال التشغيل: ${esc(r.ops)} — ${esc(r.opsDetails)}</p><table><tr><th>System</th><th>Status</th><th>Remarks</th></tr>${r.systems.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.status)}</td><td>${esc(x.note)}</td></tr>`).join('')}</table><h3>Workforce</h3>${list(r.workforce,x=>esc(x.sector)+': '+esc(x.details))}<h2>3. Maintenance Logs & Snags</h2>${list(r.snags,x=>esc(x.description)+' | '+esc(x.priority)+' | Ticket: '+esc(x.ticket)+' | '+esc(x.reported)+' | '+esc(x.response))}<h2>4. Pending & Follow-up Actions</h2>${list(r.followups,x=>esc(x.description)+' — '+esc(x.status))}<h2>5. Escalation & Risks</h2><p>${esc(r.escalation)} — ${esc(r.riskDetails)}</p><h2>6. Handover & Sign-off</h2><p>المسلّم: ${esc(r.signSender)} | المستلم: ${esc(r.signReceiver)}</p><small>Submitted: ${esc(new Date(r.submittedAt).toLocaleString())}</small><p><button onclick="window.print()">Print / Save as PDF</button></p></html>`}
+function reportHTML(r,print=false){
+  const esc = value => String(value == null || value === '' ? '—' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const arr = value => Array.isArray(value) ? value : [];
+  const section = (number,title,content) => '<section class="section"><h2><span>'+number+'</span>'+title+'</h2>'+content+'</section>';
+  const list = (items,render) => arr(items).length ? '<ul class="clean-list">'+arr(items).map(x=>'<li>'+render(x)+'</li>').join('')+'</ul>' : '<p class="empty">لا توجد بيانات مسجلة / No entries recorded</p>';
+  const table = (headers,rows) => '<div class="table-wrap"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="'+headers.length+'" class="empty">لا توجد بيانات / No data</td></tr>')+'</tbody></table></div>';
+  const meta = (label,value) => '<div class="meta-cell"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>';
+  const systems = arr(r.systems).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.note)+'</td></tr>');
+  const workforce = arr(r.workforce).map(x=>'<tr><td>'+esc(x.sector)+'</td><td>'+esc(x.details)+'</td></tr>');
+  const snags = arr(r.snags).map(x=>'<tr><td>'+esc(x.description)+'</td><td>'+esc(x.priority)+'</td><td>'+esc(x.ticket)+'</td><td>'+esc(x.reported)+'</td><td>'+esc(x.response)+'</td></tr>');
+  const followups = arr(r.followups).map(x=>'<tr><td>'+esc(x.description)+'</td><td>'+esc(x.status)+'</td></tr>');
+  const submitted = r.submittedAt ? new Date(r.submittedAt) : null;
+  const submittedText = submitted && !isNaN(submitted.getTime()) ? submitted.toLocaleString() : '—';
+  const title = 'F16 | Facility Management Handover Report';
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>'+
+  '*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#17243b;font-family:Tahoma,Arial,sans-serif;line-height:1.55}.sheet{max-width:900px;margin:28px auto;background:#fff;padding:34px 38px;box-shadow:0 8px 35px rgba(15,23,42,.10)}.masthead{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:4px solid #0d9488;padding-bottom:18px}.brand{font-size:25px;font-weight:900;letter-spacing:.5px;color:#0f172a}.brand small{display:block;font-size:11px;letter-spacing:1.8px;color:#0d9488;margin-top:3px}.doc-label{text-align:left;color:#64748b;font-size:11px;letter-spacing:1px}.doc-label b{display:block;color:#0f172a;font-size:13px}.headline{margin:22px 0 16px}.headline h1{font-size:22px;margin:0;color:#0f172a}.headline p{margin:4px 0 0;color:#64748b;font-size:12px}.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0 24px}.meta-cell{border:1px solid #dbe3eb;border-radius:8px;padding:10px 12px;min-height:65px;background:#f8fafc}.meta-cell span{display:block;color:#64748b;font-size:10px;margin-bottom:4px}.meta-cell strong{font-size:13px;color:#17243b;overflow-wrap:anywhere}.section{margin:20px 0;break-inside:auto}.section h2{font-size:14px;margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid #dbe3eb;color:#0f766e;display:flex;align-items:center;gap:9px}.section h2 span{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:6px;background:#ccfbf1;color:#0f766e;font-size:11px}.clean-list{margin:0;padding:0 20px 0 0}.clean-list li{padding:4px 0;break-inside:avoid}.body-copy{margin:6px 0}.table-wrap{width:100%;overflow:visible}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#f1f5f9;color:#334155;font-weight:700}td,th{border:1px solid #dbe3eb;padding:8px 9px;text-align:right;vertical-align:top;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#fafcfd}.empty{color:#94a3b8;font-size:11px;margin:8px 0}.signatures{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.signature{border:1px solid #dbe3eb;border-radius:8px;padding:12px;min-height:88px}.signature b{display:block;font-size:11px;color:#64748b}.signature strong{display:block;margin-top:5px;font-size:13px}.signature i{display:block;border-bottom:1px solid #94a3b8;margin-top:25px}.footer{border-top:1px solid #dbe3eb;margin-top:26px;padding-top:10px;display:flex;justify-content:space-between;gap:12px;color:#64748b;font-size:9px}.print-actions{text-align:left;margin:20px 0}.print-actions button{border:0;border-radius:7px;padding:10px 18px;background:#0d9488;color:#fff;font-weight:700;cursor:pointer}@page{size:A4;margin:12mm}@media(max-width:650px){.sheet{margin:0;padding:20px 15px}.meta-grid{grid-template-columns:1fr 1fr}.masthead{align-items:flex-start}.brand{font-size:21px}.doc-label{font-size:9px}}@media print{body{background:#fff}.sheet{max-width:none;margin:0;padding:0;box-shadow:none}.print-actions{display:none!important}.section h2,thead{break-after:avoid}.table-wrap{overflow:visible}tr,.signature,.meta-cell{break-inside:avoid}.footer{position:static}}'+
+  '</style></head><body><main class="sheet"><header class="masthead"><div class="brand">F16 <span style="color:#0d9488">|</span> HANDOVER<small>FACILITY MANAGEMENT</small></div><div class="doc-label"><b>INTERNAL DOCUMENT</b>SHIFT HANDOVER RECORD</div></header>'+
+  '<div class="headline"><h1>تقرير تسليم واستلام الشيفت</h1><p>Shift Handover Report · إدارة المرافق والخدمات المساندة</p></div>'+
+  '<div class="meta-grid">'+meta('التاريخ / Date',r.date)+meta('الشيفت / Shift',r.shift)+meta('حالة المبنى / Building status',r.building)+meta('المسؤول المسلّم / Handed over by',r.sender)+meta('المسؤول المستلم / Received by',r.receiver)+meta('المسمى الوظيفي / Job title',r.jobTitle)+'</div>'+
+  section('01','الأعمال المنفذة / Completed Tasks',list(r.tasks,esc))+
+  section('02','حالة المبنى والتشغيل / Building & Operations','<p class="body-copy"><b>طلبات العميل والشكاوى:</b> '+esc(r.complaints)+' — '+esc(r.complaintDetails)+'</p><p class="body-copy"><b>أعطال التشغيل:</b> '+esc(r.ops)+' — '+esc(r.opsDetails)+'</p><h3>MEP & Safety Systems</h3>'+table(['النظام / System','الحالة / Status','ملاحظات / Remarks'],systems)+'<h3>القوى العاملة / Workforce</h3>'+table(['القطاع / Sector','العدد والملاحظات / Headcount & details'],workforce))+
+  section('03','أعطال وملاحظات الصيانة / Maintenance Snags',table(['الوصف / Description','الأولوية / Priority','رقم البلاغ / Ticket','الإبلاغ / Reported','الإجراء / Response'],snags))+
+  section('04','مهام الشيفت التالي / Next Shift Follow-ups',table(['المهمة / Action','الحالة / Status'],followups))+
+  section('05','المخاطر والتصعيد / Risks & Escalation','<p class="body-copy"><b>حالة التصعيد:</b> '+esc(r.escalation)+'</p><p class="body-copy">'+esc(r.riskDetails)+'</p>')+
+  section('06','تأكيد التسليم والاستلام / Handover Sign-off','<div class="signatures"><div class="signature"><b>المسؤول المسلّم / Handed over by</b><strong>'+esc(r.signSender)+'</strong><i></i></div><div class="signature"><b>المسؤول المستلم / Received by</b><strong>'+esc(r.signReceiver)+'</strong><i></i></div></div>')+
+  '<footer class="footer"><span>F16 Facility Management · Confidential / Internal Use</span><span>Submitted: '+esc(submittedText)+'</span></footer><div class="print-actions"><button onclick="window.print()">طباعة / Save as PDF</button></div></main></body></html>';
+}
 async function shareReport(id){let r=getReports().find(x=>x.id===id);if(!r)return;let textMsg=`F16 Handover Report
 Date: ${r.date}
 Shift: ${r.shift}
