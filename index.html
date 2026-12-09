@@ -657,8 +657,8 @@ async function renderUsers() {
         '<div class="row"><select aria-label="صلاحية ' + escapeHtml(u.username) + '" onchange="changeUserRole(\'' + encodeURIComponent(u.id) + '\',this.value)" ' + (!active ? 'disabled' : '') + '>' +
         '<option value="user" ' + (u.role !== 'admin' ? 'selected' : '') + '>مستخدم عادي</option>' +
         '<option value="admin" ' + (u.role === 'admin' ? 'selected' : '') + '>Admin</option></select>' +
-        '<button type="button" class="small" onclick="resetUserPassword(\\'' + encodeURIComponent(u.id) + '\\',\\'' + escapeHtml(u.username) + '\\')" ' + ((!active || isSelf) ? 'disabled title="متاح للحسابات النشطة الأخرى فقط"' : '') + '>تغيير كلمة المرور</button>' +
-        '<button type="button" class="small ' + (active ? 'danger' : '') + '" onclick="toggleUserActive(\\'' + encodeURIComponent(u.id) + '\\',' + (!active) + ')" ' + (isSelf ? 'disabled title="لا يمكن تعطيل حسابك الحالي"' : '') + '>' +
+        '<button type="button" class="small" onclick="resetUserPassword(\'' + encodeURIComponent(u.id) + '\',\'' + escapeHtml(u.username) + '\')" ' + ((!active || isSelf) ? 'disabled title="متاح للحسابات النشطة الأخرى فقط"' : '') + '>تغيير كلمة المرور</button>' +
+        '<button type="button" class="small ' + (active ? 'danger' : '') + '" onclick="toggleUserActive(\'' + encodeURIComponent(u.id) + '\',' + (!active) + ')" ' + (isSelf ? 'disabled title="لا يمكن تعطيل حسابك الحالي"' : '') + '>' +
         (active ? 'تعطيل الحساب' : 'تفعيل الحساب') + '</button></div></div>';
     }).join('') : '<p class="muted">لا توجد حسابات.</p>';
   } catch (error) {
