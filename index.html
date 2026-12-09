@@ -320,15 +320,41 @@ footer{text-align:center;color:#64748b;font-size:12px;padding:22px 12px}
   .card{break-inside:avoid;box-shadow:none;border-color:#cbd5e1}
   .progress{display:none}
 }
+
+/* Authentication gate */
+body.auth-locked>header,body.auth-locked>.wrap,body.auth-locked>footer{display:none!important}
+#authScreen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0f172a,#1e293b)}
+#authScreen .auth-card{width:min(100%,410px);background:#fff;border-radius:18px;padding:26px;box-shadow:0 18px 55px rgba(0,0,0,.28);color:#0f172a}
+#authScreen h1{margin:0 0 6px;font-size:25px;color:#0f172a}
+#authScreen .auth-sub{color:#64748b;font-size:13px;margin-bottom:22px}
+#authScreen label{display:block;font-weight:700;font-size:13px;margin:13px 0 6px}
+#authScreen input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;min-height:46px}
+#authScreen button{width:100%;margin-top:18px;min-height:46px}
+#authMessage{font-size:13px;color:#b91c1c;min-height:20px;margin-top:10px}
+#logoutBtn{margin-inline-start:6px}
 </style></head>
-<body>
+<body class="auth-locked">
+<div id="authScreen">
+  <div class="auth-card">
+    <h1>F16 <span style="color:#0d9488">|</span> HANDOVER</h1>
+    <div class="auth-sub">إدارة المرافق والخدمات المساندة · تسجيل الدخول</div>
+    <form id="authForm">
+      <label for="authUsername">اسم المستخدم</label>
+      <input id="authUsername" name="username" autocomplete="username" required>
+      <label for="authPassword">كلمة المرور</label>
+      <input id="authPassword" name="password" type="password" autocomplete="current-password" required>
+      <button id="authSubmit" type="submit">تسجيل الدخول</button>
+      <div id="authMessage" role="alert"></div>
+    </form>
+  </div>
+</div>
 <header>
   <div class="top">
     <div>
       <div class="brand">F16 <span style="color:#2dd4bf">|</span> HANDOVER <span class="brand-badge">v2</span></div>
       <div class="sub" id="subtitle">إدارة المرافق والخدمات المساندة</div>
     </div>
-    <button class="secondary small" id="langBtn" onclick="toggleLang()">English</button>
+    <button class="secondary small hidden" id="logoutBtn" type="button" onclick="logoutF16()">تسجيل الخروج</button>\n    <button class="secondary small" id="langBtn" onclick="toggleLang()">English</button>
   </div>
 </header>
 
@@ -514,4 +540,101 @@ Building: ${r.building}
 Open issues: ${r.snags.length}
 Follow-ups: ${r.followups.length}`;if(navigator.share){try{await navigator.share({title:'F16 Handover Report',text:textMsg})}catch(e){}}else{try{await navigator.clipboard.writeText(textMsg);alert(lang==='ar'?'تم نسخ ملخص التقرير. افتح WhatsApp والصقه.':'Report summary copied. Paste it into WhatsApp.')}catch{alert(textMsg)}}}
 $('date').value=new Date().toISOString().slice(0,10);buildStatic();addTask();addSnag();addFollowup();buildSteps();showStep(0);
-</script></body></html>
+
+/* F16 authentication: API session token is kept only in this tab session. */
+const F16_API = "https://f16-ho-api.abdallahafify2003.workers.dev";
+let f16CurrentUser = null;
+
+function setAuthMessage(message) {
+  const node = document.getElementById("authMessage");
+  if (node) node.textContent = message || "";
+}
+
+function showAuthenticated(user) {
+  f16CurrentUser = user;
+  document.body.classList.remove("auth-locked");
+  document.getElementById("authScreen").style.display = "none";
+  document.getElementById("logoutBtn").classList.remove("hidden");
+  const notice = document.getElementById("prototypeNotice");
+  if (notice) {
+    notice.textContent = "تنبيه: تسجيل الدخول مفعّل. حفظ التقارير والأرشيف ما زال محليًا على هذا الجهاز في هذه المرحلة.";
+  }
+}
+
+function showLogin() {
+  document.body.classList.add("auth-locked");
+  document.getElementById("authScreen").style.display = "grid";
+  document.getElementById("logoutBtn").classList.add("hidden");
+  f16CurrentUser = null;
+}
+
+async function checkF16Session() {
+  const token = sessionStorage.getItem("f16_session");
+  if (!token) {
+    showLogin();
+    return;
+  }
+  try {
+    const response = await fetch(F16_API + "/api/me", {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      sessionStorage.removeItem("f16_session");
+      showLogin();
+      return;
+    }
+    showAuthenticated(data.user);
+  } catch (error) {
+    showLogin();
+    setAuthMessage("تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.");
+  }
+}
+
+document.getElementById("authForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const button = document.getElementById("authSubmit");
+  const username = document.getElementById("authUsername").value.trim();
+  const password = document.getElementById("authPassword").value;
+  button.disabled = true;
+  button.textContent = "جارٍ التحقق...";
+  setAuthMessage("");
+  try {
+    const response = await fetch(F16_API + "/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      setAuthMessage(data.message === "Invalid username or password"
+        ? "اسم المستخدم أو كلمة المرور غير صحيحة."
+        : (data.message || "تعذر تسجيل الدخول."));
+      return;
+    }
+    sessionStorage.setItem("f16_session", data.token);
+    document.getElementById("authPassword").value = "";
+    showAuthenticated(data.user);
+  } catch (error) {
+    setAuthMessage("تعذر الاتصال بالخادم. حاول مرة أخرى.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "تسجيل الدخول";
+  }
+});
+
+async function logoutF16() {
+  const token = sessionStorage.getItem("f16_session");
+  if (token) {
+    try {
+      await fetch(F16_API + "/api/logout", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + token }
+      });
+    } catch (error) {}
+  }
+  sessionStorage.removeItem("f16_session");
+  showLogin();
+}
+checkF16Session();
+\n</script></body></html>
