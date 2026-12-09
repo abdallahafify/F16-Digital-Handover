@@ -361,7 +361,7 @@ body.auth-locked>header,body.auth-locked>.wrap,body.auth-locked>footer{display:n
 <div class="wrap">
   <div class="notice" id="prototypeNotice">
     <span>💡</span>
-    <span>نسخة أولية: تُحفظ التقارير على نفس الموبايل والمتصفح فقط. للمشاركة بين الموظفين والمدير من أجهزة مختلفة نحتاج ربط قاعدة بيانات آمنة في المرحلة التالية.</span>
+    <span>التقارير تُحفظ في الأرشيف الخاص على GitHub، ويمكن للمستخدمين المصرّح لهم الوصول إليها من أجهزتهم بعد تسجيل الدخول.</span>
   </div>
 
   <div class="tabs no-print" id="tabs">
@@ -490,7 +490,7 @@ body.auth-locked>header,body.auth-locked>.wrap,body.auth-locked>footer{display:n
   <section id="historyView" class="hidden">
     <div class="card">
       <h2 data-ar="سجل التقارير المحفوظة" data-en="Saved reports">سجل التقارير المحفوظة</h2>
-      <p class="muted" id="historyNote">التقارير محفوظة على هذا الجهاز فقط.</p>
+      <p class="muted" id="historyNote">جاري تحميل التقارير من الأرشيف...</p>
       <input id="search" placeholder="بحث بالتاريخ أو الشيفت أو الاسم / Search date, shift or name" oninput="renderHistory()">
       <div id="reports"></div>
     </div>
@@ -522,14 +522,93 @@ function val(id){return $(id).value}
 function selected(name){return document.querySelector(`[name="${name}"]:checked`)?.value||''}
 function getSelectedShifts(){return [...document.querySelectorAll('[name="shift"]:checked')].map(x=>x.value).join(' + ')}
 function collect(){return {id:Date.now(),created:new Date().toISOString(),date:val('date'),shift:getSelectedShifts(),sender:val('sender'),receiver:val('receiver'),jobTitle:val('jobTitle'),building:selected('building'),tasks:[...document.querySelectorAll('.taskVal')].map(x=>x.value).filter(Boolean),complaints:selected('complaints'),complaintDetails:val('complaintDetails'),ops:selected('ops'),opsDetails:val('opsDetails'),systems:systems.map((s,i)=>({name:s,status:selected('sys'+i),note:val('sysNote'+i)})),workforce:sectors.map((s,i)=>({sector:s,details:val('wf'+i)})),snags:[...document.querySelectorAll('.snag')].map(x=>({description:x.querySelector('.desc').value,priority:x.querySelector('.priority').value,ticket:x.querySelector('.ticket').value,reported:x.querySelector('.reported').value,response:x.querySelector('.response').value})),followups:[...document.querySelectorAll('.follow')].map(x=>({description:x.querySelector('.followDesc').value,status:x.querySelector('.followStatus').value})),escalation:selected('escalation'),riskDetails:val('riskDetails'),signSender:val('signSender'),signReceiver:val('signReceiver'),submittedAt:new Date().toISOString()}}
-function getReports(){try{return JSON.parse(localStorage.getItem('f16_reports')||'[]')}catch{return []}}
-function saveReports(a){localStorage.setItem('f16_reports',JSON.stringify(a))}
-$('handoverForm').addEventListener('submit',e=>{e.preventDefault();if(!getSelectedShifts()){alert(lang==='ar'?'يرجى اختيار شيفت واحد على الأقل':'Please select at least one shift');go(0);return}if(!$('confirm').checked)return;let r=collect();let a=getReports();a.unshift(r);saveReports(a);alert(lang==='ar'?'تم حفظ وإرسال التقرير على هذا الجهاز.':'Report saved and submitted on this device.');showTab('history');$('handoverForm').reset();$('date').value=new Date().toISOString().slice(0,10);$('tasks').innerHTML='';$('snags').innerHTML='';$('followups').innerHTML='';addTask();go(0)})
-function showTab(t){$('formView').classList.toggle('hidden',t!=='form');$('historyView').classList.toggle('hidden',t!=='history');$('tabForm').classList.toggle('active',t==='form');$('tabHistory').classList.toggle('active',t==='history');if(t==='history')renderHistory()}
-function renderHistory(){let q=($('search').value||'').toLowerCase();let a=getReports().filter(r=>(r.date+' '+r.shift+' '+r.sender+' '+r.receiver).toLowerCase().includes(q));$('reports').innerHTML=a.length?a.map(r=>`<div class="report"><strong>F16 · ${r.date} · <span class="pill">${r.shift}</span></strong><div class="meta">${r.sender} → ${r.receiver} · ${new Date(r.submittedAt).toLocaleString()}</div><div class="row"><button class="small" onclick="viewReport(${r.id})">${lang==='ar'?'عرض':'View'}</button><button class="small secondary" onclick="exportReport(${r.id})">PDF / Print</button><button class="small secondary" onclick="shareReport(${r.id})">${lang==='ar'?'مشاركة':'Share'}</button><button class="small danger" onclick="deleteReport(${r.id})">${lang==='ar'?'حذف':'Delete'}</button></div></div>`).join(''):'<p class="muted">لا توجد تقارير محفوظة / No saved reports</p>'}
-function deleteReport(id){if(confirm(lang==='ar'?'حذف التقرير؟':'Delete report?')){saveReports(getReports().filter(r=>r.id!==id));renderHistory()}}
-function viewReport(id){let r=getReports().find(x=>x.id===id);if(!r)return;let w=window.open('','_blank');w.document.write(reportHTML(r));w.document.close()}
-function exportReport(id){let r=getReports().find(x=>x.id===id);if(!r)return;let w=window.open('','_blank');w.document.write(reportHTML(r,true));w.document.close();w.focus();setTimeout(()=>w.print(),500)}
+let remoteReports = [];
+async function f16Api(path, options={}) {
+  const token = sessionStorage.getItem("f16_session");
+  if (!token) throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
+  const headers = { "Authorization": "Bearer " + token, ...(options.headers || {}) };
+  if (options.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+  const response = await fetch(F16_API + path, { ...options, headers });
+  let data = {};
+  try { data = await response.json(); } catch (error) {}
+  if (!response.ok || data.success === false) throw new Error(data.message || ("HTTP " + response.status));
+  return data;
+}
+$('handoverForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!getSelectedShifts()) { alert(lang==='ar'?'يرجى اختيار شيفت واحد على الأقل':'Please select at least one shift'); go(0); return; }
+  if (!$('confirm').checked) return;
+  const button = $('submit');
+  button.disabled = true;
+  button.textContent = lang==='ar' ? 'جارٍ حفظ التقرير...' : 'Saving report...';
+  try {
+    const report = collect();
+    await f16Api("/api/reports", { method:"POST", body:JSON.stringify({report}) });
+    alert(lang==='ar'?'تم حفظ التقرير بنجاح في الأرشيف الخاص.':'Report successfully saved to the private archive.');
+    $('handoverForm').reset();
+    $('date').value = new Date().toISOString().slice(0,10);
+    $('tasks').innerHTML=''; $('snags').innerHTML=''; $('followups').innerHTML='';
+    addTask(); addSnag(); addFollowup(); go(0);
+    await showTab('history');
+  } catch (error) {
+    alert((lang==='ar'?'فشل حفظ التقرير: ':'Could not save report: ') + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = '✓ حفظ وإرسال التقرير';
+  }
+});
+async function showTab(t) {
+  $('formView').classList.toggle('hidden',t!=='form');
+  $('historyView').classList.toggle('hidden',t!=='history');
+  $('tabForm').classList.toggle('active',t==='form');
+  $('tabHistory').classList.toggle('active',t==='history');
+  if(t==='history') await renderHistory();
+}
+async function renderHistory() {
+  const box = $('reports'), note = $('historyNote');
+  box.innerHTML = '<p class="muted">جاري تحميل التقارير...</p>';
+  try {
+    const data = await f16Api("/api/reports");
+    remoteReports = Array.isArray(data.reports) ? data.reports : [];
+    note.textContent = lang==='ar' ? 'التقارير المعروضة محفوظة في الأرشيف الخاص.' : 'Reports are stored in the private archive.';
+    const q = ($('search').value||'').toLowerCase();
+    const rows = remoteReports.filter(r => [r.shift_date,r.shift_type,r.created_by,r.sender,r.receiver].join(' ').toLowerCase().includes(q));
+    box.innerHTML = rows.length ? rows.map(r => {
+      const id = String(r.id || ''), date = r.shift_date || r.date || '—', shift = r.shift_type || r.shift || '—';
+      const created = r.created_at ? new Date(Number(r.created_at) * 1000).toLocaleString() : '';
+      return `<div class="report"><strong>F16 · ${escapeHtml(date)} · <span class="pill">${escapeHtml(shift)}</span></strong><div class="meta">${escapeHtml(r.created_by || '')} · ${escapeHtml(created)}</div><div class="row"><button class="small" onclick="viewReport('${encodeURIComponent(id)}')">${lang==='ar'?'عرض':'View'}</button><button class="small secondary" onclick="exportReport('${encodeURIComponent(id)}')">PDF / Print</button></div></div>`;
+    }).join('') : '<p class="muted">لا توجد تقارير محفوظة / No saved reports</p>';
+  } catch (error) {
+    note.textContent = lang==='ar' ? 'تعذر تحميل الأرشيف.' : 'Could not load archive.';
+    box.innerHTML = '<p class="muted">' + escapeHtml(error.message) + '</p>';
+  }
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+async function fetchArchivedReport(id) {
+  const data = await f16Api("/api/reports/" + encodeURIComponent(id));
+  return data.report?.report || data.report;
+}
+async function viewReport(id) {
+  try {
+    const r = await fetchArchivedReport(decodeURIComponent(id));
+    if (!r) throw new Error("Report data is empty.");
+    const w = window.open('', '_blank');
+    if (!w) throw new Error(lang==='ar'?'اسمح بفتح النوافذ المنبثقة لعرض التقرير.':'Allow pop-ups to view the report.');
+    w.document.write(reportHTML(r)); w.document.close();
+  } catch (error) { alert((lang==='ar'?'تعذر فتح التقرير: ':'Could not open report: ') + error.message); }
+}
+async function exportReport(id) {
+  try {
+    const r = await fetchArchivedReport(decodeURIComponent(id));
+    if (!r) throw new Error("Report data is empty.");
+    const w = window.open('', '_blank');
+    if (!w) throw new Error(lang==='ar'?'اسمح بفتح النوافذ المنبثقة لطباعة التقرير.':'Allow pop-ups to print the report.');
+    w.document.write(reportHTML(r,true)); w.document.close(); w.focus();
+    setTimeout(()=>w.print(),500);
+  } catch (error) { alert((lang==='ar'?'تعذر تجهيز التقرير: ':'Could not prepare report: ') + error.message); }
+}
 function reportHTML(r,print=false){let esc=s=>String(s||'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let list=(arr,fn)=>arr?.length?'<ul>'+arr.map(x=>'<li>'+fn(x)+'</li>').join('')+'</ul>':'—';return `<!doctype html><html dir="rtl"><meta charset="utf-8"><title>F16 Handover ${esc(r.date)}</title><style>body{font-family:Arial;margin:25px;color:#17243d}h1{background:#17243d;color:white;padding:16px}h2{color:#128b8b;border-bottom:1px solid #ccc;padding-bottom:6px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccd3dc;padding:8px;text-align:right}small{color:#667085}@media print{button{display:none}}</style><h1>F16 | Facility Management Handover Report</h1><p>التاريخ: ${esc(r.date)} | الشيفت: ${esc(r.shift)} | الحالة: ${esc(r.building)}</p><p>المسلّم: ${esc(r.sender)} | المستلم: ${esc(r.receiver)}</p><h2>1. Completed Tasks & Activities</h2>${list(r.tasks,esc)}<h2>2. Building & Operational Status</h2><p>الشكاوى: ${esc(r.complaints)} — ${esc(r.complaintDetails)}</p><p>أعطال التشغيل: ${esc(r.ops)} — ${esc(r.opsDetails)}</p><table><tr><th>System</th><th>Status</th><th>Remarks</th></tr>${r.systems.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.status)}</td><td>${esc(x.note)}</td></tr>`).join('')}</table><h3>Workforce</h3>${list(r.workforce,x=>esc(x.sector)+': '+esc(x.details))}<h2>3. Maintenance Logs & Snags</h2>${list(r.snags,x=>esc(x.description)+' | '+esc(x.priority)+' | Ticket: '+esc(x.ticket)+' | '+esc(x.reported)+' | '+esc(x.response))}<h2>4. Pending & Follow-up Actions</h2>${list(r.followups,x=>esc(x.description)+' — '+esc(x.status))}<h2>5. Escalation & Risks</h2><p>${esc(r.escalation)} — ${esc(r.riskDetails)}</p><h2>6. Handover & Sign-off</h2><p>المسلّم: ${esc(r.signSender)} | المستلم: ${esc(r.signReceiver)}</p><small>Submitted: ${esc(new Date(r.submittedAt).toLocaleString())}</small><p><button onclick="window.print()">Print / Save as PDF</button></p></html>`}
 async function shareReport(id){let r=getReports().find(x=>x.id===id);if(!r)return;let textMsg=`F16 Handover Report
 Date: ${r.date}
@@ -557,7 +636,7 @@ function showAuthenticated(user) {
   document.getElementById("logoutBtn").classList.remove("hidden");
   const notice = document.getElementById("prototypeNotice");
   if (notice) {
-    notice.textContent = "تنبيه: تسجيل الدخول مفعّل. حفظ التقارير والأرشيف ما زال محليًا على هذا الجهاز في هذه المرحلة.";
+    notice.textContent = "التقارير تُحفظ في الأرشيف الخاص على GitHub، ويمكن للمستخدمين المصرّح لهم الوصول إليها من أجهزتهم بعد تسجيل الدخول.";
   }
 }
 
