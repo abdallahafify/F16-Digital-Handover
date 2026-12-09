@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a"><title>F16 Digital Handover</title>
+<style>
+:root{
+  --navy:#0f172a;
+  --navy-soft:#1e293b;
+  --teal:#0d9488;
+  --teal-dark:#0f766e;
+  --teal-light:#ccfbf1;
+  --bg:#f1f5f9;
+  --line:#e2e8f0;
+  --muted:#64748b;
+  --white:#ffffff;
+  --danger:#dc2626;
+  --danger-bg:#fef2f2;
+  --warn-bg:#fffbeb;
+  --warn-line:#fde68a;
+  --warn-text:#92400e;
+  --radius:16px;
+  --shadow:0 4px 16px -2px rgba(15,23,42,.06),0 2px 6px -1px rgba(15,23,42,.04);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+  color:#0f172a;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+header{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-soft) 100%);
+  color:white;
+  padding:16px 18px;
+  position:sticky;
+  top:0;
+  z-index:10;
+  box-shadow:0 4px 20px rgba(15,23,42,.15);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.top{
+  max-width:780px;
+  margin:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.brand{
+  font-weight:800;
+  font-size:22px;
+  letter-spacing:.6px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.brand-badge{
+  background:rgba(45,212,191,.16);
+  color:#5eead4;
+  border:1px solid rgba(45,212,191,.3);
+  font-size:11px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:999px;
+  letter-spacing:.4px;
+}
+.sub{font-size:12px;color:#cbd5e1;margin-top:2px}
+button,select,input,textarea{font:inherit}
+button{
+  border:0;
+  border-radius:11px;
+  padding:10px 15px;
+  background:var(--teal);
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+  transition:transform .12s ease,background-color .18s ease,box-shadow .18s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+button:hover{background:var(--teal-dark);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button.secondary{
+  background:#f1f5f9;
+  color:var(--navy);
+  border:1px solid #cbd5e1;
+}
+button.secondary:hover{background:#e2e8f0}
+button.danger{
+  background:var(--danger-bg);
+  color:var(--danger);
+  border:1px solid #fecaca;
+}
+button.danger:hover{background:#fee2e2}
+button.small{padding:7px 11px;font-size:12.5px;border-radius:9px}
+
+.wrap{max-width:780px;margin:auto;padding:16px 14px 48px}
+.notice{
+  background:var(--warn-bg);
+  border:1px solid var(--warn-line);
+  color:var(--warn-text);
+  padding:12px 14px;
+  border-radius:13px;
+  font-size:13px;
+  line-height:1.55;
+  margin-bottom:14px;
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+}
+.tabs{
+  display:flex;
+  gap:8px;
+  overflow:auto;
+  padding:4px 2px 12px;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  white-space:nowrap;
+  background:white;
+  color:#475569;
+  border:1px solid var(--line);
+  box-shadow:0 1px 3px rgba(15,23,42,.04);
+  font-size:13px;
+}
+.tabs button:hover{background:#f8fafc;color:var(--navy)}
+.tabs button.active{
+  background:var(--navy);
+  color:white;
+  border-color:var(--navy);
+  box-shadow:0 4px 12px rgba(15,23,42,.16);
+}
+
+.card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px;
+  margin:0 0 14px;
+  box-shadow:var(--shadow);
+}
+h2{
+  font-size:18px;
+  margin:0 0 14px;
+  color:var(--navy);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+h2::before{
+  content:"";
+  width:4px;
+  height:20px;
+  border-radius:4px;
+  background:var(--teal);
+  display:inline-block;
+  flex-shrink:0;
+}
+h3{
+  font-size:14.5px;
+  margin:18px 0 10px;
+  color:var(--navy-soft);
+  font-weight:700;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin-bottom:12px}
+.field.full{grid-column:1/-1}
+label{
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:6px;
+  color:#334155;
+}
+input,select,textarea{
+  width:100%;
+  border:1.5px solid #cbd5e1;
+  border-radius:11px;
+  padding:10px 12px;
+  background:#f8fafc;
+  color:#0f172a;
+  min-height:44px;
+  transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease;
+}
+input[readonly]{background:#f1f5f9;color:#475569;font-weight:700}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  background:white;
+  border-color:var(--teal);
+  box-shadow:0 0 0 3px rgba(13,148,136,.14);
+}
+textarea{min-height:86px;resize:vertical}
+.muted{font-size:12.5px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1;min-width:90px}
+
+.status{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:13px;
+  align-items:center;
+  min-height:44px;
+}
+.status label{
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin:0;
+  cursor:pointer;
+  background:#f8fafc;
+  border:1.5px solid #e2e8f0;
+  padding:8px 13px;
+  border-radius:11px;
+  transition:all .15s ease;
+}
+.status label:hover{border-color:#94a3b8;background:#f1f5f9}
+.status label:has(input:checked){
+  background:#f0fdfa;
+  border-color:var(--teal);
+  color:var(--teal-dark);
+  box-shadow:0 0 0 2px rgba(13,148,136,.12);
+}
+.status input{
+  width:16px;
+  height:16px;
+  min-height:0;
+  accent-color:var(--teal);
+  cursor:pointer;
+}
+
+.item{
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:13px;
+  padding:13px;
+  margin:10px 0;
+}
+.itemhead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+  padding-bottom:8px;
+  border-bottom:1px solid #e2e8f0;
+}
+.itemhead b{font-size:14px;color:var(--navy)}
+
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+.actions button{flex:1;min-width:130px;padding:12px 16px}
+button#submit{
+  background:linear-gradient(135deg,var(--teal) 0%,var(--teal-dark) 100%);
+  box-shadow:0 6px 16px rgba(13,148,136,.28);
+}
+
+.step{display:none;animation:fadeIn .2s ease}
+.step.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+.progress{
+  height:8px;
+  background:#e2e8f0;
+  border-radius:999px;
+  overflow:hidden;
+  margin:2px 0 12px;
+}
+.progress>div{
+  height:100%;
+  background:linear-gradient(90deg,var(--teal) 0%,#2dd4bf 100%);
+  width:14.28%;
+  border-radius:999px;
+  transition:width .28s cubic-bezier(.4,0,.2,1);
+}
+
+.report{
+  border:1px solid var(--line);
+  border-right:4px solid var(--teal);
+  border-radius:13px;
+  padding:14px;
+  margin:10px 0;
+  background:#ffffff;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);
+}
+.report strong{display:block;font-size:15px;color:var(--navy)}
+.report .meta{font-size:12px;color:var(--muted);margin:5px 0 11px}
+.hidden{display:none!important}
+.pill{
+  background:var(--teal-light);
+  color:var(--teal-dark);
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:11px;
+  font-weight:700;
+}
+footer{text-align:center;color:#64748b;font-size:12px;padding:22px 12px}
+
+@media(max-width:540px){
+  .grid{grid-template-columns:1fr}
+  .wrap{padding:12px 11px 44px}
+  .card{padding:14px;border-radius:14px}
+  .top .sub{max-width:210px}
+}
+@media print{
+  header,.tabs,.notice,.no-print,footer{display:none!important}
+  body{background:white}
+  .wrap{max-width:none;padding:0}
+  .step{display:block!important}
+  .card{break-inside:avoid;box-shadow:none;border-color:#cbd5e1}
+  .progress{display:none}
+}
+</style></head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <div class="brand">F16 <span style="color:#2dd4bf">|</span> HANDOVER <span class="brand-badge">v2</span></div>
+      <div class="sub" id="subtitle">إدارة المرافق والخدمات المساندة</div>
+    </div>
+    <button class="secondary small" id="langBtn" onclick="toggleLang()">English</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="notice" id="prototypeNotice">
+    <span>💡</span>
+    <span>نسخة أولية: تُحفظ التقارير على نفس الموبايل والمتصفح فقط. للمشاركة بين الموظفين والمدير من أجهزة مختلفة نحتاج ربط قاعدة بيانات آمنة في المرحلة التالية.</span>
+  </div>
+
+  <div class="tabs no-print" id="tabs">
+    <button class="active" onclick="showTab('form')" id="tabForm">📝 تقرير جديد</button>
+    <button onclick="showTab('history')" id="tabHistory">📂 سجل التقارير</button>
+  </div>
+
+  <section id="formView">
+    <div class="progress no-print"><div id="bar"></div></div>
+    <div class="tabs no-print" id="steps"></div>
+
+    <form id="handoverForm">
+      <div class="step active" data-step="0">
+        <div class="card">
+          <h2 data-ar="1. بيانات الشيفت" data-en="1. Shift details">1. بيانات الشيفت</h2>
+          <div class="grid">
+            <div class="field"><label data-ar="الموقع" data-en="Site">الموقع</label><input value="F16" readonly></div>
+            <div class="field"><label data-ar="التاريخ" data-en="Date">التاريخ</label><input type="date" id="date" required></div>
+            <div class="field full">
+              <label data-ar="الشيفت (يمكن اختيار أكثر من شيفت)" data-en="Shift (Select one or more)">الشيفت (يمكن اختيار أكثر من شيفت)</label>
+              <div class="status" id="shiftGroup">
+                <label><input type="checkbox" name="shift" value="Morning" checked> <span>صباحي / Morning</span></label>
+                <label><input type="checkbox" name="shift" value="Between"> <span>بيني / Between</span></label>
+                <label><input type="checkbox" name="shift" value="Night"> <span>ليلي / Night</span></label>
+              </div>
+            </div>
+            <div class="field"><label data-ar="المسؤول المسلّم" data-en="Handed over by">المسؤول المسلّم</label><input id="sender" required></div>
+            <div class="field"><label data-ar="المسؤول المستلم" data-en="Received by">المسؤول المستلم</label><input id="receiver" required></div>
+            <div class="field"><label data-ar="المسمى الوظيفي" data-en="Job title">المسمى الوظيفي</label><input id="jobTitle" value="Facility Specialist"></div>
+          </div>
+          <h3 data-ar="حالة المبنى العامة" data-en="Overall building status">حالة المبنى العامة</h3>
+          <div class="status">
+            <label><input type="radio" name="building" value="طبيعي" checked> <span data-ar="طبيعي" data-en="Normal">طبيعي</span></label>
+            <label><input type="radio" name="building" value="يحتاج متابعة"> <span data-ar="يحتاج متابعة" data-en="Follow-up">يحتاج متابعة</span></label>
+            <label><input type="radio" name="building" value="طارئ"> <span data-ar="طارئ" data-en="Emergency">طارئ</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="step" data-step="1">
+        <div class="card">
+          <h2 data-ar="2. الأعمال المنفذة خلال الشيفت" data-en="2. Completed tasks & activities">2. الأعمال المنفذة خلال الشيفت</h2>
+          <div id="tasks"></div>
+          <button type="button" class="secondary" onclick="addTask()" data-ar="+ إضافة عمل" data-en="+ Add task">+ إضافة عمل</button>
+        </div>
+      </div>
+
+      <div class="step" data-step="2">
+        <div class="card">
+          <h2 data-ar="3. حالة المبنى والتشغيل" data-en="3. Building & operational status">3. حالة المبنى والتشغيل</h2>
+          <div class="field">
+            <label data-ar="طلبات العميل والشكاوى" data-en="Client requests & complaints">طلبات العميل والشكاوى</label>
+            <div class="status">
+              <label><input type="radio" name="complaints" value="لا يوجد" checked> لا يوجد / None</label>
+              <label><input type="radio" name="complaints" value="يوجد"> يوجد / Yes</label>
+            </div>
+            <textarea id="complaintDetails" placeholder="التفاصيل / Details"></textarea>
+          </div>
+          <div class="field">
+            <label data-ar="أعطال التشغيل" data-en="Operational issues">أعطال التشغيل</label>
+            <div class="status">
+              <label><input type="radio" name="ops" value="لا يوجد" checked> لا يوجد / None</label>
+              <label><input type="radio" name="ops" value="يوجد"> يوجد / Yes</label>
+            </div>
+            <textarea id="opsDetails" placeholder="التفاصيل / Details"></textarea>
+          </div>
+          <h3>MEP & Safety Check</h3>
+          <div id="systems"></div>
+        </div>
+        <div class="card">
+          <h2 data-ar="القوى العاملة" data-en="Workforce">القوى العاملة</h2>
+          <div id="workforce"></div>
+        </div>
+      </div>
+
+      <div class="step" data-step="3">
+        <div class="card">
+          <h2 data-ar="4. ملاحظات وأعطال الصيانة" data-en="4. Maintenance logs & snags">4. ملاحظات وأعطال الصيانة</h2>
+          <div id="snags"></div>
+          <button type="button" class="secondary" onclick="addSnag()">+ إضافة عطل / Add issue</button>
+        </div>
+      </div>
+
+      <div class="step" data-step="4">
+        <div class="card">
+          <h2 data-ar="5. مهام الشيفت التالي" data-en="5. Pending & follow-up actions">5. مهام الشيفت التالي</h2>
+          <div id="followups"></div>
+          <button type="button" class="secondary" onclick="addFollowup()">+ إضافة مهمة / Add follow-up</button>
+        </div>
+      </div>
+
+      <div class="step" data-step="5">
+        <div class="card">
+          <h2 data-ar="6. المخاطر والتصعيد" data-en="6. Escalation & risks">6. المخاطر والتصعيد</h2>
+          <div class="status">
+            <label><input type="radio" name="escalation" value="لا توجد" checked> لا توجد / None</label>
+            <label><input type="radio" name="escalation" value="يوجد"> يوجد / Yes</label>
+          </div>
+          <textarea id="riskDetails" placeholder="تفاصيل المخاطر أو التصعيد / Risk details"></textarea>
+        </div>
+      </div>
+
+      <div class="step" data-step="6">
+        <div class="card">
+          <h2 data-ar="7. تأكيد التسليم والاستلام" data-en="7. Handover & sign-off">7. تأكيد التسليم والاستلام</h2>
+          <p class="muted" data-ar="بإرسال التقرير، يتم تسجيل وقت التسليم تلقائيًا. لا توجد خطوة اعتماد من المدير في هذه النسخة." data-en="Submitting records the handover time automatically. Manager approval is not required in this version.">بإرسال التقرير، يتم تسجيل وقت التسليم تلقائيًا. لا توجد خطوة اعتماد من المدير في هذه النسخة.</p>
+          <div class="grid">
+            <div class="field"><label data-ar="اسم المسلّم" data-en="Handed over by">اسم المسلّم</label><input id="signSender" required></div>
+            <div class="field"><label data-ar="اسم المستلم" data-en="Received by">اسم المستلم</label><input id="signReceiver" required></div>
+          </div>
+          <label class="status">
+            <input type="checkbox" id="confirm" required>
+            <span data-ar="أؤكد صحة البيانات وإتمام التسليم والاستلام" data-en="I confirm the information and handover are correct">أؤكد صحة البيانات وإتمام التسليم والاستلام</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="actions no-print">
+        <button type="button" class="secondary" id="prev" onclick="move(-1)">← السابق</button>
+        <button type="button" id="next" onclick="move(1)">التالي →</button>
+        <button type="submit" id="submit" class="hidden">✓ حفظ وإرسال التقرير</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="historyView" class="hidden">
+    <div class="card">
+      <h2 data-ar="سجل التقارير المحفوظة" data-en="Saved reports">سجل التقارير المحفوظة</h2>
+      <p class="muted" id="historyNote">التقارير محفوظة على هذا الجهاز فقط.</p>
+      <input id="search" placeholder="بحث بالتاريخ أو الشيفت أو الاسم / Search date, shift or name" oninput="renderHistory()">
+      <div id="reports"></div>
+    </div>
+  </section>
+
+  <footer>F16 Facility Management · Prototype v2</footer>
+</div>
+
+<script>
+let lang='ar',step=0,reportId=null;
+const $=id=>document.getElementById(id);
+const names=['بيانات الشيفت','الأعمال المنفذة','حالة المبنى','أعطال الصيانة','المتابعة','المخاطر','التسليم'];
+const namesEn=['Shift details','Completed tasks','Building status','Maintenance','Follow-up','Risks','Sign-off'];
+const systems=['الكهرباء / Electrical','التكييف / HVAC','الحريق والإنذار / Fire & Alarm','المصاعد / Elevators'];
+const sectors=['النظافة / Cleaning','الصيانة / Maintenance','الأمن والسلامة / Security & Safety'];
+function toggleLang(){lang=lang==='ar'?'en':'ar';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('langBtn').textContent=lang==='ar'?'English':'العربية';document.querySelectorAll('[data-ar]').forEach(e=>e.textContent=e.dataset[lang]);buildSteps();showStep(step)}
+function buildSteps(){$('steps').innerHTML=(lang==='ar'?names:namesEn).map((n,i)=>`<button type="button" class="${i===step?'active':''}" onclick="go(${i})">${i+1}. ${n}</button>`).join('')}
+function go(n){step=n;showStep(step)}
+function showStep(n){document.querySelectorAll('.step').forEach((e,i)=>e.classList.toggle('active',i===n));$('bar').style.width=((n+1)/7*100)+'%';$('prev').classList.toggle('hidden',n===0);$('next').classList.toggle('hidden',n===6);$('submit').classList.toggle('hidden',n!==6);buildSteps()}
+function move(d){if(d>0){if(step===0&&!getSelectedShifts()){alert(lang==='ar'?'يرجى اختيار شيفت واحد على الأقل':'Please select at least one shift');return}let fields=document.querySelector('.step.active').querySelectorAll('[required]');for(let f of fields){if(!f.checkValidity()){f.reportValidity();return}}}go(Math.max(0,Math.min(6,step+d)))}
+function field(label,id,placeholder=''){return `<div class="field"><label>${label}</label><textarea id="${id}" placeholder="${placeholder}"></textarea><button class="secondary small no-print" type="button" onclick="dictate('${id}')">🎙️ ${lang==='ar'?'إملاء صوتي':'Dictate'}</button></div>`}
+function addTask(v=''){let d=document.createElement('div');d.className='item';d.innerHTML=`<div class="itemhead"><b>${lang==='ar'?'عمل منفذ':'Completed task'}</b><button type="button" class="danger small" onclick="this.closest('.item').remove()">×</button></div><textarea class="taskVal" placeholder="${lang==='ar'?'اكتب العمل المنفذ':'Describe completed task'}">${v}</textarea><button type="button" class="secondary small" style="margin-top:8px" onclick="dictateElement(this.previousElementSibling)">🎙️ ${lang==='ar'?'إملاء':'Dictate'}</button>`;$('tasks').append(d)}
+function addSnag(){let d=document.createElement('div');d.className='item snag';d.innerHTML=`<div class="itemhead"><b>${lang==='ar'?'عطل / ملاحظة':'Issue / snag'}</b><button type="button" class="danger small" onclick="this.closest('.item').remove()">×</button></div><div class="field"><label>${lang==='ar'?'وصف العطل':'Description'}</label><textarea class="desc"></textarea><button type="button" class="secondary small" style="margin-top:8px" onclick="dictateElement(this.previousElementSibling)">🎙️ ${lang==='ar'?'إملاء':'Dictate'}</button></div><div class="grid"><div class="field"><label>${lang==='ar'?'الأولوية':'Priority'}</label><select class="priority"><option>عالية / High</option><option selected>متوسطة / Medium</option><option>منخفضة / Low</option></select></div><div class="field"><label>Work Order / Ticket #</label><input class="ticket"></div><div class="field"><label>${lang==='ar'?'حالة الإبلاغ':'Reported?'}</label><select class="reported"><option>تم الإبلاغ / Reported</option><option>لم يتم / Not reported</option></select></div><div class="field"><label>${lang==='ar'?'الموقف والرد':'Response'}</label><input class="response"></div></div>`;$('snags').append(d)}
+function addFollowup(){let d=document.createElement('div');d.className='item follow';d.innerHTML=`<div class="itemhead"><b>${lang==='ar'?'مهمة متابعة':'Follow-up task'}</b><button type="button" class="danger small" onclick="this.closest('.item').remove()">×</button></div><textarea class="followDesc" placeholder="${lang==='ar'?'المهمة المطلوب متابعتها':'Task to follow up'}"></textarea><select class="followStatus" style="margin-top:8px"><option>قيد المتابعة / Pending</option><option>قيد الإجراء / In progress</option><option>مكتمل / Completed</option></select>`;$('followups').append(d)}
+function buildStatic(){systems.forEach((s,i)=>{let d=document.createElement('div');d.className='item';d.innerHTML=`<b>${s}</b><div class="status" style="margin:9px 0"><label><input type="radio" name="sys${i}" value="طبيعي" checked> طبيعي / Normal</label><label><input type="radio" name="sys${i}" value="يحتاج متابعة"> متابعة / Follow-up</label><label><input type="radio" name="sys${i}" value="طارئ"> طارئ / Emergency</label></div><input id="sysNote${i}" placeholder="${lang==='ar'?'ملاحظات':'Remarks'}">`; $('systems').append(d)});sectors.forEach((s,i)=>{$('workforce').insertAdjacentHTML('beforeend',`<div class="field"><label>${s}</label><input id="wf${i}" placeholder="${lang==='ar'?'العدد والملاحظات':'Headcount & details'}"></div>`)})}
+function dictate(id){dictateElement($(id))}
+function dictateElement(el){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert(lang==='ar'?'الإملاء الصوتي غير مدعوم في هذا المتصفح. جرّب Chrome على Android أو استخدم ميكروفون لوحة المفاتيح.':'Speech recognition is not supported. Try Chrome on Android or your keyboard microphone.');return}let r=new SR();r.lang=lang==='ar'?'ar-EG':'en-US';r.interimResults=false;r.onresult=e=>{el.value+=(el.value?' ':'')+e.results[0][0].transcript};r.onerror=()=>alert(lang==='ar'?'تعذر التقاط الصوت. تحقق من إذن الميكروفون.':'Could not capture speech. Check microphone permission.');r.start()}
+function val(id){return $(id).value}
+function selected(name){return document.querySelector(`[name="${name}"]:checked`)?.value||''}
+function getSelectedShifts(){return [...document.querySelectorAll('[name="shift"]:checked')].map(x=>x.value).join(' + ')}
+function collect(){return {id:Date.now(),created:new Date().toISOString(),date:val('date'),shift:getSelectedShifts(),sender:val('sender'),receiver:val('receiver'),jobTitle:val('jobTitle'),building:selected('building'),tasks:[...document.querySelectorAll('.taskVal')].map(x=>x.value).filter(Boolean),complaints:selected('complaints'),complaintDetails:val('complaintDetails'),ops:selected('ops'),opsDetails:val('opsDetails'),systems:systems.map((s,i)=>({name:s,status:selected('sys'+i),note:val('sysNote'+i)})),workforce:sectors.map((s,i)=>({sector:s,details:val('wf'+i)})),snags:[...document.querySelectorAll('.snag')].map(x=>({description:x.querySelector('.desc').value,priority:x.querySelector('.priority').value,ticket:x.querySelector('.ticket').value,reported:x.querySelector('.reported').value,response:x.querySelector('.response').value})),followups:[...document.querySelectorAll('.follow')].map(x=>({description:x.querySelector('.followDesc').value,status:x.querySelector('.followStatus').value})),escalation:selected('escalation'),riskDetails:val('riskDetails'),signSender:val('signSender'),signReceiver:val('signReceiver'),submittedAt:new Date().toISOString()}}
+function getReports(){try{return JSON.parse(localStorage.getItem('f16_reports')||'[]')}catch{return []}}
+function saveReports(a){localStorage.setItem('f16_reports',JSON.stringify(a))}
+$('handoverForm').addEventListener('submit',e=>{e.preventDefault();if(!getSelectedShifts()){alert(lang==='ar'?'يرجى اختيار شيفت واحد على الأقل':'Please select at least one shift');go(0);return}if(!$('confirm').checked)return;let r=collect();let a=getReports();a.unshift(r);saveReports(a);alert(lang==='ar'?'تم حفظ وإرسال التقرير على هذا الجهاز.':'Report saved and submitted on this device.');showTab('history');$('handoverForm').reset();$('date').value=new Date().toISOString().slice(0,10);$('tasks').innerHTML='';$('snags').innerHTML='';$('followups').innerHTML='';addTask();go(0)})
+function showTab(t){$('formView').classList.toggle('hidden',t!=='form');$('historyView').classList.toggle('hidden',t!=='history');$('tabForm').classList.toggle('active',t==='form');$('tabHistory').classList.toggle('active',t==='history');if(t==='history')renderHistory()}
+function renderHistory(){let q=($('search').value||'').toLowerCase();let a=getReports().filter(r=>(r.date+' '+r.shift+' '+r.sender+' '+r.receiver).toLowerCase().includes(q));$('reports').innerHTML=a.length?a.map(r=>`<div class="report"><strong>F16 · ${r.date} · <span class="pill">${r.shift}</span></strong><div class="meta">${r.sender} → ${r.receiver} · ${new Date(r.submittedAt).toLocaleString()}</div><div class="row"><button class="small" onclick="viewReport(${r.id})">${lang==='ar'?'عرض':'View'}</button><button class="small secondary" onclick="exportReport(${r.id})">PDF / Print</button><button class="small secondary" onclick="shareReport(${r.id})">${lang==='ar'?'مشاركة':'Share'}</button><button class="small danger" onclick="deleteReport(${r.id})">${lang==='ar'?'حذف':'Delete'}</button></div></div>`).join(''):'<p class="muted">لا توجد تقارير محفوظة / No saved reports</p>'}
+function deleteReport(id){if(confirm(lang==='ar'?'حذف التقرير؟':'Delete report?')){saveReports(getReports().filter(r=>r.id!==id));renderHistory()}}
+function viewReport(id){let r=getReports().find(x=>x.id===id);if(!r)return;let w=window.open('','_blank');w.document.write(reportHTML(r));w.document.close()}
+function exportReport(id){let r=getReports().find(x=>x.id===id);if(!r)return;let w=window.open('','_blank');w.document.write(reportHTML(r,true));w.document.close();w.focus();setTimeout(()=>w.print(),500)}
+function reportHTML(r,print=false){let esc=s=>String(s||'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let list=(arr,fn)=>arr?.length?'<ul>'+arr.map(x=>'<li>'+fn(x)+'</li>').join('')+'</ul>':'—';return `<!doctype html><html dir="rtl"><meta charset="utf-8"><title>F16 Handover ${esc(r.date)}</title><style>body{font-family:Arial;margin:25px;color:#17243d}h1{background:#17243d;color:white;padding:16px}h2{color:#128b8b;border-bottom:1px solid #ccc;padding-bottom:6px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccd3dc;padding:8px;text-align:right}small{color:#667085}@media print{button{display:none}}</style><h1>F16 | Facility Management Handover Report</h1><p>التاريخ: ${esc(r.date)} | الشيفت: ${esc(r.shift)} | الحالة: ${esc(r.building)}</p><p>المسلّم: ${esc(r.sender)} | المستلم: ${esc(r.receiver)}</p><h2>1. Completed Tasks & Activities</h2>${list(r.tasks,esc)}<h2>2. Building & Operational Status</h2><p>الشكاوى: ${esc(r.complaints)} — ${esc(r.complaintDetails)}</p><p>أعطال التشغيل: ${esc(r.ops)} — ${esc(r.opsDetails)}</p><table><tr><th>System</th><th>Status</th><th>Remarks</th></tr>${r.systems.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.status)}</td><td>${esc(x.note)}</td></tr>`).join('')}</table><h3>Workforce</h3>${list(r.workforce,x=>esc(x.sector)+': '+esc(x.details))}<h2>3. Maintenance Logs & Snags</h2>${list(r.snags,x=>esc(x.description)+' | '+esc(x.priority)+' | Ticket: '+esc(x.ticket)+' | '+esc(x.reported)+' | '+esc(x.response))}<h2>4. Pending & Follow-up Actions</h2>${list(r.followups,x=>esc(x.description)+' — '+esc(x.status))}<h2>5. Escalation & Risks</h2><p>${esc(r.escalation)} — ${esc(r.riskDetails)}</p><h2>6. Handover & Sign-off</h2><p>المسلّم: ${esc(r.signSender)} | المستلم: ${esc(r.signReceiver)}</p><small>Submitted: ${esc(new Date(r.submittedAt).toLocaleString())}</small><p><button onclick="window.print()">Print / Save as PDF</button></p></html>`}
+async function shareReport(id){let r=getReports().find(x=>x.id===id);if(!r)return;let textMsg=`F16 Handover Report
+Date: ${r.date}
+Shift: ${r.shift}
+Handed over: ${r.sender}
+Received: ${r.receiver}
+Building: ${r.building}
+Open issues: ${r.snags.length}
+Follow-ups: ${r.followups.length}`;if(navigator.share){try{await navigator.share({title:'F16 Handover Report',text:textMsg})}catch(e){}}else{try{await navigator.clipboard.writeText(textMsg);alert(lang==='ar'?'تم نسخ ملخص التقرير. افتح WhatsApp والصقه.':'Report summary copied. Paste it into WhatsApp.')}catch{alert(textMsg)}}}
+$('date').value=new Date().toISOString().slice(0,10);buildStatic();addTask();addSnag();addFollowup();buildSteps();showStep(0);
+</script></body></html>
