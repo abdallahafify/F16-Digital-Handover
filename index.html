@@ -654,11 +654,11 @@ async function renderUsers() {
       const roleLabel = u.role === 'admin' ? 'Admin' : 'User';
       return '<div class="report"><strong>' + escapeHtml(u.username) + ' <span class="pill">' + roleLabel + '</span></strong>' +
         '<div class="meta">' + (active ? 'نشط' : 'معطّل') + (isSelf ? ' · حسابك الحالي' : '') + '</div>' +
-        '<div class="row"><select aria-label="صلاحية ' + escapeHtml(u.username) + '" onchange="changeUserRole(\'' + encodeURIComponent(u.id) + '\',this.value)" ' + (!active ? 'disabled' : '') + '>' +
+        '<div class="row"><select data-user-action="role" data-user-id="' + escapeHtml(u.id) + '" aria-label="صلاحية ' + escapeHtml(u.username) + '" ' + ((!active || isSelf) ? 'disabled' : '') + '>' +
         '<option value="user" ' + (u.role !== 'admin' ? 'selected' : '') + '>مستخدم عادي</option>' +
         '<option value="admin" ' + (u.role === 'admin' ? 'selected' : '') + '>Admin</option></select>' +
-        '<button type="button" class="small" onclick="resetUserPassword(\'' + encodeURIComponent(u.id) + '\',\'' + escapeHtml(u.username) + '\')" ' + ((!active || isSelf) ? 'disabled title="متاح للحسابات النشطة الأخرى فقط"' : '') + '>تغيير كلمة المرور</button>' +
-        '<button type="button" class="small ' + (active ? 'danger' : '') + '" onclick="toggleUserActive(\'' + encodeURIComponent(u.id) + '\',' + (!active) + ')" ' + (isSelf ? 'disabled title="لا يمكن تعطيل حسابك الحالي"' : '') + '>' +
+        '<button type="button" class="small" data-user-action="reset-password" data-user-id="' + escapeHtml(u.id) + '" data-username="' + escapeHtml(u.username) + '" ' + ((!active || isSelf) ? 'disabled title="متاح للحسابات النشطة الأخرى فقط"' : '') + '>تغيير كلمة المرور</button>' +
+        '<button type="button" class="small ' + (active ? 'danger' : '') + '" data-user-action="toggle-active" data-user-id="' + escapeHtml(u.id) + '" data-activate="' + (!active) + '" ' + (isSelf ? 'disabled title="لا يمكن تعطيل حسابك الحالي"' : '') + '>' +
         (active ? 'تعطيل الحساب' : 'تفعيل الحساب') + '</button></div></div>';
     }).join('') : '<p class="muted">لا توجد حسابات.</p>';
   } catch (error) {
@@ -683,7 +683,27 @@ $('createUserForm').addEventListener('submit', async event => {
   } finally { button.disabled = false; }
 });
 
-async function resetUserPassword(encodedId, username) {
+// Event delegation for user-management controls.
+const usersListNode = document.getElementById('usersList');
+if (usersListNode && !usersListNode.dataset.handlersBound) {
+  usersListNode.dataset.handlersBound = '1';
+  usersListNode.addEventListener('click', event => {
+    const control = event.target.closest('[data-user-action]');
+    if (!control || control.tagName === 'SELECT') return;
+    const id = control.dataset.userId;
+    if (control.dataset.userAction === 'reset-password') {
+      resetUserPassword(id, control.dataset.username || '');
+    } else if (control.dataset.userAction === 'toggle-active') {
+      toggleUserActive(id, control.dataset.activate === 'true');
+    }
+  });
+  usersListNode.addEventListener('change', event => {
+    const control = event.target.closest('select[data-user-action="role"]');
+    if (control) changeUserRole(control.dataset.userId, control.value);
+  });
+}
+
+async function resetUserPassword(userId, username) {
   const newPassword = prompt('اكتب كلمة المرور الجديدة للمستخدم: ' + username + '\\nيجب ألا تقل عن 8 أحرف.');
   if (newPassword === null) return;
   if (newPassword.length < 8 || newPassword.length > 256) {
@@ -698,7 +718,7 @@ async function resetUserPassword(encodedId, username) {
   }
   if (!confirm('سيتم تغيير كلمة المرور وإنهاء جميع جلسات المستخدم. هل تريد المتابعة؟')) return;
   try {
-    await f16Api('/api/users/' + decodeURIComponent(encodedId) + '/reset-password', {
+    await f16Api('/api/users/' + encodeURIComponent(userId) + '/reset-password', {
       method: 'POST',
       body: JSON.stringify({ password: newPassword })
     });
@@ -708,21 +728,21 @@ async function resetUserPassword(encodedId, username) {
   }
 }
 
-async function toggleUserActive(encodedId, activate) {
+async function toggleUserActive(userId, activate) {
   const action = activate ? 'تفعيل' : 'تعطيل';
   if (!confirm('هل أنت متأكد من ' + action + ' هذا الحساب؟')) return;
   try {
-    await f16Api('/api/users/' + decodeURIComponent(encodedId), { method: 'PATCH', body: JSON.stringify({ is_active: activate ? 1 : 0 }) });
+    await f16Api('/api/users/' + encodeURIComponent(userId), { method: 'PATCH', body: JSON.stringify({ is_active: activate ? 1 : 0 }) });
     await renderUsers();
   } catch (error) { alert('تعذر تحديث الحساب: ' + error.message); }
 }
 
-async function changeUserRole(encodedId, role) {
+async function changeUserRole(userId, role) {
   if (!confirm('تأكيد تغيير صلاحية المستخدم إلى ' + (role === 'admin' ? 'Admin' : 'مستخدم عادي') + '؟')) {
     await renderUsers(); return;
   }
   try {
-    await f16Api('/api/users/' + decodeURIComponent(encodedId), { method: 'PATCH', body: JSON.stringify({ role }) });
+    await f16Api('/api/users/' + encodeURIComponent(userId), { method: 'PATCH', body: JSON.stringify({ role }) });
     await renderUsers();
   } catch (error) { alert('تعذر تغيير الصلاحية: ' + error.message); await renderUsers(); }
 }
