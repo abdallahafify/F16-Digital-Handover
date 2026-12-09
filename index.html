@@ -397,6 +397,7 @@ footer{max-width:1120px;margin:auto}
   <div class="tabs no-print" id="tabs">
     <button class="active" onclick="showTab('form')" id="tabForm">📝 تقرير جديد</button>
     <button onclick="showTab('history')" id="tabHistory">📂 سجل التقارير</button>
+    <button onclick="showTab('users')" id="tabUsers" class="hidden">👥 إدارة المستخدمين</button>
   </div>
 
   <section id="formView">
@@ -526,6 +527,27 @@ footer{max-width:1120px;margin:auto}
     </div>
   </section>
 
+  <section id="usersView" class="hidden">
+    <div class="card">
+      <h2>إدارة المستخدمين</h2>
+      <p class="muted">إنشاء حسابات الموظفين وتحديد الصلاحيات. تعطيل الحساب يمنع تسجيل الدخول مع الاحتفاظ بالتقارير القديمة.</p>
+      <form id="createUserForm">
+        <div class="grid">
+          <div class="field"><label for="newUsername">اسم المستخدم</label><input id="newUsername" minlength="3" maxlength="32" pattern="[a-zA-Z0-9._-]+" autocomplete="off" required></div>
+          <div class="field"><label for="newPassword">كلمة المرور</label><input id="newPassword" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></div>
+          <div class="field"><label for="newUserRole">الصلاحية</label><select id="newUserRole"><option value="user">مستخدم عادي</option><option value="admin">Admin</option></select></div>
+        </div>
+        <div class="actions"><button type="submit" id="createUserBtn">إنشاء المستخدم</button></div>
+        <p class="muted" id="userFormMessage" role="status"></p>
+      </form>
+    </div>
+    <div class="card">
+      <div class="row"><h2 style="margin:0">الحسابات الحالية</h2><button type="button" class="secondary small" onclick="renderUsers()">تحديث القائمة</button></div>
+      <p class="muted" id="usersNote">جاري تحميل المستخدمين...</p>
+      <div id="usersList"></div>
+    </div>
+  </section>
+
   <footer>F16 Facility Management · Prototype v2</footer>
 </div>
 
@@ -588,11 +610,15 @@ $('handoverForm').addEventListener('submit', async e => {
   }
 });
 async function showTab(t) {
+  if (t === 'users' && f16CurrentUser?.role !== 'admin') t = 'form';
   $('formView').classList.toggle('hidden',t!=='form');
   $('historyView').classList.toggle('hidden',t!=='history');
+  $('usersView').classList.toggle('hidden',t!=='users');
   $('tabForm').classList.toggle('active',t==='form');
   $('tabHistory').classList.toggle('active',t==='history');
+  $('tabUsers').classList.toggle('active',t==='users');
   if(t==='history') await renderHistory();
+  if(t==='users') await renderUsers();
 }
 async function renderHistory() {
   const box = $('reports'), note = $('historyNote');
@@ -613,6 +639,68 @@ async function renderHistory() {
     box.innerHTML = '<p class="muted">' + escapeHtml(error.message) + '</p>';
   }
 }
+
+async function renderUsers() {
+  const box = $('usersList'), note = $('usersNote');
+  if (!box || f16CurrentUser?.role !== 'admin') return;
+  box.innerHTML = '<p class="muted">جاري تحميل المستخدمين...</p>';
+  try {
+    const data = await f16Api('/api/users');
+    const users = Array.isArray(data.users) ? data.users : [];
+    note.textContent = 'إجمالي الحسابات: ' + users.length;
+    box.innerHTML = users.length ? users.map(u => {
+      const active = Number(u.is_active) === 1 || u.is_active === true;
+      const isSelf = u.id === f16CurrentUser.id || u.username === f16CurrentUser.username;
+      const roleLabel = u.role === 'admin' ? 'Admin' : 'User';
+      return '<div class="report"><strong>' + escapeHtml(u.username) + ' <span class="pill">' + roleLabel + '</span></strong>' +
+        '<div class="meta">' + (active ? 'نشط' : 'معطّل') + (isSelf ? ' · حسابك الحالي' : '') + '</div>' +
+        '<div class="row"><select aria-label="صلاحية ' + escapeHtml(u.username) + '" onchange="changeUserRole(\'' + encodeURIComponent(u.id) + '\',this.value)" ' + (!active ? 'disabled' : '') + '>' +
+        '<option value="user" ' + (u.role !== 'admin' ? 'selected' : '') + '>مستخدم عادي</option>' +
+        '<option value="admin" ' + (u.role === 'admin' ? 'selected' : '') + '>Admin</option></select>' +
+        '<button type="button" class="small ' + (active ? 'danger' : '') + '" onclick="toggleUserActive(\'' + encodeURIComponent(u.id) + '\',' + (!active) + ')" ' + (isSelf ? 'disabled title="لا يمكن تعطيل حسابك الحالي"' : '') + '>' +
+        (active ? 'تعطيل الحساب' : 'تفعيل الحساب') + '</button></div></div>';
+    }).join('') : '<p class="muted">لا توجد حسابات.</p>';
+  } catch (error) {
+    note.textContent = 'تعذر تحميل المستخدمين.';
+    box.innerHTML = '<p class="muted">' + escapeHtml(error.message) + '</p>';
+  }
+}
+
+$('createUserForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = $('createUserBtn'), message = $('userFormMessage');
+  button.disabled = true;
+  message.textContent = 'جارٍ إنشاء الحساب...';
+  try {
+    const payload = { username: $('newUsername').value.trim().toLowerCase(), password: $('newPassword').value, role: $('newUserRole').value };
+    await f16Api('/api/users', { method: 'POST', body: JSON.stringify(payload) });
+    $('createUserForm').reset();
+    message.textContent = 'تم إنشاء الحساب بنجاح.';
+    await renderUsers();
+  } catch (error) {
+    message.textContent = 'تعذر إنشاء الحساب: ' + error.message;
+  } finally { button.disabled = false; }
+});
+
+async function toggleUserActive(encodedId, activate) {
+  const action = activate ? 'تفعيل' : 'تعطيل';
+  if (!confirm('هل أنت متأكد من ' + action + ' هذا الحساب؟')) return;
+  try {
+    await f16Api('/api/users/' + decodeURIComponent(encodedId), { method: 'PATCH', body: JSON.stringify({ is_active: activate ? 1 : 0 }) });
+    await renderUsers();
+  } catch (error) { alert('تعذر تحديث الحساب: ' + error.message); }
+}
+
+async function changeUserRole(encodedId, role) {
+  if (!confirm('تأكيد تغيير صلاحية المستخدم إلى ' + (role === 'admin' ? 'Admin' : 'مستخدم عادي') + '؟')) {
+    await renderUsers(); return;
+  }
+  try {
+    await f16Api('/api/users/' + decodeURIComponent(encodedId), { method: 'PATCH', body: JSON.stringify({ role }) });
+    await renderUsers();
+  } catch (error) { alert('تعذر تغيير الصلاحية: ' + error.message); await renderUsers(); }
+}
+
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
@@ -687,6 +775,7 @@ function setAuthMessage(message) {
 
 function showAuthenticated(user) {
   f16CurrentUser = user;
+  document.getElementById("tabUsers").classList.toggle("hidden", user?.role !== "admin");
   document.body.classList.remove("auth-locked");
   document.getElementById("authScreen").style.display = "none";
   document.getElementById("logoutBtn").classList.remove("hidden");
