@@ -657,7 +657,8 @@ async function renderUsers() {
         '<div class="row"><select aria-label="صلاحية ' + escapeHtml(u.username) + '" onchange="changeUserRole(\'' + encodeURIComponent(u.id) + '\',this.value)" ' + (!active ? 'disabled' : '') + '>' +
         '<option value="user" ' + (u.role !== 'admin' ? 'selected' : '') + '>مستخدم عادي</option>' +
         '<option value="admin" ' + (u.role === 'admin' ? 'selected' : '') + '>Admin</option></select>' +
-        '<button type="button" class="small ' + (active ? 'danger' : '') + '" onclick="toggleUserActive(\'' + encodeURIComponent(u.id) + '\',' + (!active) + ')" ' + (isSelf ? 'disabled title="لا يمكن تعطيل حسابك الحالي"' : '') + '>' +
+        '<button type="button" class="small" onclick="resetUserPassword(\\'' + encodeURIComponent(u.id) + '\\',\\'' + escapeHtml(u.username) + '\\')" ' + ((!active || isSelf) ? 'disabled title="متاح للحسابات النشطة الأخرى فقط"' : '') + '>تغيير كلمة المرور</button>' +
+        '<button type="button" class="small ' + (active ? 'danger' : '') + '" onclick="toggleUserActive(\\'' + encodeURIComponent(u.id) + '\\',' + (!active) + ')" ' + (isSelf ? 'disabled title="لا يمكن تعطيل حسابك الحالي"' : '') + '>' +
         (active ? 'تعطيل الحساب' : 'تفعيل الحساب') + '</button></div></div>';
     }).join('') : '<p class="muted">لا توجد حسابات.</p>';
   } catch (error) {
@@ -681,6 +682,31 @@ $('createUserForm').addEventListener('submit', async event => {
     message.textContent = 'تعذر إنشاء الحساب: ' + error.message;
   } finally { button.disabled = false; }
 });
+
+async function resetUserPassword(encodedId, username) {
+  const newPassword = prompt('اكتب كلمة المرور الجديدة للمستخدم: ' + username + '\\nيجب ألا تقل عن 8 أحرف.');
+  if (newPassword === null) return;
+  if (newPassword.length < 8 || newPassword.length > 256) {
+    alert('كلمة المرور يجب أن تكون من 8 إلى 256 حرفًا.');
+    return;
+  }
+  const confirmation = prompt('أعد كتابة كلمة المرور الجديدة للتأكيد:');
+  if (confirmation === null) return;
+  if (newPassword !== confirmation) {
+    alert('كلمتا المرور غير متطابقتين.');
+    return;
+  }
+  if (!confirm('سيتم تغيير كلمة المرور وإنهاء جميع جلسات المستخدم. هل تريد المتابعة؟')) return;
+  try {
+    await f16Api('/api/users/' + decodeURIComponent(encodedId) + '/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ password: newPassword })
+    });
+    alert('تم تغيير كلمة المرور بنجاح. سيحتاج المستخدم إلى تسجيل الدخول مجددًا.');
+  } catch (error) {
+    alert('تعذر تغيير كلمة المرور: ' + error.message);
+  }
+}
 
 async function toggleUserActive(encodedId, activate) {
   const action = activate ? 'تفعيل' : 'تعطيل';
