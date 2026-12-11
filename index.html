@@ -691,7 +691,7 @@ function dashOwner(x){return String(x.summary.created_by_username||x.summary.use
 function dashDate(x){return String(x.summary.shift_date||x.summary.date||x.detail.date||x.detail.shift_date||'').slice(0,10)}
 function dashShiftTokens(x){
   const raw=x.summary.shift_type??x.summary.shift??x.detail.shift??x.detail.shift_type??'غير محدد';
-  const parts=(Array.isArray(raw)?raw:String(raw).split(/\\s*\\+\\s*|\\s*,\\s*/)).map(v=>String(v).trim()).filter(Boolean);
+  const parts=(Array.isArray(raw)?raw:String(raw).split(/\s*\+\s*|\s*,\s*/)).map(v=>String(v).trim()).filter(Boolean);
   const order=['Morning','Between','Night'];
   return [...new Set(parts)].sort((a,b)=>{const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?99:ai)-(bi<0?99:bi)||a.localeCompare(b)}).join(' + ');
 }
