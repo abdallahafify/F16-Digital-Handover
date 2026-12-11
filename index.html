@@ -596,7 +596,7 @@ footer{color:#71849d}
 #interactiveView .int-hero-mark span{font-size:clamp(54px,8vw,90px);font-weight:950;letter-spacing:-6px;line-height:1;color:rgba(125,211,252,.18)}
 #interactiveView .int-hero-mark small{font-size:9px;letter-spacing:2px;color:#7c9ab9}
 #interactiveView .int-refresh{align-self:flex-start;position:relative;z-index:2;border:1px solid rgba(125,211,252,.3);border-radius:10px;padding:10px 14px;color:#bae6fd;background:rgba(8,25,43,.8);font-size:12px;font-weight:800;white-space:nowrap}
-#interactiveView .int-date-filter{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 16px;padding:14px 17px;border:1px solid rgba(100,126,160,.24);border-radius:15px;background:linear-gradient(145deg,#13223a,#0d192d);box-shadow:0 8px 22px rgba(0,0,0,.16)}.int-date-filter-title{display:flex;align-items:center;gap:11px;min-width:190px}.int-date-filter-title>span{display:grid;place-items:center;width:37px;height:37px;border-radius:11px;background:rgba(239,68,68,.13);color:#fda4af;font-size:21px}.int-date-filter-title strong,.int-date-filter-title small{display:block}.int-date-filter-title strong{font-size:13px;color:#f1f5f9}.int-date-filter-title small{font-size:10px;color:#91a4bd;margin-top:3px}.int-date-fields{display:flex;align-items:end;gap:9px;flex:1;justify-content:flex-end}.int-date-fields label{display:block;min-width:145px;margin:0;color:#cbd5e1;font-size:11px}.int-date-fields input{display:block;width:100%;min-height:37px;margin-top:4px;padding:6px 9px;font-size:12px}.int-date-reset{min-height:37px;padding:7px 12px!important;font-size:11px!important;white-space:nowrap}.int-date-error{flex-basis:100%;margin:0;color:#fda4af;font-size:11px}.int-date-error:empty{display:none}@media(max-width:650px){.int-date-filter{align-items:stretch;flex-direction:column;gap:10px}.int-date-fields{justify-content:stretch;flex-wrap:wrap}.int-date-fields label{flex:1;min-width:125px}.int-date-reset{align-self:flex-end}}.int-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+#interactiveView .int-date-filter{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 16px;padding:14px 17px;border:1px solid rgba(100,126,160,.24);border-radius:15px;background:linear-gradient(145deg,#13223a,#0d192d);box-shadow:0 8px 22px rgba(0,0,0,.16)}.int-date-filter-title{display:flex;align-items:center;gap:11px;min-width:190px}.int-date-filter-title>span{display:grid;place-items:center;width:37px;height:37px;border-radius:11px;background:rgba(239,68,68,.13);color:#fda4af;font-size:21px}.int-date-filter-title strong,.int-date-filter-title small{display:block}.int-date-filter-title strong{font-size:13px;color:#f1f5f9}.int-date-filter-title small{font-size:10px;color:#91a4bd;margin-top:3px}.int-date-fields{display:flex;align-items:end;gap:9px;flex:1;justify-content:flex-end}.int-date-fields label{display:block;min-width:145px;margin:0;color:#cbd5e1;font-size:11px}.int-date-fields input{display:block;width:100%;min-height:37px;margin-top:4px;padding:6px 9px;font-size:12px}.int-date-apply{min-height:37px;padding:7px 13px!important;font-size:11px!important;white-space:nowrap;background:linear-gradient(135deg,#2563eb,#0ea5e9)!important;color:#fff!important;border:0!important;border-radius:9px!important}.int-date-reset{min-height:37px;padding:7px 12px!important;font-size:11px!important;white-space:nowrap}.int-date-summary{flex-basis:100%;margin:0;color:#7dd3fc;font-size:11px}.int-date-error{flex-basis:100%;margin:0;color:#fda4af;font-size:11px}.int-date-error:empty{display:none}@media(max-width:650px){.int-date-filter{align-items:stretch;flex-direction:column;gap:10px}.int-date-fields{justify-content:stretch;flex-wrap:wrap}.int-date-fields label{flex:1;min-width:125px}.int-date-reset{align-self:flex-end}}.int-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
 #interactiveView .int-kpi{position:relative;min-height:140px;padding:18px;border:1px solid #2a3d57;border-radius:17px;background:linear-gradient(145deg,#172944,#101d32);box-shadow:0 12px 26px rgba(0,0,0,.13)}
 #interactiveView .int-kpi-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;color:#7dd3fc;background:rgba(14,165,233,.13);font-size:20px}
 #interactiveView .int-kpi small{display:block;margin-top:12px;color:#a8bad0;font-size:12px;font-weight:700}
@@ -883,9 +883,11 @@ footer{color:#71849d}
       <div class="int-date-fields">
         <label>من تاريخ<input type="date" id="intFrom" onchange="renderInteractiveData()"></label>
         <label>إلى تاريخ<input type="date" id="intTo" onchange="renderInteractiveData()"></label>
+        <button type="button" class="int-date-apply" onclick="renderInteractiveData()">تطبيق الفترة</button>
         <button type="button" class="int-date-reset" onclick="resetInteractiveFilters()">إظهار الكل</button>
       </div>
       <p id="intDateError" class="int-date-error" role="alert"></p>
+      <p id="intDateSummary" class="int-date-summary" aria-live="polite">يتم عرض كل الفترات</p>
     </div>
     <div class="int-kpis">
       <article class="int-kpi"><span class="int-kpi-icon">▤</span><small>إجمالي التقارير</small><strong id="intReports">—</strong><em>REPORTS</em></article>
@@ -1179,7 +1181,9 @@ function renderInteractiveData(){
     return;
   }
   $('intDateError').textContent='';
-  const rows=interactiveRows();let tasks=0,snags=0,pending=0;const workers={},shifts={},dates={};
+  const rows=interactiveRows();
+  $('intDateSummary').textContent=(from||to?'الفترة المحددة: '+(from||'من البداية')+' إلى '+(to||'حتى الآن')+' · التقارير المطابقة: '+rows.length:'يتم عرض كل الفترات · إجمالي التقارير: '+rows.length);
+  let tasks=0,snags=0,pending=0;const workers={},shifts={},dates={};
   rows.forEach(x=>{
     const d=x.detail,name=dashOwner(x),date=dashDate(x);
     const taskCount=dashTaskCount(d),snagCount=dashSnagCount(d),open=dashPendingCount(d);
@@ -1203,6 +1207,13 @@ function renderInteractiveData(){
   $('intHighlights').innerHTML='<div><span>أكثر موظف في عدد الأعمال المسجلة</span><strong>'+escapeHtml(top?top[0]:'—')+'</strong></div><div><span>عدد الأعمال المسجلة له</span><strong>'+(top?top[1]:0)+'</strong></div><div><span>متوسط الأعمال لكل تقرير</span><strong>'+(rows.length?(tasks/rows.length).toFixed(1):'0')+'</strong></div>';
   $('intStatus').textContent=(from||to?'عدد التقارير داخل الفترة المحددة: ':'يتم عرض جميع التقارير المحفوظة: ')+rows.length+'. الرسومات والإحصائيات تتحدث تلقائيًا مع تحديث البيانات.';
 }
+['intFrom','intTo'].forEach(id=>{
+  const input=$(id);
+  if(input){
+    input.addEventListener('input',renderInteractiveData);
+    input.addEventListener('change',renderInteractiveData);
+  }
+});
 function bindInteractiveChart(containerId,filterType){
   $(containerId).addEventListener('click',e=>{
     const b=e.target.closest('[data-filter-value]');if(!b)return;
