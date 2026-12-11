@@ -661,7 +661,7 @@ async function renderHistory() {
 
 let dashboardDetails = [];
 let dashboardLoaded = false;
-function dashOwner(x){return String(x.summary.created_by||x.summary.created_by_username||x.detail.created_by||'غير محدد')}
+function dashOwner(x){return String(x.summary.created_by_username||x.summary.username||x.summary.created_by||x.detail.created_by||'غير محدد')}
 function dashDate(x){return String(x.summary.shift_date||x.summary.date||x.detail.date||x.detail.shift_date||'').slice(0,10)}
 function dashShift(x){return String(x.summary.shift_type||x.summary.shift||x.detail.shift||x.detail.shift_type||'غير محدد')}
 function dashboardFiltered(){const from=$('dashFrom').value,to=$('dashTo').value,employee=$('dashEmployee').value,shift=$('dashShift').value;return dashboardDetails.filter(x=>{const d=dashDate(x),sh=dashShift(x);return(!from||d>=from)&&(!to||d<=to)&&(!employee||dashOwner(x)===employee)&&(!shift||sh.includes(shift))})}
