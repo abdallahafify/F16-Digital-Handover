@@ -581,11 +581,11 @@ footer{color:#71849d}
   </section>
 
   <div class="tabs no-print" id="tabs">
-    <button class="active" onclick="showTab('form')" id="tabForm">📝 تقرير جديد</button>
+    <button class="active hidden" onclick="showTab('interactive')" id="tabInteractive">DASHBOARD</button>
+    <button onclick="showTab('form')" id="tabForm">📝 تقرير جديد</button>
     <button onclick="showTab('history')" id="tabHistory">📂 سجل التقارير</button>
     <button onclick="showTab('users')" id="tabUsers" class="hidden">👥 إدارة المستخدمين</button>
     <button onclick="showTab('analytics')" id="tabAnalytics" class="hidden">📈 تحليلات الأداء</button>
-    <button onclick="showTab('interactive')" id="tabInteractive" class="hidden">🎛️ لوحة معلومات تفاعلية</button>
   </div>
 
   <section id="formView">
@@ -733,7 +733,7 @@ footer{color:#71849d}
   </section>
 
   <section id="interactiveView" class="hidden">
-<div class="card dash-filter-card"><div class="dash-section-heading"><div><h2>لوحة المعلومات التفاعلية</h2><p>غيّر الفلاتر لمشاهدة مؤشرات الأداء والاتجاهات فورًا.</p></div><span class="dash-filter-icon">◉</span></div>
+<div class="card dash-filter-card"><div class="dash-section-heading"><div><h2>DASHBOARD</h2><p>حدد الفترة والموظف والشيفت لعرض مؤشرات الأداء والنتائج بشكل تفاعلي.</p></div><span class="dash-filter-icon">◉</span></div>
 <div class="grid"><div class="field"><label>من تاريخ</label><input type="date" id="intFrom"></div><div class="field"><label>إلى تاريخ</label><input type="date" id="intTo"></div><div class="field"><label>الموظف</label><select id="intEmployee"><option value="">كل الموظفين</option></select></div><div class="field"><label>الشيفت</label><select id="intShift"><option value="">كل الشيفتات</option><option value="Morning">صباحي / Morning</option><option value="Between">بيني / Between</option><option value="Night">ليلي / Night</option></select></div></div>
 <div class="actions"><button type="button" onclick="renderInteractiveData()">تحديث المؤشرات</button><button type="button" class="secondary" onclick="resetInteractiveFilters()">مسح الفلاتر</button></div><p id="intStatus" class="muted dash-status">جاري تجهيز البيانات...</p></div>
 <div class="dashboard-grid dash-kpis"><div class="dash-stat"><span class="dash-stat-icon">▤</span><span>التقارير</span><strong id="intReports">—</strong><small>REPORTS</small></div><div class="dash-stat"><span class="dash-stat-icon">✓</span><span>الأعمال المسجلة</span><strong id="intTasks">—</strong><small>RECORDED TASKS</small></div><div class="dash-stat"><span class="dash-stat-icon">⚙</span><span>الأعطال</span><strong id="intSnags">—</strong><small>ISSUES</small></div><div class="dash-stat"><span class="dash-stat-icon">↻</span><span>المتابعات المفتوحة</span><strong id="intPending">—</strong><small>OPEN FOLLOW-UPS</small></div></div>
@@ -1431,6 +1431,12 @@ function showAuthenticated(user) {
   document.body.classList.remove("auth-locked");
   document.getElementById("authScreen").style.display = "none";
   document.getElementById("logoutBtn").classList.remove("hidden");
+  if (user?.role === "admin") {
+    document.getElementById("tabInteractive").classList.remove("hidden");
+    showTab("interactive");
+  } else {
+    showTab("form");
+  }
   const notice = document.getElementById("prototypeNotice");
   if (notice) {
     notice.textContent = "التقارير تُحفظ في الأرشيف الخاص على GitHub، ويمكن للمستخدمين المصرّح لهم الوصول إليها من أجهزتهم بعد تسجيل الدخول.";
