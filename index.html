@@ -923,7 +923,7 @@ function reportHTML(r,print=false){
   section('06','تأكيد التسليم والاستلام / Handover Sign-off','<div class="signatures"><div class="signature"><b>المسؤول المسلّم / Handed over by</b><strong>'+esc(r.signSender)+'</strong><i></i></div><div class="signature"><b>المسؤول المستلم / Received by</b><strong>'+esc(r.signReceiver)+'</strong><i></i></div></div>')+
   '<footer class="footer"><span>F16 Facility Management · Confidential / Internal Use</span><span>Submitted: '+esc(submittedText)+'</span></footer><div class="print-actions"><button onclick="window.print()">طباعة / Save as PDF</button></div></main></body></html>';
 }
-async function shareReport(id){let r=getReports().find(x=>x.id===id);if(!r)return;let textMsg=`F16 Handover Report
+async function shareReportSummary(id){let r=getReports().find(x=>x.id===id);if(!r)return;let textMsg=`F16 Handover Report
 Date: ${r.date}
 Shift: ${r.shift}
 Handed over: ${r.sender}
