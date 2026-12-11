@@ -708,10 +708,10 @@ function selectedDashShifts(){
 }
 function dashboardFiltered(){
   const from=$('dashFrom').value,to=$('dashTo').value,employee=$('dashEmployee').value,selected=selectedDashShifts();
-  const wanted=selected.length?['Morning','Between','Night'].filter(v=>selected.includes(v)).join(' + '):'';
   return dashboardDetails.filter(x=>{
-    const d=dashDate(x),sh=dashShift(x);
-    return (!from||d>=from)&&(!to||d<=to)&&(!employee||dashOwner(x)===employee)&&(!wanted||sh===wanted);
+    const d=dashDate(x),shifts=dashShift(x).split(/\s*\+\s*/).filter(Boolean);
+    const shiftMatch=!selected.length||selected.some(shift=>shifts.includes(shift));
+    return (!from||d>=from)&&(!to||d<=to)&&(!employee||dashOwner(x)===employee)&&shiftMatch;
   });
 }
 function drawDashBars(id,items){
