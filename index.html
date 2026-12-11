@@ -1024,10 +1024,10 @@ async function renderHistory() {
 
 let dashboardDetails = [];
 let dashboardLoaded = false;
-function dashOwner(x){return String(x.summary.created_by_username||x.summary.username||x.summary.created_by||x.detail.created_by||'غير محدد')}
-function dashDate(x){return String(x.summary.shift_date||x.summary.date||x.detail.date||x.detail.shift_date||'').slice(0,10)}
+function dashOwner(x){return String(x.archive?.username||x.summary.created_by_username||x.summary.username||x.summary.created_by_username||x.detail.created_by_username||x.detail.username||x.summary.created_by||x.archive?.createdBy||x.detail.created_by||'غير محدد')}
+function dashDate(x){return String(x.summary.shift_date||x.summary.date||x.archive?.shiftDate||x.detail.date||x.detail.shift_date||'').slice(0,10)}
 function dashShiftTokens(x){
-  const raw=x.summary.shift_type??x.summary.shift??x.detail.shift??x.detail.shift_type??'غير محدد';
+  const raw=x.summary.shift_type??x.summary.shift??x.archive?.shiftType??x.detail.shift??x.detail.shift_type??'غير محدد';
   const parts=(Array.isArray(raw)?raw:String(raw).split(/\s*\+\s*|\s*,\s*/)).map(v=>String(v).trim()).filter(Boolean);
   const order=['Morning','Between','Night'];
   return [...new Set(parts)].sort((a,b)=>{const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?99:ai)-(bi<0?99:bi)||a.localeCompare(b)}).join(' + ');
@@ -1038,6 +1038,14 @@ function dashTaskCount(report){
   return tasks.filter(task=>{
     const value=task&&typeof task==='object'?(task.description||task.task||task.title||''):task;
     return String(value||'').trim().length>0;
+  }).length;
+}
+function dashSnagCount(report){
+  return (Array.isArray(report?.snags)?report.snags:[]).filter(item=>String(item?.description||'').trim()).length;
+}
+function dashPendingCount(report){
+  return (Array.isArray(report?.followups)?report.followups:[]).filter(item=>{
+    return String(item?.description||'').trim() && !/completed|مكتمل/i.test(String(item?.status||''));
   }).length;
 }
 function selectedDashShifts(){
@@ -1067,8 +1075,12 @@ async function renderAdminDashboard(){
       reports=reports.concat(batch);limit=Number(data.limit)||50;offset+=batch.length;
     }while(batch.length===limit&&batch.length>0);
     const all=await Promise.all(reports.map(async summary=>{
-      try{return{summary,detail:await fetchArchivedReport(String(summary.id))}}
-      catch(e){console.warn('Dashboard report skipped:',summary.id,e);return null}
+      try{
+        const archive=await fetchArchivedRecord(String(summary.id));
+        const detail=archive?.report||archive;
+        if(!detail||typeof detail!=='object')throw new Error('بيانات التقرير غير صالحة');
+        return{summary,archive,detail};
+      }catch(e){console.warn('Dashboard report skipped:',summary.id,e);return null}
     }));
     dashboardDetails=all.filter(x=>x&&x.detail);dashboardLoaded=true;
     const names=[...new Set(dashboardDetails.map(dashOwner))].sort();
@@ -1100,10 +1112,9 @@ function renderDashboardData(){
     const name=dashOwner(x),r=x.detail;staff[name]??={name,count:0,tasks:0,snags:0,pending:0,last:''};
     const e=staff[name];e.count++;
     const taskCount=dashTaskCount(r);e.tasks+=taskCount;totalTasks+=taskCount;
-    const ss=Array.isArray(r.snags)?r.snags:[],ff=Array.isArray(r.followups)?r.followups:[];
-    e.snags+=ss.length;
-    const open=ff.filter(f=>!String(f.status||'').includes('Completed')&&!String(f.status||'').includes('مكتمل')).length;
-    e.pending+=open;snags+=ss.length;pending+=open;
+    const snagCount=dashSnagCount(r),open=dashPendingCount(r);
+    e.snags+=snagCount;
+    e.pending+=open;snags+=snagCount;pending+=open;
     const date=dashDate(x);if(date>e.last)e.last=date;
     const sh=dashShift(x);shifts[sh]=(shifts[sh]||0)+1;
   });
@@ -1148,9 +1159,8 @@ function renderInteractiveData(){
   const rows=interactiveRows();let tasks=0,snags=0,pending=0;const workers={},shifts={},dates={};
   rows.forEach(x=>{
     const d=x.detail,name=dashOwner(x),date=dashDate(x);
-    const taskCount=dashTaskCount(d),ss=Array.isArray(d.snags)?d.snags:[],ff=Array.isArray(d.followups)?d.followups:[];
-    const open=ff.filter(f=>!String(f.status||'').includes('Completed')&&!String(f.status||'').includes('مكتمل')).length;
-    tasks+=taskCount;snags+=ss.length;pending+=open;workers[name]=(workers[name]||0)+taskCount;
+    const taskCount=dashTaskCount(d),snagCount=dashSnagCount(d),open=dashPendingCount(d);
+    tasks+=taskCount;snags+=snagCount;pending+=open;workers[name]=(workers[name]||0)+taskCount;
     dashShiftTokens(x).forEach(sh=>shifts[sh]=(shifts[sh]||0)+1);
     if(date)dates[date]=(dates[date]||0)+1;
   });
@@ -1369,9 +1379,13 @@ async function changeUserRole(userId, role) {
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-async function fetchArchivedReport(id) {
+async function fetchArchivedRecord(id) {
   const data = await f16Api("/api/reports/" + encodeURIComponent(id));
-  return data.report?.report || data.report;
+  return data.report || null;
+}
+async function fetchArchivedReport(id) {
+  const record = await fetchArchivedRecord(id);
+  return record?.report || record;
 }
 function setRadio(name,value) {
   document.querySelectorAll('[name="'+name+'"]').forEach(el=>{el.checked=String(el.value)===String(value)});
