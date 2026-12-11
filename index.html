@@ -367,6 +367,46 @@ footer{max-width:1120px;margin:auto}
 .dash-charts{gap:14px}.dash-panel{min-width:0}.dash-panel h3{font-size:15px;margin:0 0 4px;color:#10243b}.dash-bar-row{display:grid;grid-template-columns:minmax(75px,115px) 1fr 28px;align-items:center;gap:9px;margin:13px 0;font-size:11px}.dash-bar-row>span{overflow-wrap:anywhere;color:#526477}.dash-bar-track{height:10px;border-radius:99px;background:#edf2f7;overflow:hidden}.dash-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#0f766e,#2dd4bf);min-width:3px}.dash-bar-row>b{color:#0f766e;text-align:left}
 .dash-table th{background:#f0fdfa;color:#0f766e;font-size:11px;white-space:nowrap}.dash-table td{font-size:12px;color:#334155}.dash-table tbody tr:hover{background:#f8fafc}.dash-report-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 3px;border-bottom:1px solid #edf2f7}.dash-report-row strong{font-size:13px;color:#10243b}.dash-report-row .meta{margin:3px 0 0;font-size:11px;color:#718096}.dash-report-row button{flex:0 0 auto}
 @media(max-width:700px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-stat{padding:13px;grid-template-columns:38px minmax(0,1fr);column-gap:9px;min-height:104px}.dash-stat-icon{width:37px;height:37px;border-radius:12px;font-size:20px}.dash-stat strong{font-size:24px}.dash-section-heading{align-items:flex-start;flex-wrap:wrap}.dash-report-row{align-items:flex-start}.dash-report-row button{font-size:11px;padding:7px}}@media(max-width:420px){.dash-kpis{grid-template-columns:1fr}}
+
+/* Modern dark operations dashboard */
+#analyticsView{--dash-ink:#f1f5f9;--dash-muted:#94a3b8;color:#e5edf7;padding:18px;border:1px solid #1e293b;border-radius:22px;background:radial-gradient(ellipse at 12% 0%,rgba(14,165,233,.10),transparent 32%),radial-gradient(ellipse at 92% 12%,rgba(220,38,38,.09),transparent 28%),linear-gradient(145deg,#070d19 0%,#0b1425 55%,#101b30 100%);box-shadow:0 18px 48px rgba(2,6,23,.20)}
+#analyticsView .card,#analyticsView .dash-filter-card,#analyticsView .dash-panel{color:#e5edf7;background:linear-gradient(145deg,rgba(19,32,52,.96),rgba(12,23,40,.98));border:1px solid rgba(100,126,160,.22);border-radius:17px;box-shadow:0 10px 26px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.025)}
+#analyticsView h2,#analyticsView .dash-panel h3,#analyticsView .dash-report-row strong{color:#f1f5f9}
+#analyticsView h2::before{background:linear-gradient(180deg,#ef4444,#fb7185)}
+#analyticsView .dash-section-heading p,#analyticsView .dash-panel-sub,#analyticsView .dash-hint,#analyticsView .muted{color:#91a4bd}
+#analyticsView label{color:#d5e0ee}
+#analyticsView input,#analyticsView select{color:#edf4ff;color-scheme:dark;background:#0a1628;border:1px solid #34445d;border-radius:11px}
+#analyticsView input:focus,#analyticsView select:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.13)}
+#analyticsView .status label{color:#cbd5e1;background:#0d1a2d;border-color:#33445d}
+#analyticsView .status label:has(input:checked){color:#fca5a5;background:rgba(127,29,29,.22);border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.10)}
+#analyticsView .status input{accent-color:#ef4444}
+#analyticsView .dash-filter-icon{color:#f87171;background:rgba(239,68,68,.12);box-shadow:inset 0 0 0 1px rgba(248,113,113,.18)}
+#analyticsView button:not(.secondary){background:linear-gradient(135deg,#ef4444,#be123c);color:#fff;box-shadow:0 7px 18px rgba(190,18,60,.22)}
+#analyticsView button:not(.secondary):hover{background:linear-gradient(135deg,#f87171,#e11d48)}
+#analyticsView button.secondary{color:#dbeafe;background:#17263d;border:1px solid #3a4c66}
+#analyticsView button.secondary:hover{background:#20334f}
+#analyticsView .dash-status{color:#a9bad0;background:#0a1628;border:1px solid #263951;border-radius:10px}
+#analyticsView .dash-stat{min-height:124px;border:1px solid rgba(100,126,160,.24);background:linear-gradient(145deg,#172944 0%,#101d32 100%);box-shadow:0 10px 24px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.035)}
+#analyticsView .dash-stat:hover{border-color:rgba(248,113,113,.42);box-shadow:0 14px 30px rgba(0,0,0,.28)}
+#analyticsView .dash-stat:after{background:#ef4444;opacity:.09}
+#analyticsView .dash-stat-icon{color:#fda4af;background:rgba(239,68,68,.13);box-shadow:inset 0 0 0 1px rgba(248,113,113,.16)}
+#analyticsView .dash-stat>span:not(.dash-stat-icon){color:#aebed2}
+#analyticsView .dash-stat strong{color:#f8fafc}
+#analyticsView .dash-stat small{color:#7f94ae}
+#analyticsView .dash-bar-row>span{color:#c5d2e3}
+#analyticsView .dash-bar-track{background:#26364d}
+#analyticsView .dash-bar-fill{background:linear-gradient(90deg,#e11d48,#fb7185 58%,#38bdf8)}
+#analyticsView .dash-bar-row>b{color:#fda4af}
+#analyticsView .dash-table th{color:#fecdd3;background:#17263d;border-color:#34445d}
+#analyticsView .dash-table td{color:#d5e0ee;border-color:#263951}
+#analyticsView .dash-table tbody tr:nth-child(even){background:rgba(30,45,68,.45)}
+#analyticsView .dash-table tbody tr:hover{background:rgba(59,78,108,.32)}
+#analyticsView .dash-report-row{border-color:#263951}
+#analyticsView .dash-report-row .meta{color:#91a4bd}
+#analyticsView .dash-report-row button{border-radius:9px}
+#analyticsView .dash-panel .muted{color:#91a4bd}
+@media(max-width:700px){#analyticsView{padding:10px;border-radius:16px}#analyticsView .card{border-radius:14px}}
+
 </style></head>
 <body class="auth-locked">
 <div id="authScreen">
