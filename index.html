@@ -1161,7 +1161,7 @@ function renderInteractiveData(){
     const d=x.detail,name=dashOwner(x),date=dashDate(x);
     const taskCount=dashTaskCount(d),snagCount=dashSnagCount(d),open=dashPendingCount(d);
     tasks+=taskCount;snags+=snagCount;pending+=open;workers[name]=(workers[name]||0)+taskCount;
-    dashShiftTokens(x).forEach(sh=>shifts[sh]=(shifts[sh]||0)+1);
+    dashShiftTokens(x).split(/\s*\+\s*/).filter(Boolean).forEach(sh=>shifts[sh]=(shifts[sh]||0)+1);
     if(date)dates[date]=(dates[date]||0)+1;
   });
   $('intReports').textContent=rows.length;$('intTasks').textContent=tasks;$('intSnags').textContent=snags;$('intPending').textContent=pending;
