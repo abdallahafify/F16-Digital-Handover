@@ -356,7 +356,7 @@ h2{font-size:19px}
 footer{max-width:1120px;margin:auto}
 @media(max-width:700px){.top{align-items:flex-start}.wrap{padding:13px 11px 42px}.card{padding:15px}.brand{font-size:20px}header{padding:14px 12px}}
 
-</style></head>
+.dashboard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.dash-stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.dash-stat span{display:block;color:var(--muted);font-size:12px}.dash-stat strong{display:block;font-size:26px;margin-top:5px}.dash-table{width:100%;border-collapse:collapse}.dash-table td,.dash-table th{padding:10px;border-bottom:1px solid var(--line);text-align:right}@media(max-width:700px){.dashboard-grid{grid-template-columns:repeat(2,1fr)}}</style></head>
 <body class="auth-locked">
 <div id="authScreen">
   <div class="auth-card">
@@ -399,6 +399,7 @@ footer{max-width:1120px;margin:auto}
     <button class="active" onclick="showTab('form')" id="tabForm">📝 تقرير جديد</button>
     <button onclick="showTab('history')" id="tabHistory">📂 سجل التقارير</button>
     <button onclick="showTab('users')" id="tabUsers" class="hidden">👥 إدارة المستخدمين</button>
+    <button onclick="showTab('analytics')" id="tabAnalytics" class="hidden">📊 لوحة المدير</button>
   </div>
 
   <section id="formView">
@@ -529,6 +530,8 @@ footer{max-width:1120px;margin:auto}
     </div>
   </section>
 
+<section id="analyticsView" class="hidden"><div class="card"><h2>لوحة متابعة الإدارة</h2><div class="grid"><div class="field"><label>من تاريخ</label><input type="date" id="dashFrom"></div><div class="field"><label>إلى تاريخ</label><input type="date" id="dashTo"></div><div class="field"><label>الموظف</label><select id="dashEmployee"><option value="">كل الموظفين</option></select></div><div class="field"><label>الشيفت</label><select id="dashShift"><option value="">كل الشيفتات</option><option>Morning</option><option>Between</option><option>Night</option></select></div></div><p id="dashStatus" class="muted">اضغط تحديث لتحميل البيانات.</p><div class="dashboard-grid"><div class="dash-stat"><span>إجمالي التقارير</span><strong id="dashTotal">—</strong></div><div class="dash-stat"><span>عدد الموظفين</span><strong id="dashStaff">—</strong></div><div class="dash-stat"><span>الأعطال</span><strong id="dashSnags">—</strong></div><div class="dash-stat"><span>المتابعات المفتوحة</span><strong id="dashPending">—</strong></div></div><div class="grid"><div class="card"><h3>حسب الموظف</h3><div id="dashEmployeeChart"></div></div><div class="card"><h3>حسب الشيفت</h3><div id="dashShiftChart"></div></div></div><h3>ملخص الموظفين</h3><div style="overflow-x:auto"><table class="dash-table"><thead><tr><th>الموظف</th><th>التقارير</th><th>الأعطال</th><th>المتابعات</th><th>آخر تقرير</th></tr></thead><tbody id="dashEmployeeRows"></tbody></table></div><div class="row"><h3>التقارير</h3><button type="button" id="dashExportBtn" onclick="exportDashboardBundle()">تصدير PDF مجمع</button></div><div id="dashReportList"></div></div></section>
+
   <section id="usersView" class="hidden">
     <div class="card">
       <h2>إدارة المستخدمين</h2>
@@ -622,15 +625,18 @@ $('handoverForm').addEventListener('submit', async e => {
   }
 });
 async function showTab(t) {
-  if (t === 'users' && f16CurrentUser?.role !== 'admin') t = 'form';
+  if ((t === 'users' || t === 'analytics') && f16CurrentUser?.role !== 'admin') t = 'form';
   $('formView').classList.toggle('hidden',t!=='form');
   $('historyView').classList.toggle('hidden',t!=='history');
   $('usersView').classList.toggle('hidden',t!=='users');
+  $('analyticsView').classList.toggle('hidden',t!=='analytics');
   $('tabForm').classList.toggle('active',t==='form');
   $('tabHistory').classList.toggle('active',t==='history');
   $('tabUsers').classList.toggle('active',t==='users');
+  $('tabAnalytics').classList.toggle('active',t==='analytics');
   if(t==='history') await renderHistory();
   if(t==='users') await renderUsers();
+  if(t==='analytics') await renderAdminDashboard();
 }
 async function renderHistory() {
   const box = $('reports'), note = $('historyNote');
@@ -985,6 +991,7 @@ function setAuthMessage(message) {
 function showAuthenticated(user) {
   f16CurrentUser = user;
   document.getElementById("tabUsers").classList.toggle("hidden", user?.role !== "admin");
+  document.getElementById("tabAnalytics").classList.toggle("hidden", user?.role !== "admin");
   document.body.classList.remove("auth-locked");
   document.getElementById("authScreen").style.display = "none";
   document.getElementById("logoutBtn").classList.remove("hidden");
