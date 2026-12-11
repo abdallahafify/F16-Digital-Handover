@@ -541,7 +541,49 @@ footer{color:#71849d}
 #interactiveView .int-highlights span{display:block;color:#91a4bd;font-size:12px}
 #interactiveView .int-highlights strong{display:block;color:#fda4af;font-size:19px;margin-top:7px;overflow-wrap:anywhere}
 @media(max-width:650px){#interactiveView{padding:10px}#interactiveView .int-highlights{grid-template-columns:1fr}#interactiveView .int-bar-button{grid-template-columns:80px 1fr 28px}}
-</style></head>
+</style><style>
+/* Refined executive dashboard layout */
+#interactiveView{padding:22px;border:1px solid #26364d;border-radius:24px;background:radial-gradient(ellipse at 8% 0%,rgba(56,189,248,.13),transparent 34%),radial-gradient(ellipse at 92% 4%,rgba(225,29,72,.13),transparent 30%),linear-gradient(145deg,#080f1d,#0c1729 58%,#101d32);box-shadow:0 22px 55px rgba(0,0,0,.22)}
+#interactiveView>.card:first-child{position:relative;overflow:hidden;padding:26px 28px;border:1px solid rgba(96,165,250,.22);border-radius:18px;background:linear-gradient(115deg,rgba(18,39,65,.98),rgba(13,27,46,.96))}
+#interactiveView>.card:first-child:after{content:"F16";position:absolute;right:24px;top:8px;font-size:clamp(64px,10vw,112px);font-weight:900;letter-spacing:-7px;color:rgba(148,163,184,.055);pointer-events:none}
+#interactiveView .dash-section-heading{position:relative;z-index:1;margin-bottom:22px}
+#interactiveView .dash-section-heading h2{font-size:clamp(24px,3vw,34px);font-weight:850;letter-spacing:1.5px;color:#f8fafc;margin:0 0 8px}
+#interactiveView .dash-section-heading p{color:#9fb2ca;font-size:14px;margin:0}
+#interactiveView .dash-filter-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:#7dd3fc;background:rgba(14,165,233,.13);border:1px solid rgba(56,189,248,.22);font-size:22px}
+#interactiveView .grid{gap:16px}
+#interactiveView .field label{font-size:12px;font-weight:700;color:#c4d4e7;margin-bottom:8px}
+#interactiveView input,#interactiveView select{min-height:44px;border-radius:11px;padding:10px 12px;background:#091526;border:1px solid #344760;color:#edf4ff}
+#interactiveView input:focus,#interactiveView select:focus{outline:none;border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.12)}
+#interactiveView .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#interactiveView .actions button{min-height:42px;border-radius:11px;padding:10px 20px;font-weight:750}
+#interactiveView .actions button:not(.secondary){background:linear-gradient(120deg,#e11d48,#be123c);box-shadow:0 7px 18px rgba(190,18,60,.2)}
+#interactiveView .dash-status{margin-top:14px;color:#91a4bd;font-size:12px}
+#interactiveView .dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+#interactiveView .dash-stat{position:relative;min-height:142px;padding:20px;border:1px solid #2a3d57;border-radius:17px;background:linear-gradient(145deg,#172944,#101d32);box-shadow:0 12px 26px rgba(0,0,0,.12);transition:transform .2s,border-color .2s}
+#interactiveView .dash-stat:hover{transform:translateY(-3px);border-color:#52708f}
+#interactiveView .dash-stat>span:not(.dash-stat-icon){display:block;color:#a8bad0;font-size:13px;font-weight:650;margin-top:12px}
+#interactiveView .dash-stat strong{display:block;color:#f8fafc;font-size:clamp(28px,3vw,36px);font-weight:850;line-height:1.2;margin-top:5px}
+#interactiveView .dash-stat small{display:block;color:#7188a5;font-size:10px;letter-spacing:1px;margin-top:6px}
+#interactiveView .dash-stat-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#fda4af;background:rgba(239,68,68,.13);font-size:19px}
+#interactiveView .dash-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#interactiveView .dash-panel{padding:22px;border:1px solid #2a3d57;border-radius:17px;background:linear-gradient(145deg,#132139,#0d192b);box-shadow:0 12px 26px rgba(0,0,0,.12)}
+#interactiveView .dash-panel h2,#interactiveView .dash-panel h3{font-size:17px;font-weight:800;color:#f1f5f9;margin:0 0 8px}
+#interactiveView .dash-panel-sub{color:#8196b0;font-size:12px;margin:0 0 16px}
+#interactiveView .int-bar-button{min-height:44px;grid-template-columns:minmax(90px,130px) 1fr 36px;padding:9px 11px;border:1px solid #263951;border-radius:11px;background:rgba(7,19,35,.65);transition:border-color .2s,background .2s}
+#interactiveView .int-bar-button:hover{border-color:#38bdf8;background:#17263d}
+#interactiveView .int-bar-button i{height:9px;background:#26364d;border-radius:99px;overflow:hidden}
+#interactiveView .int-bar-button i b{background:linear-gradient(90deg,#e11d48,#fb7185 55%,#38bdf8)}
+#interactiveView .int-bar-button strong{color:#7dd3fc}
+#interactiveView .int-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#interactiveView .int-highlights>div{padding:18px;border:1px solid #34445d;border-radius:14px;background:linear-gradient(145deg,#0c192b,#101f34)}
+#interactiveView .int-highlights span{display:block;color:#91a4bd;font-size:12px}
+#interactiveView .int-highlights strong{display:block;color:#7dd3fc;font-size:21px;margin-top:9px;overflow-wrap:anywhere}
+#tabInteractive{border-color:rgba(56,189,248,.45)!important;color:#7dd3fc!important;font-weight:850;letter-spacing:1px}
+#tabInteractive.active{color:#fff!important;background:linear-gradient(120deg,#0e7490,#164e63)!important;border-color:#38bdf8!important}
+@media(max-width:900px){#interactiveView .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#interactiveView{padding:10px;border-radius:16px}#interactiveView>.card:first-child{padding:18px}#interactiveView .dash-charts{grid-template-columns:1fr}#interactiveView .int-highlights{grid-template-columns:1fr}#interactiveView .int-bar-button{grid-template-columns:80px 1fr 28px}}
+</style>
+</head>
 <body class="auth-locked">
 <div id="authScreen">
   <div class="auth-card">
@@ -581,11 +623,11 @@ footer{color:#71849d}
   </section>
 
   <div class="tabs no-print" id="tabs">
-    <button class="active hidden" onclick="showTab('interactive')" id="tabInteractive">DASHBOARD</button>
-    <button onclick="showTab('form')" id="tabForm">📝 تقرير جديد</button>
+    <button class="active" onclick="showTab('form')" id="tabForm">📝 تقرير جديد</button>
     <button onclick="showTab('history')" id="tabHistory">📂 سجل التقارير</button>
     <button onclick="showTab('users')" id="tabUsers" class="hidden">👥 إدارة المستخدمين</button>
     <button onclick="showTab('analytics')" id="tabAnalytics" class="hidden">📈 تحليلات الأداء</button>
+    <button onclick="showTab('interactive')" id="tabInteractive" class="hidden">DASHBOARD</button>
   </div>
 
   <section id="formView">
@@ -1433,10 +1475,8 @@ function showAuthenticated(user) {
   document.getElementById("logoutBtn").classList.remove("hidden");
   if (user?.role === "admin") {
     document.getElementById("tabInteractive").classList.remove("hidden");
-    showTab("interactive");
-  } else {
-    showTab("form");
   }
+  showTab("form");
   const notice = document.getElementById("prototypeNotice");
   if (notice) {
     notice.textContent = "التقارير تُحفظ في الأرشيف الخاص على GitHub، ويمكن للمستخدمين المصرّح لهم الوصول إليها من أجهزتهم بعد تسجيل الدخول.";
