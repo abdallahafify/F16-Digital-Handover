@@ -524,6 +524,23 @@ footer{color:#71849d}
 @media(max-width:700px){
   #formView .card,#historyView .card,#usersView .card{background:linear-gradient(145deg,#132139,#0e1a2d)!important}
 }
+
+#interactiveView{color:#e5edf7;padding:18px;border:1px solid #1e293b;border-radius:22px;background:radial-gradient(ellipse at 10% 0%,rgba(14,165,233,.10),transparent 32%),radial-gradient(ellipse at 90% 12%,rgba(220,38,38,.09),transparent 28%),linear-gradient(145deg,#070d19,#0b1425 55%,#101b30)}
+#interactiveView .card{background:linear-gradient(145deg,#132139,#0e1a2d);border:1px solid rgba(100,126,160,.24);color:#e5edf7}
+#interactiveView h2,#interactiveView h3{color:#f1f5f9}#interactiveView label{color:#d5e0ee}
+#interactiveView input,#interactiveView select{color:#edf4ff;background:#091526;border:1px solid #344760;color-scheme:dark}
+#interactiveView .dash-stat{background:linear-gradient(145deg,#172944,#101d32);border-color:#34445d}
+#interactiveView .dash-stat strong{color:#f8fafc}#interactiveView .dash-stat-icon{color:#fda4af;background:rgba(239,68,68,.13)}
+#interactiveView .int-bar-button{display:grid;width:100%;grid-template-columns:minmax(85px,130px) 1fr 35px;align-items:center;gap:10px;margin:8px 0;padding:8px 10px;text-align:right;color:#dbeafe;background:#0c192b;border:1px solid #263951;border-radius:9px;box-shadow:none}
+#interactiveView .int-bar-button:hover{border-color:#f87171;background:#17263d;transform:none}
+#interactiveView .int-bar-button i{height:10px;background:#26364d;border-radius:99px;overflow:hidden}
+#interactiveView .int-bar-button i b{display:block;height:100%;background:linear-gradient(90deg,#e11d48,#fb7185 58%,#38bdf8);border-radius:99px}
+#interactiveView .int-bar-button strong{color:#fda4af;text-align:left}
+#interactiveView .int-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#interactiveView .int-highlights>div{padding:16px;border:1px solid #34445d;border-radius:12px;background:#0c192b}
+#interactiveView .int-highlights span{display:block;color:#91a4bd;font-size:12px}
+#interactiveView .int-highlights strong{display:block;color:#fda4af;font-size:19px;margin-top:7px;overflow-wrap:anywhere}
+@media(max-width:650px){#interactiveView{padding:10px}#interactiveView .int-highlights{grid-template-columns:1fr}#interactiveView .int-bar-button{grid-template-columns:80px 1fr 28px}}
 </style></head>
 <body class="auth-locked">
 <div id="authScreen">
@@ -567,7 +584,8 @@ footer{color:#71849d}
     <button class="active" onclick="showTab('form')" id="tabForm">📝 تقرير جديد</button>
     <button onclick="showTab('history')" id="tabHistory">📂 سجل التقارير</button>
     <button onclick="showTab('users')" id="tabUsers" class="hidden">👥 إدارة المستخدمين</button>
-    <button onclick="showTab('analytics')" id="tabAnalytics" class="hidden">📊 Dashboard</button>
+    <button onclick="showTab('analytics')" id="tabAnalytics" class="hidden">📈 تحليلات الأداء</button>
+    <button onclick="showTab('interactive')" id="tabInteractive" class="hidden">🎛️ لوحة معلومات تفاعلية</button>
   </div>
 
   <section id="formView">
@@ -714,7 +732,15 @@ footer{color:#71849d}
     <div class="card dash-panel"><div class="dash-section-heading"><div><h2>التقارير التفصيلية</h2><p>افتح أي تقرير أو صدّر ملف PDF إداري مجمع.</p></div><button type="button" id="dashExportBtn" onclick="exportDashboardBundle()">تصدير PDF مجمع</button></div><div id="dashReportList"></div></div>
   </section>
 
-  <section id="usersView" class="hidden">
+  <section id="interactiveView" class="hidden">
+<div class="card dash-filter-card"><div class="dash-section-heading"><div><h2>لوحة المعلومات التفاعلية</h2><p>غيّر الفلاتر لمشاهدة مؤشرات الأداء والاتجاهات فورًا.</p></div><span class="dash-filter-icon">◉</span></div>
+<div class="grid"><div class="field"><label>من تاريخ</label><input type="date" id="intFrom"></div><div class="field"><label>إلى تاريخ</label><input type="date" id="intTo"></div><div class="field"><label>الموظف</label><select id="intEmployee"><option value="">كل الموظفين</option></select></div><div class="field"><label>الشيفت</label><select id="intShift"><option value="">كل الشيفتات</option><option value="Morning">صباحي / Morning</option><option value="Between">بيني / Between</option><option value="Night">ليلي / Night</option></select></div></div>
+<div class="actions"><button type="button" onclick="renderInteractiveData()">تحديث المؤشرات</button><button type="button" class="secondary" onclick="resetInteractiveFilters()">مسح الفلاتر</button></div><p id="intStatus" class="muted dash-status">جاري تجهيز البيانات...</p></div>
+<div class="dashboard-grid dash-kpis"><div class="dash-stat"><span class="dash-stat-icon">▤</span><span>التقارير</span><strong id="intReports">—</strong><small>REPORTS</small></div><div class="dash-stat"><span class="dash-stat-icon">✓</span><span>الأعمال المسجلة</span><strong id="intTasks">—</strong><small>RECORDED TASKS</small></div><div class="dash-stat"><span class="dash-stat-icon">⚙</span><span>الأعطال</span><strong id="intSnags">—</strong><small>ISSUES</small></div><div class="dash-stat"><span class="dash-stat-icon">↻</span><span>المتابعات المفتوحة</span><strong id="intPending">—</strong><small>OPEN FOLLOW-UPS</small></div></div>
+<div class="grid dash-charts"><div class="card dash-panel"><h3>نشاط التقارير عبر الوقت</h3><p class="dash-panel-sub">عدد التقارير لكل يوم ضمن الفترة المحددة</p><div id="intTrend"></div></div><div class="card dash-panel"><h3>الأعمال المسجلة حسب الموظف</h3><p class="dash-panel-sub">اضغط على اسم الموظف لتصفية النتائج عليه</p><div id="intWorkers"></div></div><div class="card dash-panel"><h3>توزيع الشيفتات</h3><p class="dash-panel-sub">عدد التقارير حسب الشيفت</p><div id="intShifts"></div></div></div>
+<div class="card dash-panel"><h2>ملخص النتائج</h2><div id="intHighlights" class="int-highlights"></div></div>
+</section>
+<section id="usersView" class="hidden">
     <div class="card">
       <h2>إدارة المستخدمين</h2>
       <p class="muted">إنشاء حسابات الموظفين وتحديد الصلاحيات. تعطيل الحساب يمنع تسجيل الدخول مع الاحتفاظ بالتقارير القديمة.</p>
@@ -807,18 +833,21 @@ $('handoverForm').addEventListener('submit', async e => {
   }
 });
 async function showTab(t) {
-  if ((t === 'users' || t === 'analytics') && f16CurrentUser?.role !== 'admin') t = 'form';
+  if ((t === 'users' || t === 'analytics' || t === 'interactive') && f16CurrentUser?.role !== 'admin') t = 'form';
   $('formView').classList.toggle('hidden',t!=='form');
   $('historyView').classList.toggle('hidden',t!=='history');
   $('usersView').classList.toggle('hidden',t!=='users');
   $('analyticsView').classList.toggle('hidden',t!=='analytics');
+  $('interactiveView').classList.toggle('hidden',t!=='interactive');
   $('tabForm').classList.toggle('active',t==='form');
   $('tabHistory').classList.toggle('active',t==='history');
   $('tabUsers').classList.toggle('active',t==='users');
   $('tabAnalytics').classList.toggle('active',t==='analytics');
+  $('tabInteractive').classList.toggle('active',t==='interactive');
   if(t==='history') await renderHistory();
   if(t==='users') await renderUsers();
   if(t==='analytics') await renderAdminDashboard();
+  if(t==='interactive') await renderInteractiveDashboard();
 }
 async function renderHistory() {
   const box = $('reports'), note = $('historyNote');
@@ -941,6 +970,51 @@ function renderDashboardData(){
   $('dashReportList').innerHTML=rows.length?rows.slice().sort((a,b)=>dashDate(b).localeCompare(dashDate(a))).map(x=>'<div class="dash-report-row"><div><strong>'+escapeHtml(dashDate(x)||'—')+' · '+escapeHtml(dashShift(x))+'</strong><div class="meta">'+escapeHtml(dashOwner(x))+' · '+dashTaskCount(x.detail)+' أعمال منفذة</div></div><button type="button" class="small secondary dash-open-report" data-report-id="'+encodeURIComponent(String(x.summary.id))+'">عرض التقرير</button></div>').join(''):'<p class="muted">لا توجد تقارير مطابقة للفلاتر</p>';
 }
 $('dashReportList').addEventListener('click',e=>{const b=e.target.closest('.dash-open-report');if(b)viewReport(b.dataset.reportId)});
+
+async function renderInteractiveDashboard(){
+  if(f16CurrentUser?.role!=='admin')return;
+  if(!dashboardLoaded)await renderAdminDashboard();
+  const names=[...new Set(dashboardDetails.map(dashOwner))].sort();
+  const sel=$('intEmployee'),old=sel.value;
+  sel.innerHTML='<option value="">كل الموظفين</option>'+names.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');
+  if(names.includes(old))sel.value=old;
+  renderInteractiveData();
+}
+function interactiveRows(){
+  const from=$('intFrom').value,to=$('intTo').value,employee=$('intEmployee').value,shift=$('intShift').value;
+  return dashboardDetails.filter(x=>{
+    const date=dashDate(x),tokens=dashShiftTokens(x);
+    return (!from||date>=from)&&(!to||date<=to)&&(!employee||dashOwner(x)===employee)&&(!shift||tokens.includes(shift));
+  });
+}
+function resetInteractiveFilters(){
+  $('intFrom').value='';$('intTo').value='';$('intEmployee').value='';$('intShift').value='';
+  renderInteractiveData();
+}
+function renderInteractiveData(){
+  if(!dashboardLoaded){$('intStatus').textContent='جاري تحميل التقارير...';return}
+  const from=$('intFrom').value,to=$('intTo').value;
+  if(from&&to&&from>to){$('intStatus').textContent='تاريخ البداية يجب أن يكون قبل تاريخ النهاية.';return}
+  const rows=interactiveRows();let tasks=0,snags=0,pending=0;const workers={},shifts={},dates={};
+  rows.forEach(x=>{
+    const d=x.detail,name=dashOwner(x),date=dashDate(x);
+    const taskCount=dashTaskCount(d),ss=Array.isArray(d.snags)?d.snags:[],ff=Array.isArray(d.followups)?d.followups:[];
+    const open=ff.filter(f=>!String(f.status||'').includes('Completed')&&!String(f.status||'').includes('مكتمل')).length;
+    tasks+=taskCount;snags+=ss.length;pending+=open;workers[name]=(workers[name]||0)+taskCount;
+    dashShiftTokens(x).forEach(sh=>shifts[sh]=(shifts[sh]||0)+1);
+    if(date)dates[date]=(dates[date]||0)+1;
+  });
+  $('intReports').textContent=rows.length;$('intTasks').textContent=tasks;$('intSnags').textContent=snags;$('intPending').textContent=pending;
+  const bars=items=>items.length?items.map(([name,value])=>'<button type="button" class="int-bar-button" data-worker="'+escapeHtml(name)+'"><span>'+escapeHtml(name)+'</span><i><b style="width:'+Math.max(2,Math.round(value/Math.max(1,...items.map(x=>x[1]))*100))+'%"></b></i><strong>'+value+'</strong></button>').join(''):'<p class="muted">لا توجد بيانات</p>';
+  $('intWorkers').innerHTML=bars(Object.entries(workers).sort((a,b)=>b[1]-a[1]));
+  $('intShifts').innerHTML=bars(Object.entries(shifts).sort((a,b)=>b[1]-a[1]));
+  $('intTrend').innerHTML=bars(Object.entries(dates).sort((a,b)=>a[0].localeCompare(b[0])).slice(-14));
+  const top=Object.entries(workers).sort((a,b)=>b[1]-a[1])[0];
+  $('intHighlights').innerHTML='<div><span>أكثر موظف في عدد الأعمال المسجلة</span><strong>'+escapeHtml(top?top[0]:'—')+'</strong></div><div><span>عدد الأعمال المسجلة له</span><strong>'+(top?top[1]:0)+'</strong></div><div><span>متوسط الأعمال لكل تقرير</span><strong>'+(rows.length?(tasks/rows.length).toFixed(1):'0')+'</strong></div>';
+  $('intStatus').textContent='يتم عرض '+rows.length+' تقرير حسب الفلاتر الحالية. اضغط على اسم موظف في الرسم لتصفية اللوحة عليه.';
+}
+$('intWorkers').addEventListener('click',e=>{const b=e.target.closest('[data-worker]');if(b){$('intEmployee').value=b.dataset.worker;renderInteractiveData()}});
+
 async function exportDashboardBundle(){
   const rows=dashboardFiltered();
   if(!rows.length){alert('لا توجد تقارير لتصديرها ضمن الفلاتر الحالية.');return}
@@ -1353,6 +1427,7 @@ function showAuthenticated(user) {
   f16CurrentUser = user;
   document.getElementById("tabUsers").classList.toggle("hidden", user?.role !== "admin");
   document.getElementById("tabAnalytics").classList.toggle("hidden", user?.role !== "admin");
+  document.getElementById("tabInteractive").classList.toggle("hidden", user?.role !== "admin");
   document.body.classList.remove("auth-locked");
   document.getElementById("authScreen").style.display = "none";
   document.getElementById("logoutBtn").classList.remove("hidden");
