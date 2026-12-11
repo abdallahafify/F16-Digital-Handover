@@ -552,6 +552,7 @@ footer{max-width:1120px;margin:auto}
   <footer>F16 Facility Management · Prototype v2</footer>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
 <script>
 let lang='ar',step=0,reportId=null;
 const $=id=>document.getElementById(id);
@@ -633,7 +634,7 @@ async function renderHistory() {
     box.innerHTML = rows.length ? rows.map(r => {
       const id = String(r.id || ''), date = r.shift_date || r.date || '—', shift = r.shift_type || r.shift || '—';
       const created = r.created_at ? new Date(Number(r.created_at) * 1000).toLocaleString() : '';
-      return `<div class="report"><strong>F16 · ${escapeHtml(date)} · <span class="pill">${escapeHtml(shift)}</span></strong><div class="meta">${escapeHtml(r.created_by || '')} · ${escapeHtml(created)}</div><div class="row"><button class="small" onclick="viewReport('${encodeURIComponent(id)}')">${lang==='ar'?'عرض':'View'}</button><button class="small secondary" onclick="exportReport('${encodeURIComponent(id)}')">PDF / Print</button></div></div>`;
+      return `<div class="report"><strong>F16 · ${escapeHtml(date)} · <span class="pill">${escapeHtml(shift)}</span></strong><div class="meta">${escapeHtml(r.created_by || '')} · ${escapeHtml(created)}</div><div class="row"><button class="small" onclick="viewReport('${encodeURIComponent(id)}')">${lang==='ar'?'عرض':'View'}</button><button class="small secondary" onclick="exportReport('${encodeURIComponent(id)}')">PDF / Print</button><button class="small" onclick="shareReport('${encodeURIComponent(id)}')">${lang==='ar'?'مشاركة PDF':'Share PDF'}</button></div></div>`;
     }).join('') : '<p class="muted">لا توجد تقارير محفوظة / No saved reports</p>';
   } catch (error) {
     note.textContent = lang==='ar' ? 'تعذر تحميل الأرشيف.' : 'Could not load archive.';
@@ -763,6 +764,48 @@ async function viewReport(id) {
     if (!w) throw new Error(lang==='ar'?'اسمح بفتح النوافذ المنبثقة لعرض التقرير.':'Allow pop-ups to view the report.');
     w.document.write(reportHTML(r)); w.document.close();
   } catch (error) { alert((lang==='ar'?'تعذر فتح التقرير: ':'Could not open report: ') + error.message); }
+}
+async function shareReport(id) {
+  let frame;
+  try {
+    const r = await fetchArchivedReport(decodeURIComponent(id));
+    if (!r) throw new Error("Report data is empty.");
+    if (typeof html2pdf === 'undefined') throw new Error(lang==='ar'?'تعذر تحميل أداة إنشاء PDF. تحقق من اتصال الإنترنت ثم حاول مرة أخرى.':'PDF generator could not be loaded. Check your internet connection and try again.');
+    frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:1200px;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    frame.srcdoc = reportHTML(r,true);
+    await new Promise((resolve,reject)=>{
+      frame.onload=()=>resolve();
+      setTimeout(()=>reject(new Error('PDF preparation timed out.')),15000);
+    });
+    const doc = frame.contentDocument;
+    const sheet = doc && doc.querySelector('.sheet');
+    if (!sheet) throw new Error('Could not prepare the report layout.');
+    const safeDate = String(r.date || r.shift_date || 'report').replace(/[^a-z0-9_-]/gi,'-');
+    const fileName = 'F16-Handover-' + safeDate + '.pdf';
+    const blob = await html2pdf().set({
+      margin:[8,8,8,8],
+      filename:fileName,
+      image:{type:'jpeg',quality:0.96},
+      html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+    }).from(sheet).outputPdf('blob');
+    const file = new File([blob],fileName,{type:'application/pdf'});
+    if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+      await navigator.share({files:[file],title:'F16 Handover Report',text:'F16 Shift Handover Report'});
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href=url; a.download=fileName; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      alert(lang==='ar'?'تم تنزيل ملف PDF. يمكنك إرفاقه في واتساب أو الإيميل.':'PDF downloaded. You can attach it to WhatsApp or email.');
+    }
+  } catch (error) {
+    alert((lang==='ar'?'تعذر مشاركة التقرير: ':'Could not share report: ') + error.message);
+  } finally {
+    if (frame) frame.remove();
+  }
 }
 async function exportReport(id) {
   try {
