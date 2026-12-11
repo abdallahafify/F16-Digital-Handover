@@ -526,6 +526,30 @@ footer{color:#71849d}
 }
 
 .dash-stat-icon svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.int-svg-wrap{width:100%;overflow-x:auto;padding:8px 2px}
+.int-chart-svg{display:block;width:100%;min-width:420px;height:auto;overflow:visible}
+.int-svg-label{fill:#dbeafe;font-size:13px;font-weight:600}
+.int-svg-value{fill:#f8fafc;font-size:12px;font-weight:800}
+.int-svg-track{fill:rgba(148,163,184,.14)}
+.int-svg-hit{cursor:pointer;outline:none}
+.int-svg-hit:focus rect,.int-svg-hit:hover rect{filter:brightness(1.25)}
+.int-svg-axis{stroke:rgba(148,163,184,.35);stroke-width:1.5}
+.int-svg-grid{stroke:rgba(148,163,184,.13);stroke-dasharray:4 5;fill:none}
+.int-trend-line{fill:none;stroke:#38bdf8;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.int-trend-point{fill:#0f172a;stroke:#38bdf8;stroke-width:3;cursor:pointer}
+.int-trend-point:hover{r:8;fill:#38bdf8}
+.int-svg-date{fill:#94a3b8;font-size:11px}
+.int-donut-layout{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;padding:8px}
+.int-donut-svg{width:190px;max-width:48%;height:auto;overflow:visible}
+.int-donut-total{fill:#f8fafc;font-size:25px;font-weight:800}
+.int-donut-caption{fill:#94a3b8;font-size:11px}
+.int-donut-segment{cursor:pointer;transition:opacity .15s}
+.int-donut-segment:hover{opacity:.75;stroke-width:30}
+.int-donut-legend{display:grid;gap:12px;min-width:120px}
+.int-donut-legend button{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#dbeafe;padding:5px;cursor:pointer;text-align:start}
+.int-donut-legend i{width:10px;height:10px;border-radius:50%;flex:none}
+.int-donut-legend b{margin-inline-start:auto}
+@media(max-width:600px){.int-donut-svg{max-width:100%;width:170px}.int-donut-layout{gap:10px}}
 #interactiveView{color:#e5edf7;padding:18px;border:1px solid #1e293b;border-radius:22px;background:radial-gradient(ellipse at 10% 0%,rgba(14,165,233,.10),transparent 32%),radial-gradient(ellipse at 90% 12%,rgba(220,38,38,.09),transparent 28%),linear-gradient(145deg,#070d19,#0b1425 55%,#101b30)}
 #interactiveView .card{background:linear-gradient(145deg,#132139,#0e1a2d);border:1px solid rgba(100,126,160,.24);color:#e5edf7}
 #interactiveView h2,#interactiveView h3{color:#f1f5f9}#interactiveView label{color:#d5e0ee}
@@ -624,11 +648,11 @@ footer{color:#71849d}
   </section>
 
   <div class="tabs no-print" id="tabs">
+    <button onclick="showTab('interactive')" id="tabInteractive" class="hidden">📊 DASHBOARD</button>
     <button class="active" onclick="showTab('form')" id="tabForm">📝 تقرير جديد</button>
     <button onclick="showTab('history')" id="tabHistory">📂 سجل التقارير</button>
     <button onclick="showTab('users')" id="tabUsers" class="hidden">👥 إدارة المستخدمين</button>
     <button onclick="showTab('analytics')" id="tabAnalytics" class="hidden">📈 تحليلات الأداء</button>
-    <button onclick="showTab('interactive')" id="tabInteractive" class="hidden">DASHBOARD</button>
   </div>
 
   <section id="formView">
@@ -1048,10 +1072,17 @@ function renderInteractiveData(){
     if(date)dates[date]=(dates[date]||0)+1;
   });
   $('intReports').textContent=rows.length;$('intTasks').textContent=tasks;$('intSnags').textContent=snags;$('intPending').textContent=pending;
-  const bars=items=>items.length?items.map(([name,value])=>'<button type="button" class="int-bar-button" data-filter-value="'+escapeHtml(name)+'" aria-label="تصفية حسب '+escapeHtml(name)+'"><span>'+escapeHtml(name)+'</span><i><b style="width:'+Math.max(2,Math.round(value/Math.max(1,...items.map(x=>x[1]))*100))+'%"></b></i><strong>'+value+'</strong></button>').join(''):'<p class="muted">لا توجد بيانات</p>';
-  $('intWorkers').innerHTML=bars(Object.entries(workers).sort((a,b)=>b[1]-a[1]));
-  $('intShifts').innerHTML=bars(Object.entries(shifts).sort((a,b)=>b[1]-a[1]));
-  $('intTrend').innerHTML=bars(Object.entries(dates).sort((a,b)=>a[0].localeCompare(b[0])).slice(-14));
+  const palette=['#38bdf8','#22c55e','#f59e0b','#a78bfa','#fb7185','#2dd4bf'];
+  const esc=escapeHtml;
+  const workerRows=Object.entries(workers).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const workerMax=Math.max(1,...workerRows.map(x=>x[1]));
+  $('intWorkers').innerHTML=workerRows.length?'<div class="int-svg-wrap"><svg class="int-chart-svg" viewBox="0 0 680 '+Math.max(170,workerRows.length*42+35)+'" role="img" aria-label="رسم الأعمال المسجلة حسب الموظف">'+workerRows.map(([name,value],i)=>{const y=20+i*42,w=Math.max(3,value/workerMax*390);return '<g class="int-svg-hit" role="button" tabindex="0" data-filter-value="'+esc(name)+'"><text x="665" y="'+(y+17)+'" text-anchor="end" class="int-svg-label">'+esc(name.length>22?name.slice(0,20)+'…':name)+'</text><rect x="12" y="'+(y+22)+'" width="390" height="12" rx="6" class="int-svg-track"/><rect x="12" y="'+(y+22)+'" width="'+w+'" height="12" rx="6" fill="'+palette[i%palette.length]+'"/><text x="'+Math.min(425,w+22)+'" y="'+(y+33)+'" class="int-svg-value">'+value+'</text></g>'}).join('')+'</svg></div>':'<p class="muted">لا توجد بيانات</p>';
+  const shiftRows=Object.entries(shifts).sort((a,b)=>b[1]-a[1]),totalShifts=shiftRows.reduce((a,x)=>a+x[1],0),radius=66,cx=105,cy=105,circ=2*Math.PI*radius;
+  let shiftOffset=0;
+  const shiftSegments=shiftRows.map(([name,value],i)=>{const len=totalShifts?value/totalShifts*circ:0,seg='<circle class="int-donut-segment" data-filter-value="'+esc(name)+'" cx="'+cx+'" cy="'+cy+'" r="'+radius+'" fill="none" stroke="'+palette[i%palette.length]+'" stroke-width="25" stroke-dasharray="'+len+' '+(circ-len)+'" stroke-dashoffset="'+(-shiftOffset)+'" transform="rotate(-90 '+cx+' '+cy+')" tabindex="0" role="button"><title>'+esc(name)+': '+value+'</title></circle>';shiftOffset+=len;return seg}).join('');
+  $('intShifts').innerHTML=shiftRows.length?'<div class="int-donut-layout"><svg class="int-donut-svg" viewBox="0 0 210 210" role="img" aria-label="توزيع الشيفتات"><circle cx="105" cy="105" r="66" fill="none" stroke="rgba(148,163,184,.15)" stroke-width="25"/>'+shiftSegments+'<text x="105" y="101" text-anchor="middle" class="int-donut-total">'+totalShifts+'</text><text x="105" y="120" text-anchor="middle" class="int-donut-caption">تقارير</text></svg><div class="int-donut-legend">'+shiftRows.map(([name,value],i)=>'<button type="button" data-filter-value="'+esc(name)+'"><i style="background:'+palette[i%palette.length]+'"></i><span>'+esc(name)+'</span><b>'+value+'</b></button>').join('')+'</div></div>':'<p class="muted">لا توجد بيانات</p>';
+  const dateRows=Object.entries(dates).sort((a,b)=>a[0].localeCompare(b[0])).slice(-14),trendMax=Math.max(1,...dateRows.map(x=>x[1]));
+  if(dateRows.length){const points=dateRows.map(([date,value],i)=>({date,value,x:35+i*(610/Math.max(1,dateRows.length-1)),y:145-value/trendMax*112}));const path=points.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');$('intTrend').innerHTML='<div class="int-svg-wrap"><svg class="int-chart-svg int-trend-svg" viewBox="0 0 680 190" role="img" aria-label="اتجاه التقارير حسب التاريخ"><path d="M35 145H645" class="int-svg-axis"/><path d="M35 89H645M35 33H645" class="int-svg-grid"/><path d="'+path+'" class="int-trend-line"/>'+points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="6" class="int-trend-point" tabindex="0" role="button" data-filter-value="'+p.date+'"><title>'+p.date+': '+p.value+' تقرير</title></circle><text x="'+p.x+'" y="174" text-anchor="middle" class="int-svg-date">'+esc(p.date.slice(5))+'</text><text x="'+p.x+'" y="'+(p.y-12)+'" text-anchor="middle" class="int-svg-value">'+p.value+'</text>').join('')+'</svg></div>'}else $('intTrend').innerHTML='<p class="muted">لا توجد بيانات زمنية</p>';
   const top=Object.entries(workers).sort((a,b)=>b[1]-a[1])[0];
   $('intHighlights').innerHTML='<div><span>أكثر موظف في عدد الأعمال المسجلة</span><strong>'+escapeHtml(top?top[0]:'—')+'</strong></div><div><span>عدد الأعمال المسجلة له</span><strong>'+(top?top[1]:0)+'</strong></div><div><span>متوسط الأعمال لكل تقرير</span><strong>'+(rows.length?(tasks/rows.length).toFixed(1):'0')+'</strong></div>';
   $('intStatus').textContent='يتم عرض '+rows.length+' تقرير حسب الفلاتر الحالية. اضغط على اسم موظف في الرسم لتصفية اللوحة عليه.';
