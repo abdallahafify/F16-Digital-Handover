@@ -362,7 +362,7 @@ footer{max-width:1120px;margin:auto}
 .dash-welcome h1{font-size:25px;margin:7px 0;color:#fff}.dash-welcome p{margin:0;color:#d1e3e8;font-size:13px}.dash-eyebrow{font-size:10px;letter-spacing:1.8px;color:#5eead4;font-weight:800}.dash-welcome-mark{min-width:120px;text-align:center;padding:13px;border:1px solid rgba(94,234,212,.35);border-radius:13px;color:#5eead4;font-size:28px;font-weight:900;background:rgba(255,255,255,.06)}.dash-welcome-mark small{display:block;font-size:9px;letter-spacing:1.5px;color:#d1e3e8}
 .dash-filter-card,.dash-panel{border:1px solid #dce6ed;box-shadow:0 5px 18px rgba(15,23,42,.045)}
 .dash-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.dash-section-heading h2{margin:0 0 4px}.dash-section-heading p,.dash-panel-sub{margin:0 0 12px;color:#718096;font-size:12px}.dash-filter-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#e6fffb;color:#0f766e;font-size:25px}
-.dash-hint{display:block;color:#718096;font-size:11px;margin-top:5px}.dash-filter-actions{margin:8px 0 0}.dash-status{margin:12px 0 0;padding:9px 12px;border-radius:9px;background:#f8fafc}
+.dash-hint{display:block;color:#718096;font-size:11px;margin-top:5px}.dash-shift-options{padding:8px 0;gap:10px}.dash-shift-options label{min-width:145px}.dash-filter-actions{margin:8px 0 0}.dash-status{margin:12px 0 0;padding:9px 12px;border-radius:9px;background:#f8fafc}
 .dash-kpis{gap:14px}.dash-stat{position:relative;overflow:hidden;padding:19px;border-radius:15px;border:1px solid #dce6ed;box-shadow:0 5px 18px rgba(15,23,42,.04)}.dash-stat:after{content:"";position:absolute;width:68px;height:68px;border-radius:50%;background:#ccfbf1;opacity:.55;left:-22px;bottom:-28px}.dash-stat span{font-weight:700;color:#526477}.dash-stat strong{font-size:31px;color:#10243b;line-height:1.2}.dash-stat small{font-size:9px;letter-spacing:1.1px;color:#94a3b8}
 .dash-charts{gap:14px}.dash-panel{min-width:0}.dash-panel h3{font-size:15px;margin:0 0 4px;color:#10243b}.dash-bar-row{display:grid;grid-template-columns:minmax(75px,115px) 1fr 28px;align-items:center;gap:9px;margin:13px 0;font-size:11px}.dash-bar-row>span{overflow-wrap:anywhere;color:#526477}.dash-bar-track{height:10px;border-radius:99px;background:#edf2f7;overflow:hidden}.dash-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#0f766e,#2dd4bf);min-width:3px}.dash-bar-row>b{color:#0f766e;text-align:left}
 .dash-table th{background:#f0fdfa;color:#0f766e;font-size:11px;white-space:nowrap}.dash-table td{font-size:12px;color:#334155}.dash-table tbody tr:hover{background:#f8fafc}.dash-report-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 3px;border-bottom:1px solid #edf2f7}.dash-report-row strong{font-size:13px;color:#10243b}.dash-report-row .meta{margin:3px 0 0;font-size:11px;color:#718096}.dash-report-row button{flex:0 0 auto}
@@ -544,8 +544,13 @@ footer{max-width:1120px;margin:auto}
 <section id="analyticsView" class="hidden">
     <section class="dash-welcome"><div><span class="dash-eyebrow">F16 MANAGEMENT INSIGHTS</span><h1>لوحة تحكم الإدارة</h1><p>متابعة أداء الشيفتات والموظفين والأعطال من مكان واحد.</p></div><div class="dash-welcome-mark">F16 <small>OVERVIEW</small></div></section>
     <div class="card dash-filter-card"><div class="dash-section-heading"><div><h2>تصفية التقارير</h2><p>حدد الفترة والموظف وتركيبة الشيفت المطلوبة.</p></div><span class="dash-filter-icon">⌕</span></div>
-      <div class="grid"><div class="field"><label>من تاريخ</label><input type="date" id="dashFrom"></div><div class="field"><label>إلى تاريخ</label><input type="date" id="dashTo"></div><div class="field"><label>الموظف</label><select id="dashEmployee"><option value="">كل الموظفين</option></select></div><div class="field"><label>تركيبة الشيفت</label><select id="dashShift"><option value="">كل تركيبات الشيفتات</option></select><small class="dash-hint">مثال: Morning + Night تُحسب كتركيبة واحدة.</small></div></div>
-      <div class="actions dash-filter-actions"><button type="button" id="dashApplyBtn" onclick="renderDashboardData()">تطبيق الفلاتر</button><button type="button" class="secondary" onclick="resetDashboardFilters()">إعادة تعيين</button></div><p id="dashStatus" class="muted dash-status">جاري تحميل بيانات الإدارة...</p>
+      <div class="grid"><div class="field"><label>من تاريخ</label><input type="date" id="dashFrom"></div><div class="field"><label>إلى تاريخ</label><input type="date" id="dashTo"></div><div class="field full"><label>الموظف</label><select id="dashEmployee"><option value="">كل الموظفين</option></select></div>
+      <div class="field full"><label>الشيفتات (اختار شيفت واحد أو أكثر)</label><div class="status dash-shift-options" id="dashShiftChoices">
+        <label><input type="checkbox" name="dashShiftChoice" value="Morning"> <span>صباحي / Morning</span></label>
+        <label><input type="checkbox" name="dashShiftChoice" value="Between"> <span>بيني / Between</span></label>
+        <label><input type="checkbox" name="dashShiftChoice" value="Night"> <span>ليلي / Night</span></label>
+      </div><small class="dash-hint">اختيار صباحي + ليلي يعرض التقارير المسجلة بتركيبة Morning + Night فقط. اختيار شيفت واحد يعرض تقارير هذا الشيفت وحده.</small></div></div>
+      <div class="actions dash-filter-actions"><button type="button" id="dashApplyBtn" onclick="applyDashboardFilters()">تطبيق الفلاتر</button><button type="button" class="secondary" onclick="resetDashboardFilters()">إعادة تعيين</button></div><p id="dashStatus" class="muted dash-status">جاري تحميل بيانات الإدارة...</p>
     </div>
     <div class="dashboard-grid dash-kpis"><div class="dash-stat"><span>إجمالي التقارير</span><strong id="dashTotal">—</strong><small>Reports</small></div><div class="dash-stat"><span>عدد الموظفين</span><strong id="dashStaff">—</strong><small>Employees</small></div><div class="dash-stat"><span>الأعطال والملاحظات</span><strong id="dashSnags">—</strong><small>Issues & Snags</small></div><div class="dash-stat"><span>المتابعات المفتوحة</span><strong id="dashPending">—</strong><small>Open Follow-ups</small></div></div>
     <div class="grid dash-charts"><div class="card dash-panel"><h3>نشاط الموظفين</h3><p class="dash-panel-sub">عدد التقارير المسجلة لكل موظف</p><div id="dashEmployeeChart"></div></div><div class="card dash-panel"><h3>تركيبات الشيفتات</h3><p class="dash-panel-sub">كل تركيبة تظهر كوحدة مستقلة</p><div id="dashShiftChart"></div></div></div>
@@ -684,12 +689,87 @@ let dashboardDetails = [];
 let dashboardLoaded = false;
 function dashOwner(x){return String(x.summary.created_by_username||x.summary.username||x.summary.created_by||x.detail.created_by||'غير محدد')}
 function dashDate(x){return String(x.summary.shift_date||x.summary.date||x.detail.date||x.detail.shift_date||'').slice(0,10)}
-function dashShift(x){return String(x.summary.shift_type||x.summary.shift||x.detail.shift||x.detail.shift_type||'غير محدد').split(/\s*\+\s*/).filter(Boolean).join(' + ')}
-function dashboardFiltered(){const from=$('dashFrom').value,to=$('dashTo').value,employee=$('dashEmployee').value,shift=$('dashShift').value;return dashboardDetails.filter(x=>{const d=dashDate(x),sh=dashShift(x);return(!from||d>=from)&&(!to||d<=to)&&(!employee||dashOwner(x)===employee)&&(!shift||sh===shift)})}
-function drawDashBars(id,items){const box=$(id),max=Math.max(1,...items.map(x=>x.count));box.innerHTML=items.length?items.map(x=>'<div class="dash-bar-row"><span>'+escapeHtml(x.label)+'</span><div class="dash-bar-track"><div class="dash-bar-fill" style="width:'+Math.round(x.count/max*100)+'%"></div></div><b>'+x.count+'</b></div>').join(''):'<p class="muted">لا توجد بيانات</p>'}
-async function renderAdminDashboard(){if(f16CurrentUser?.role!=='admin')return;$('dashStatus').textContent='جاري تحميل التقارير...';try{let reports=[],offset=0,limit=50,batch=[];do{const data=await f16Api('/api/reports?limit='+limit+'&offset='+offset);batch=Array.isArray(data.reports)?data.reports:[];reports=reports.concat(batch);limit=Number(data.limit)||50;offset+=batch.length}while(batch.length===limit&&batch.length>0);const all=await Promise.all(reports.map(async summary=>{try{return{summary,detail:await fetchArchivedReport(String(summary.id))}}catch(e){return null}}));dashboardDetails=all.filter(x=>x&&x.detail);dashboardLoaded=true;const names=[...new Set(dashboardDetails.map(dashOwner))].sort();const sel=$('dashEmployee'),old=sel.value;sel.innerHTML='<option value="">كل الموظفين</option>'+names.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');if(names.includes(old))sel.value=old;const shiftSel=$('dashShift'),oldShift=shiftSel.value,combinations=[...new Set(dashboardDetails.map(dashShift))].sort((a,b)=>a.localeCompare(b));shiftSel.innerHTML='<option value="">كل تركيبات الشيفتات</option>'+combinations.map(v=>'<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>').join('');if(combinations.includes(oldShift))shiftSel.value=oldShift;$('dashStatus').textContent='تم تحميل '+dashboardDetails.length+' من أصل '+reports.length+' تقرير.';renderDashboardData()}catch(e){$('dashStatus').textContent='تعذر تحميل لوحة الإدارة: '+e.message}}
-function resetDashboardFilters(){$('dashFrom').value='';$('dashTo').value='';$('dashEmployee').value='';$('dashShift').value='';renderDashboardData()}
-function renderDashboardData(){if(!dashboardLoaded)return;const rows=dashboardFiltered(),staff={};let snags=0,pending=0;const shifts={};rows.forEach(x=>{const name=dashOwner(x),r=x.detail;staff[name]??={name,count:0,snags:0,pending:0,last:''};const e=staff[name];e.count++;const ss=Array.isArray(r.snags)?r.snags:[],ff=Array.isArray(r.followups)?r.followups:[];e.snags+=ss.length;const open=ff.filter(f=>!String(f.status||'').includes('Completed')&&!String(f.status||'').includes('مكتمل')).length;e.pending+=open;snags+=ss.length;pending+=open;const date=dashDate(x);if(date>e.last)e.last=date;const sh=dashShift(x);shifts[sh]=(shifts[sh]||0)+1});$('dashTotal').textContent=rows.length;$('dashStaff').textContent=Object.keys(staff).length;$('dashSnags').textContent=snags;$('dashPending').textContent=pending;drawDashBars('dashEmployeeChart',Object.values(staff).sort((a,b)=>b.count-a.count).map(e=>({label:e.name,count:e.count})));drawDashBars('dashShiftChart',Object.entries(shifts).sort((a,b)=>b[1]-a[1]).map(x=>({label:x[0],count:x[1]})));$('dashEmployeeRows').innerHTML=Object.values(staff).length?Object.values(staff).sort((a,b)=>b.count-a.count).map(e=>'<tr><td>'+escapeHtml(e.name)+'</td><td>'+e.count+'</td><td>'+e.snags+'</td><td>'+e.pending+'</td><td>'+escapeHtml(e.last||'—')+'</td></tr>').join(''):'<tr><td colspan="5">لا توجد تقارير مطابقة</td></tr>';$('dashStatus').textContent='عدد التقارير المطابقة للفلاتر: '+rows.length;$('dashReportList').innerHTML=rows.length?rows.slice().sort((a,b)=>dashDate(b).localeCompare(dashDate(a))).map(x=>'<div class="dash-report-row"><div><strong>'+escapeHtml(dashDate(x)||'—')+' · '+escapeHtml(dashShift(x))+'</strong><div class="meta">'+escapeHtml(dashOwner(x))+'</div></div><button type="button" class="small secondary dash-open-report" data-report-id="'+encodeURIComponent(String(x.summary.id))+'">عرض التقرير</button></div>').join(''):'<p class="muted">لا توجد تقارير مطابقة للفلاتر</p>'}
+function dashShiftTokens(x){
+  const raw=x.summary.shift_type??x.summary.shift??x.detail.shift??x.detail.shift_type??'غير محدد';
+  const parts=(Array.isArray(raw)?raw:String(raw).split(/\\s*\\+\\s*|\\s*,\\s*/)).map(v=>String(v).trim()).filter(Boolean);
+  const order=['Morning','Between','Night'];
+  return [...new Set(parts)].sort((a,b)=>{const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?99:ai)-(bi<0?99:bi)||a.localeCompare(b)}).join(' + ');
+}
+function dashShift(x){return dashShiftTokens(x)||'غير محدد'}
+function selectedDashShifts(){
+  return [...document.querySelectorAll('input[name="dashShiftChoice"]:checked')].map(el=>el.value);
+}
+function dashboardFiltered(){
+  const from=$('dashFrom').value,to=$('dashTo').value,employee=$('dashEmployee').value,selected=selectedDashShifts();
+  const wanted=selected.length?['Morning','Between','Night'].filter(v=>selected.includes(v)).join(' + '):'';
+  return dashboardDetails.filter(x=>{
+    const d=dashDate(x),sh=dashShift(x);
+    return (!from||d>=from)&&(!to||d<=to)&&(!employee||dashOwner(x)===employee)&&(!wanted||sh===wanted);
+  });
+}
+function drawDashBars(id,items){
+  const box=$(id),max=Math.max(1,...items.map(x=>x.count));
+  box.innerHTML=items.length?items.map(x=>'<div class="dash-bar-row"><span>'+escapeHtml(x.label)+'</span><div class="dash-bar-track"><div class="dash-bar-fill" style="width:'+Math.round(x.count/max*100)+'%"></div></div><b>'+x.count+'</b></div>').join(''):'<p class="muted">لا توجد بيانات</p>';
+}
+async function renderAdminDashboard(){
+  if(f16CurrentUser?.role!=='admin')return;
+  $('dashStatus').textContent='جاري تحميل التقارير...';
+  const button=$('dashApplyBtn');if(button)button.disabled=true;
+  try{
+    let reports=[],offset=0,limit=50,batch=[];
+    do{
+      const data=await f16Api('/api/reports?limit='+limit+'&offset='+offset);
+      batch=Array.isArray(data.reports)?data.reports:[];
+      reports=reports.concat(batch);limit=Number(data.limit)||50;offset+=batch.length;
+    }while(batch.length===limit&&batch.length>0);
+    const all=await Promise.all(reports.map(async summary=>{
+      try{return{summary,detail:await fetchArchivedReport(String(summary.id))}}
+      catch(e){console.warn('Dashboard report skipped:',summary.id,e);return null}
+    }));
+    dashboardDetails=all.filter(x=>x&&x.detail);dashboardLoaded=true;
+    const names=[...new Set(dashboardDetails.map(dashOwner))].sort();
+    const sel=$('dashEmployee'),old=sel.value;
+    sel.innerHTML='<option value="">كل الموظفين</option>'+names.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');
+    if(names.includes(old))sel.value=old;
+    $('dashStatus').textContent='تم تحميل '+dashboardDetails.length+' من أصل '+reports.length+' تقرير.';
+    renderDashboardData();
+  }catch(e){
+    dashboardLoaded=false;
+    $('dashStatus').textContent='تعذر تحميل لوحة الإدارة: '+e.message;
+  }finally{if(button)button.disabled=false}
+}
+function resetDashboardFilters(){
+  $('dashFrom').value='';$('dashTo').value='';$('dashEmployee').value='';
+  document.querySelectorAll('input[name="dashShiftChoice"]').forEach(el=>el.checked=false);
+  renderDashboardData();
+}
+function applyDashboardFilters(){
+  if(!dashboardLoaded){$('dashStatus').textContent='انتظر حتى يكتمل تحميل بيانات التقارير ثم اضغط تطبيق الفلاتر.';return}
+  const from=$('dashFrom').value,to=$('dashTo').value;
+  if(from&&to&&from>to){$('dashStatus').textContent='تاريخ البداية يجب أن يكون قبل تاريخ النهاية.';return}
+  renderDashboardData();
+}
+function renderDashboardData(){
+  if(!dashboardLoaded){$('dashStatus').textContent='جاري تحميل بيانات التقارير...';return}
+  const rows=dashboardFiltered(),staff={};let snags=0,pending=0;const shifts={};
+  rows.forEach(x=>{
+    const name=dashOwner(x),r=x.detail;staff[name]??={name,count:0,snags:0,pending:0,last:''};
+    const e=staff[name];e.count++;
+    const ss=Array.isArray(r.snags)?r.snags:[],ff=Array.isArray(r.followups)?r.followups:[];
+    e.snags+=ss.length;
+    const open=ff.filter(f=>!String(f.status||'').includes('Completed')&&!String(f.status||'').includes('مكتمل')).length;
+    e.pending+=open;snags+=ss.length;pending+=open;
+    const date=dashDate(x);if(date>e.last)e.last=date;
+    const sh=dashShift(x);shifts[sh]=(shifts[sh]||0)+1;
+  });
+  $('dashTotal').textContent=rows.length;$('dashStaff').textContent=Object.keys(staff).length;
+  $('dashSnags').textContent=snags;$('dashPending').textContent=pending;
+  drawDashBars('dashEmployeeChart',Object.values(staff).sort((a,b)=>b.count-a.count).map(e=>({label:e.name,count:e.count})));
+  drawDashBars('dashShiftChart',Object.entries(shifts).sort((a,b)=>b[1]-a[1]).map(x=>({label:x[0],count:x[1]})));
+  $('dashEmployeeRows').innerHTML=Object.values(staff).length?Object.values(staff).sort((a,b)=>b.count-a.count).map(e=>'<tr><td>'+escapeHtml(e.name)+'</td><td>'+e.count+'</td><td>'+e.snags+'</td><td>'+e.pending+'</td><td>'+escapeHtml(e.last||'—')+'</td></tr>').join(''):'<tr><td colspan="5">لا توجد تقارير مطابقة</td></tr>';
+  $('dashStatus').textContent='عدد التقارير المطابقة للفلاتر: '+rows.length;
+  $('dashReportList').innerHTML=rows.length?rows.slice().sort((a,b)=>dashDate(b).localeCompare(dashDate(a))).map(x=>'<div class="dash-report-row"><div><strong>'+escapeHtml(dashDate(x)||'—')+' · '+escapeHtml(dashShift(x))+'</strong><div class="meta">'+escapeHtml(dashOwner(x))+'</div></div><button type="button" class="small secondary dash-open-report" data-report-id="'+encodeURIComponent(String(x.summary.id))+'">عرض التقرير</button></div>').join(''):'<p class="muted">لا توجد تقارير مطابقة للفلاتر</p>';
+}
 $('dashReportList').addEventListener('click',e=>{const b=e.target.closest('.dash-open-report');if(b)viewReport(b.dataset.reportId)});
 async function exportDashboardBundle(){
   const rows=dashboardFiltered();
