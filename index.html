@@ -515,6 +515,7 @@ footer{max-width:1120px;margin:auto}
         <button type="button" class="secondary" id="prev" onclick="move(-1)">← السابق</button>
         <button type="button" id="next" onclick="move(1)">التالي →</button>
         <button type="submit" id="submit" class="hidden">✓ حفظ وإرسال التقرير</button>
+        <button type="button" id="cancelEdit" class="secondary hidden" onclick="cancelReportEdit()">إلغاء التعديل</button>
       </div>
     </form>
   </section>
@@ -577,6 +578,7 @@ function selected(name){return document.querySelector(`[name="${name}"]:checked`
 function getSelectedShifts(){return [...document.querySelectorAll('[name="shift"]:checked')].map(x=>x.value).join(' + ')}
 function collect(){return {id:Date.now(),created:new Date().toISOString(),date:val('date'),shift:getSelectedShifts(),sender:val('sender'),receiver:val('receiver'),jobTitle:val('jobTitle'),building:selected('building'),tasks:[...document.querySelectorAll('.taskVal')].map(x=>x.value).filter(Boolean),complaints:selected('complaints'),complaintDetails:val('complaintDetails'),ops:selected('ops'),opsDetails:val('opsDetails'),systems:systems.map((s,i)=>({name:s,status:selected('sys'+i),note:val('sysNote'+i)})),workforce:sectors.map((s,i)=>({sector:s,details:val('wf'+i)})),snags:[...document.querySelectorAll('.snag')].map(x=>({description:x.querySelector('.desc').value,priority:x.querySelector('.priority').value,ticket:x.querySelector('.ticket').value,reported:x.querySelector('.reported').value,response:x.querySelector('.response').value})),followups:[...document.querySelectorAll('.follow')].map(x=>({description:x.querySelector('.followDesc').value,status:x.querySelector('.followStatus').value})),escalation:selected('escalation'),riskDetails:val('riskDetails'),signSender:val('signSender'),signReceiver:val('signReceiver'),submittedAt:new Date().toISOString()}}
 let remoteReports = [];
+let editingReportId = null;
 async function f16Api(path, options={}) {
   const token = sessionStorage.getItem("f16_session");
   if (!token) throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
@@ -597,12 +599,20 @@ $('handoverForm').addEventListener('submit', async e => {
   button.textContent = lang==='ar' ? 'جارٍ حفظ التقرير...' : 'Saving report...';
   try {
     const report = collect();
-    await f16Api("/api/reports", { method:"POST", body:JSON.stringify({report}) });
-    alert(lang==='ar'?'تم حفظ التقرير بنجاح في الأرشيف الخاص.':'Report successfully saved to the private archive.');
+    if (editingReportId) {
+      await f16Api("/api/reports/" + encodeURIComponent(editingReportId), { method:"PATCH", body:JSON.stringify({report}) });
+      alert(lang==='ar'?'تم تحديث التقرير بنجاح.':'Report updated successfully.');
+    } else {
+      await f16Api("/api/reports", { method:"POST", body:JSON.stringify({report}) });
+      alert(lang==='ar'?'تم حفظ التقرير بنجاح في الأرشيف الخاص.':'Report successfully saved to the private archive.');
+    }
+    editingReportId = null;
     $('handoverForm').reset();
     $('date').value = new Date().toISOString().slice(0,10);
     $('tasks').innerHTML=''; $('snags').innerHTML=''; $('followups').innerHTML='';
     addTask(); addSnag(); addFollowup(); go(0);
+    $('submit').textContent = '✓ حفظ وإرسال التقرير';
+    $('cancelEdit').classList.add('hidden');
     await showTab('history');
   } catch (error) {
     alert((lang==='ar'?'فشل حفظ التقرير: ':'Could not save report: ') + error.message);
@@ -634,7 +644,7 @@ async function renderHistory() {
     box.innerHTML = rows.length ? rows.map(r => {
       const id = String(r.id || ''), date = r.shift_date || r.date || '—', shift = r.shift_type || r.shift || '—';
       const created = r.created_at ? new Date(Number(r.created_at) * 1000).toLocaleString() : '';
-      return `<div class="report"><strong>F16 · ${escapeHtml(date)} · <span class="pill">${escapeHtml(shift)}</span></strong><div class="meta">${escapeHtml(r.created_by || '')} · ${escapeHtml(created)}</div><div class="row"><button class="small" onclick="viewReport('${encodeURIComponent(id)}')">${lang==='ar'?'عرض':'View'}</button><button class="small secondary" onclick="exportReport('${encodeURIComponent(id)}')">PDF / Print</button><button class="small" onclick="shareReport('${encodeURIComponent(id)}')">${lang==='ar'?'مشاركة PDF':'Share PDF'}</button></div></div>`;
+      return `<div class="report"><strong>F16 · ${escapeHtml(date)} · <span class="pill">${escapeHtml(shift)}</span></strong><div class="meta">${escapeHtml(r.created_by || '')} · ${escapeHtml(created)}</div><div class="row"><button class="small" onclick="viewReport('${encodeURIComponent(id)}')">${lang==='ar'?'عرض':'View'}</button><button class="small secondary" onclick="editReport('${encodeURIComponent(id)}')">${lang==='ar'?'تعديل':'Edit'}</button><button class="small secondary" onclick="exportReport('${encodeURIComponent(id)}')">PDF / Print</button><button class="small" onclick="shareReport('${encodeURIComponent(id)}')">${lang==='ar'?'مشاركة PDF':'Share PDF'}</button></div></div>`;
     }).join('') : '<p class="muted">لا توجد تقارير محفوظة / No saved reports</p>';
   } catch (error) {
     note.textContent = lang==='ar' ? 'تعذر تحميل الأرشيف.' : 'Could not load archive.';
@@ -755,6 +765,75 @@ function escapeHtml(value) {
 async function fetchArchivedReport(id) {
   const data = await f16Api("/api/reports/" + encodeURIComponent(id));
   return data.report?.report || data.report;
+}
+function setRadio(name,value) {
+  document.querySelectorAll('[name="'+name+'"]').forEach(el=>{el.checked=String(el.value)===String(value)});
+}
+function cancelReportEdit() {
+  editingReportId = null;
+  $('handoverForm').reset();
+  $('date').value = new Date().toISOString().slice(0,10);
+  $('tasks').innerHTML=''; $('snags').innerHTML=''; $('followups').innerHTML='';
+  addTask(); addSnag(); addFollowup();
+  $('submit').textContent = '✓ حفظ وإرسال التقرير';
+  $('cancelEdit').classList.add('hidden');
+  go(0);
+  showTab('history');
+}
+async function editReport(id) {
+  try {
+    const reportId = decodeURIComponent(id);
+    const r = await fetchArchivedReport(reportId);
+    if (!r) throw new Error('Report data is empty.');
+    editingReportId = reportId;
+    $('handoverForm').reset();
+    $('date').value = r.date || r.shiftDate || '';
+    const shifts = String(r.shift || r.shift_type || '').split(/\s*\+\s*|,\s*/).filter(Boolean);
+    document.querySelectorAll('[name="shift"]').forEach(el=>{el.checked=shifts.includes(el.value)});
+    ['sender','receiver','jobTitle','complaintDetails','opsDetails','riskDetails','signSender','signReceiver'].forEach(k=>{if($(k)) $(k).value=r[k]||''});
+    ['building','complaints','ops','escalation'].forEach(k=>setRadio(k,r[k]||''));
+    $('tasks').innerHTML='';
+    (Array.isArray(r.tasks)?r.tasks:[]).forEach(v=>addTask(v));
+    if (!$('tasks').children.length) addTask();
+    $('snags').innerHTML='';
+    (Array.isArray(r.snags)?r.snags:[]).forEach(v=>{
+      addSnag();
+      const el=$('snags').lastElementChild;
+      el.querySelector('.desc').value=v.description||'';
+      el.querySelector('.priority').value=v.priority||'متوسطة / Medium';
+      el.querySelector('.ticket').value=v.ticket||'';
+      el.querySelector('.reported').value=v.reported||'تم الإبلاغ / Reported';
+      el.querySelector('.response').value=v.response||'';
+    });
+    if (!$('snags').children.length) addSnag();
+    $('followups').innerHTML='';
+    (Array.isArray(r.followups)?r.followups:[]).forEach(v=>{
+      addFollowup();
+      const el=$('followups').lastElementChild;
+      el.querySelector('.followDesc').value=v.description||'';
+      el.querySelector('.followStatus').value=v.status||'قيد المتابعة / Pending';
+    });
+    if (!$('followups').children.length) addFollowup();
+    (Array.isArray(r.systems)?r.systems:[]).forEach((v,i)=>{
+      const index=systems.findIndex(s=>s===v.name);
+      const n=index>=0?index:i;
+      setRadio('sys'+n,v.status||'طبيعي');
+      const note=$('sysNote'+n); if(note) note.value=v.note||'';
+    });
+    (Array.isArray(r.workforce)?r.workforce:[]).forEach((v,i)=>{
+      const index=sectors.findIndex(s=>s===v.sector);
+      const n=index>=0?index:i;
+      const field=$('wf'+n); if(field) field.value=v.details||'';
+    });
+    $('confirm').checked=true;
+    $('submit').textContent=lang==='ar'?'✓ حفظ التعديلات':'✓ Save changes';
+    $('cancelEdit').classList.remove('hidden');
+    await showTab('form');
+    go(0);
+  } catch(error) {
+    editingReportId=null;
+    alert((lang==='ar'?'تعذر فتح التقرير للتعديل: ':'Could not open report for editing: ')+error.message);
+  }
 }
 async function viewReport(id) {
   try {
