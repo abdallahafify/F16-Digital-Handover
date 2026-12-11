@@ -407,6 +407,53 @@ footer{max-width:1120px;margin:auto}
 #analyticsView .dash-panel .muted{color:#91a4bd}
 @media(max-width:700px){#analyticsView{padding:10px;border-radius:16px}#analyticsView .card{border-radius:14px}}
 
+
+/* F16 complete application dark theme */
+:root{color-scheme:dark;--navy:#080f1d;--navy-soft:#14243a;--teal:#e11d48;--teal-dark:#be123c;--teal-light:rgba(239,68,68,.16);--bg:#080f1d;--line:#2a3b54;--muted:#91a4bd;--white:#111e31;--danger:#fb7185;--danger-bg:rgba(190,18,60,.16);--warn-bg:#2a2115;--warn-line:#765321;--warn-text:#fcd38d;--shadow:0 10px 28px rgba(0,0,0,.22)}
+body{background:radial-gradient(ellipse at 10% 0%,rgba(14,165,233,.08),transparent 30%),radial-gradient(ellipse at 95% 5%,rgba(225,29,72,.08),transparent 26%),#080f1d;color:#e5edf7}
+header{background:linear-gradient(120deg,#070d19,#14243a 72%,#18283f);border-bottom:1px solid #34445d;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.brand{color:#f8fafc}.brand-badge{background:rgba(225,29,72,.16);color:#fda4af;border-color:rgba(248,113,113,.3)}
+.sub{color:#9fb1c8}
+.wrap{color:#e5edf7}
+.tabs{scrollbar-color:#40536d transparent}
+.tabs button{background:#111e31;color:#cbd5e1;border:1px solid #2d405b;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.tabs button:hover{background:#1a2b43;color:#fff}
+.tabs button.active{background:linear-gradient(135deg,#e11d48,#9f1239);color:#fff;border-color:#fb7185;box-shadow:0 6px 18px rgba(190,18,60,.22)}
+.card{background:linear-gradient(145deg,#132139,#0e1a2d);border:1px solid #2a3b54;color:#e5edf7;box-shadow:var(--shadow)}
+h2,h3{color:#f1f5f9}h2::before{background:linear-gradient(180deg,#fb7185,#be123c)}
+label{color:#d5e0ee}
+input,select,textarea{background:#091526;color:#edf4ff;border:1.5px solid #344760}
+input::placeholder,textarea::placeholder{color:#71849d}
+input:focus,select:focus,textarea:focus{background:#0d1b2f;border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.13)}
+input[readonly]{background:#17263b;color:#aebed2}
+button{background:linear-gradient(135deg,#e11d48,#be123c);color:#fff;box-shadow:0 6px 16px rgba(190,18,60,.2)}
+button:hover{background:linear-gradient(135deg,#f43f5e,#e11d48)}
+button.secondary{background:#1a2b43;color:#dbeafe;border:1px solid #40536d}
+button.secondary:hover{background:#263b58}
+button.danger{background:rgba(190,18,60,.16);color:#fda4af;border:1px solid rgba(251,113,133,.35)}
+button.danger:hover{background:rgba(190,18,60,.28)}
+.muted{color:#91a4bd}
+.notice{background:#2a2115;border-color:#765321;color:#fcd38d;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.status label{background:#0d1a2d;border-color:#344760;color:#cbd5e1}
+.status label:hover{background:#17263b;border-color:#60738e}
+.status label:has(input:checked){background:rgba(190,18,60,.2);border-color:#f43f5e;color:#fda4af;box-shadow:0 0 0 2px rgba(244,63,94,.12)}
+.status input{accent-color:#f43f5e}
+.item{background:#0c192b;border-color:#2b3d56}
+.itemhead{border-color:#2b3d56}.itemhead b{color:#e5edf7}
+.report{background:#111e31;border-color:#2b3d56;border-inline-start-color:#f43f5e;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+.report strong{color:#f1f5f9}.report .meta{color:#91a4bd}
+.pill{background:rgba(239,68,68,.16);color:#fda4af}
+.progress{background:#26364d}.progress>div{background:linear-gradient(90deg,#e11d48,#fb7185)}
+footer{color:#71849d}
+#prototypeNotice{background:#2a2115;border-color:#765321;color:#fcd38d}
+#authScreen{background:radial-gradient(ellipse at 15% 10%,rgba(14,165,233,.16),transparent 35%),radial-gradient(ellipse at 90% 90%,rgba(225,29,72,.17),transparent 34%),linear-gradient(135deg,#070d19,#14243a)}
+#authScreen .auth-card{background:linear-gradient(145deg,#172944,#0d192b);border:1px solid #3a4c66;color:#e5edf7;box-shadow:0 22px 65px rgba(0,0,0,.45)}
+#authScreen h1{color:#f8fafc}#authScreen .auth-sub{color:#9fb1c8}
+#authScreen label{color:#d5e0ee}#authScreen input{background:#091526;color:#edf4ff;border-color:#344760}
+#authMessage{color:#fda4af}
+#usersView .card,#historyView .card{background:linear-gradient(145deg,#132139,#0e1a2d)}
+@media print{body{background:#fff;color:#111} .card,.report,.item{box-shadow:none}}
+
 </style></head>
 <body class="auth-locked">
 <div id="authScreen">
@@ -865,8 +912,39 @@ async function exportDashboardBundle(){
     const periodFrom=$('dashFrom').value||'كل الفترات',periodTo=$('dashTo').value||'حتى اليوم';
     const generated=new Date().toLocaleString('ar-EG');
     const dashboard='<main class="management-page"><header class="top"><div><div class="brand">F16 <em>|</em> HANDOVER</div><div class="subbrand">FACILITY MANAGEMENT · EXECUTIVE REPORT</div></div><div class="doc-tag">MANAGEMENT<br>PERFORMANCE</div></header><div class="intro"><div class="kicker">MANAGEMENT OVERVIEW</div><h1>التقرير الإداري وتحليل الأداء</h1><p>الفترة من <b>'+esc(periodFrom)+'</b> إلى <b>'+esc(periodTo)+'</b></p></div><section class="kpis"><article><span>إجمالي التقارير</span><strong>'+rows.length+'</strong><small>TOTAL REPORTS</small></article><article><span>الموظفون المشاركون</span><strong>'+staff.length+'</strong><small>EMPLOYEES</small></article><article><span>الأعطال والملاحظات</span><strong>'+issueCount+'</strong><small>ISSUES & SNAGS</small></article><article><span>المتابعات المفتوحة</span><strong>'+pendingCount+'</strong><small>OPEN FOLLOW-UPS</small></article><article><span>الأعمال المنفذة</span><strong>'+taskCount+'</strong><small>COMPLETED TASKS</small></article><article><span>فحوصات الأنظمة</span><strong>'+systemCount+'</strong><small>SYSTEM CHECKS</small></article><article><span>الأكثر إنجازًا</span><strong style="font-size:17px">'+esc(topWorker?.name||'—')+'</strong><small>'+(topWorker?topWorker.tasks+' عمل مسجل':'لا توجد بيانات')+'</small></article></section><section class="charts"><article class="panel"><div class="panel-head"><h2>ترتيب الموظفين حسب الأعمال المنفذة</h2><span>COMPLETED TASKS BY EMPLOYEE</span></div>'+barChart(staff.map(x=>({label:x.name,value:x.tasks})),maxTasks,'#0f8b82')+'</article><article class="panel"><div class="panel-head"><h2>معدل التقارير حسب الموظف</h2><span>REPORTS BY EMPLOYEE</span></div>'+barChart(staff.slice().sort((a,b)=>b.count-a.count).map(x=>({label:x.name,value:x.count})),maxStaff,'#3b82a0')+'</article><article class="panel"><div class="panel-head"><h2>توزيع تركيبات الشيفتات</h2><span>SHIFT COMBINATIONS</span></div>'+barChart(shifts.map(x=>({label:x[0],value:x[1]})),maxShift,'#3b82a0')+'</article></section><section class="panel trend-panel"><div class="panel-head"><h2>نشاط التقارير خلال الفترة</h2><span>REPORTS TIMELINE</span></div>'+trendSvg+'</section><section class="panel"><div class="panel-head"><h2>ترتيب الموظفين والإنتاجية المسجلة</h2><span>EMPLOYEE TASK RANKING</span></div><table><thead><tr><th>الترتيب</th><th>الموظف</th><th>الأعمال المنفذة</th><th>التقارير</th><th>الأعطال</th><th>متابعات مفتوحة</th></tr></thead><tbody>'+summaryRows+'</tbody></table><p class="chart-empty">يتم احتساب العمل لكل موظف من عدد بنود الأعمال المسجلة في تقاريره خلال الفترة المحددة.</p></section><section class="panel"><div class="panel-head"><h2>تفاصيل تركيبات الشيفتات</h2><span>SHIFT BREAKDOWN</span></div><table><thead><tr><th>تركيبة الشيفت</th><th>عدد التقارير</th><th>النسبة</th></tr></thead><tbody>'+shiftRows+'</tbody></table></section><footer class="report-footer"><span>F16 Facility Management · Confidential</span><span>تاريخ إنشاء التقرير: '+esc(generated)+'</span></footer></main>';
-    const css='<style>*{box-sizing:border-box}body{margin:0;background:#eaf0f4;color:#172b40;font-family:Tahoma,Arial,sans-serif;line-height:1.5}.management-page{width:100%;max-width:900px;min-height:265mm;margin:0 auto 24px;padding:32px 36px;background:#fff;page-break-after:always}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #0f8b82;padding-bottom:15px}.brand{font-size:26px;font-weight:900;letter-spacing:.5px}.brand em{color:#0f8b82;font-style:normal}.subbrand{font-size:9px;letter-spacing:2px;color:#0f8b82;font-weight:700}.doc-tag{text-align:left;font-size:10px;letter-spacing:1px;color:#64788b;font-weight:bold}.intro{margin:24px 0 18px}.kicker{font-size:10px;letter-spacing:2px;color:#0f8b82;font-weight:bold}.intro h1{margin:5px 0;font-size:25px;color:#102a43}.intro p{margin:0;color:#64788b;font-size:12px}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.kpis article{padding:13px 15px;border:1px solid #dbe6eb;border-radius:11px;background:linear-gradient(140deg,#f8fbfc,#eff8f7);min-height:88px}.kpis span{display:block;color:#50677a;font-size:11px}.kpis strong{display:block;font-size:27px;line-height:1.2;color:#0f766e;margin:4px 0}.kpis small{font-size:8px;letter-spacing:1.1px;color:#92a4b1}.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.panel{border:1px solid #dce6ec;border-radius:11px;padding:14px 16px;margin:12px 0;break-inside:avoid}.charts .panel{margin:0;min-height:190px}.charts .panel:first-child{border-top:3px solid #0f8b82}.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid #edf1f4;padding-bottom:8px;margin-bottom:10px}.panel-head h2{font-size:13px;color:#173b50;margin:0}.panel-head span{font-size:8px;letter-spacing:.8px;color:#92a4b1}.chart-row{display:grid;grid-template-columns:minmax(70px,105px) 1fr 24px;gap:7px;align-items:center;margin:11px 0;font-size:9px}.chart-label{overflow-wrap:anywhere;color:#526779}.chart-track{height:9px;background:#edf2f5;border-radius:20px;overflow:hidden}.chart-track i{display:block;height:100%;border-radius:20px}.chart-row b{color:#173b50;text-align:left}.trend-svg{width:100%;height:145px;display:block}.trend-labels{display:flex;justify-content:space-between;color:#8193a1;font-size:8px}.chart-empty{color:#8193a1;font-size:11px}table{width:100%;border-collapse:collapse;font-size:9px}th{background:#edf7f6;color:#17665f;font-weight:bold}td,th{border:1px solid #dce6ec;padding:7px 8px;text-align:right;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#fafcfd}.report-footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #dce6ec;padding-top:9px;margin-top:18px;color:#8797a3;font-size:8px}@page{size:A4;margin:10mm}@media print{body{background:#fff}.management-page{max-width:none;margin:0;padding:4mm 3mm;min-height:0}.sheet{max-width:none;margin:0;padding:4mm 3mm;box-shadow:none}.print-actions{display:none!important}.panel,.kpis article{break-inside:avoid}}</style>';
-    w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F16 Executive Management Report</title>'+css+'</head><body>'+dashboard+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),700);
+    const css=`<style>
+*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+html,body{margin:0;background:#070d19!important;color:#e5edf7!important;font-family:Tahoma,Arial,sans-serif;line-height:1.5}
+.management-page{width:100%;max-width:900px;margin:0 auto;padding:28px 32px;background:linear-gradient(145deg,#0b1425,#101d32)!important;color:#e5edf7!important}
+.management-page .top{max-width:none;margin:0;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #e11d48;padding:0 0 15px;background:transparent;color:#f8fafc;position:static;box-shadow:none}
+.management-page .brand{font-size:26px;font-weight:900;color:#f8fafc}.management-page .brand em{color:#fb7185;font-style:normal}
+.subbrand{font-size:9px;letter-spacing:2px;color:#fda4af;font-weight:700}.doc-tag{text-align:left;font-size:10px;letter-spacing:1px;color:#9fb1c8;font-weight:bold}
+.intro{margin:24px 0 18px}.kicker{font-size:10px;letter-spacing:2px;color:#fda4af;font-weight:bold}
+.intro h1{margin:5px 0;font-size:25px;color:#f8fafc}.intro p{margin:0;color:#9fb1c8;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.kpis article{padding:13px 15px;border:1px solid #344760;border-radius:11px;background:linear-gradient(145deg,#172944,#101d32)!important;min-height:88px}
+.kpis span{display:block;color:#b6c5d8;font-size:11px}.kpis strong{display:block;font-size:27px;line-height:1.2;color:#fda4af;margin:4px 0}
+.kpis small{font-size:8px;letter-spacing:1.1px;color:#7f94ae}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.panel{border:1px solid #344760;border-radius:11px;padding:14px 16px;margin:12px 0;background:#111f34!important;color:#e5edf7;break-inside:avoid}
+.charts .panel{margin:0;min-height:190px}.charts .panel:first-child{border-top:3px solid #e11d48}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid #2b3d56;padding-bottom:8px;margin-bottom:10px}
+.panel-head h2{font-size:13px;color:#f1f5f9;margin:0}.panel-head h2:before{display:none}
+.panel-head span{font-size:8px;letter-spacing:.8px;color:#91a4bd}
+.chart-row{display:grid;grid-template-columns:minmax(70px,105px) 1fr 24px;gap:7px;align-items:center;margin:11px 0;font-size:9px}
+.chart-label{overflow-wrap:anywhere;color:#c5d2e3}.chart-track{height:9px;background:#26364d;border-radius:20px;overflow:hidden}
+.chart-track i{display:block;height:100%;border-radius:20px}.chart-row b{color:#fda4af;text-align:left}
+.trend-svg{width:100%;height:145px;display:block}.trend-labels{display:flex;justify-content:space-between;color:#91a4bd;font-size:8px}
+.chart-empty{color:#91a4bd;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:9px;color:#d5e0ee}
+th{background:#1a2b43!important;color:#fecdd3;font-weight:bold}
+td,th{border:1px solid #344760;padding:7px 8px;text-align:right;overflow-wrap:anywhere}
+tbody tr:nth-child(even){background:#17263b!important}
+.report-footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #344760;padding-top:9px;margin-top:18px;color:#91a4bd;font-size:8px}
+@page{size:A4;margin:8mm}
+@media print{html,body{background:#070d19!important}.management-page{max-width:none;margin:0;padding:4mm 3mm;min-height:0;break-after:auto}.panel,.kpis article{break-inside:avoid}}
+</style>`;
+    w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F16 Executive Management Report</title>'+css+'</head><body>'+dashboard+'</body></html>');w.document.close();w.focus();setTimeout(()=>{if(!w.document.querySelector('.management-page'))throw new Error('لم يتم إنشاء صفحة الداشبورد في ملف الطباعة.');w.print()},1200);
   }catch(e){alert('تعذر تجهيز التقرير المجمع: '+e.message)}
   finally{button.disabled=false;button.textContent='تصدير PDF مجمع'}
 }
