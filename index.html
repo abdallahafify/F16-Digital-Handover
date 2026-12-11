@@ -572,6 +572,18 @@ footer{color:#71849d}
 #interactiveView .int-highlights span{display:block;color:#91a4bd;font-size:12px}
 #interactiveView .int-highlights strong{display:block;color:#fda4af;font-size:19px;margin-top:7px;overflow-wrap:anywhere}
 @media(max-width:650px){#interactiveView{padding:10px}#interactiveView .int-highlights{grid-template-columns:1fr}#interactiveView .int-bar-button{grid-template-columns:80px 1fr 28px}}
+
+/* Dashboard tab sits at the end of the navigation and reads as the executive view. */
+.tabs #tabInteractive{order:99;flex:0 0 auto;padding-inline:20px;border:1px solid rgba(56,189,248,.5);color:#7dd3fc;background:linear-gradient(145deg,#132b43,#0c1b30);font-weight:850;letter-spacing:.8px;box-shadow:0 4px 14px rgba(2,6,23,.18)}
+.tabs #tabInteractive:hover{border-color:#7dd3fc;background:linear-gradient(145deg,#1a3a57,#10253e);color:#bae6fd}
+.tabs #tabInteractive.active{color:#fff;background:linear-gradient(120deg,#0e7490,#164e63);border-color:#38bdf8;box-shadow:0 6px 18px rgba(14,116,144,.28)}
+#interactiveView .dash-panel{min-height:270px}
+#interactiveView .int-svg-wrap{padding:12px 4px}
+#interactiveView .int-donut-layout{min-height:205px}
+#interactiveView .int-trend-svg{min-height:190px}
+#interactiveView .dash-status{border:1px solid rgba(100,126,160,.2);background:rgba(7,19,35,.5);padding:11px 14px;border-radius:11px}
+@media(max-width:650px){.tabs #tabInteractive{padding-inline:14px}}
+
 </style><style>
 /* Refined executive dashboard layout */
 #interactiveView{padding:22px;border:1px solid #26364d;border-radius:24px;background:radial-gradient(ellipse at 8% 0%,rgba(56,189,248,.13),transparent 34%),radial-gradient(ellipse at 92% 4%,rgba(225,29,72,.13),transparent 30%),linear-gradient(145deg,#080f1d,#0c1729 58%,#101d32);box-shadow:0 22px 55px rgba(0,0,0,.22)}
@@ -637,7 +649,6 @@ footer{color:#71849d}
       <div class="sub" id="subtitle">إدارة المرافق والخدمات المساندة</div>
     </div>
     <div class="header-actions">
-      <button class="header-dashboard small hidden" id="tabInteractive" type="button" onclick="showTab('interactive')">📊 DASHBOARD</button>
       <button class="secondary small hidden" id="logoutBtn" type="button" onclick="logoutF16()">تسجيل الخروج</button>
     </div>
     <button class="secondary small" id="langBtn" onclick="toggleLang()">English</button>
@@ -661,6 +672,7 @@ footer{color:#71849d}
     <button onclick="showTab('history')" id="tabHistory">📂 سجل التقارير</button>
     <button onclick="showTab('users')" id="tabUsers" class="hidden">👥 إدارة المستخدمين</button>
     <button onclick="showTab('analytics')" id="tabAnalytics" class="hidden">📈 تحليلات الأداء</button>
+    <button class="hidden" onclick="showTab('interactive')" id="tabInteractive">📊 DASHBOARD</button>
   </div>
 
   <section id="formView">
@@ -808,7 +820,7 @@ footer{color:#71849d}
   </section>
 
   <section id="interactiveView" class="hidden">
-<div class="card dash-filter-card"><div class="dash-section-heading"><div><h2>DASHBOARD</h2><p>حدد الفترة والموظف والشيفت لعرض مؤشرات الأداء والنتائج بشكل تفاعلي.</p></div><span class="dash-filter-icon">◉</span></div>
+<div class="card dash-filter-card"><div class="dash-section-heading"><div><h2>DASHBOARD</h2><p>نظرة شاملة على أداء الموقع — الرسومات والإحصائيات تعرض كل التقارير تلقائيًا، والفلاتر اختيارية للتفاصيل.</p></div><span class="dash-filter-icon">◉</span></div>
 <div class="grid"><div class="field"><label>من تاريخ</label><input type="date" id="intFrom"></div><div class="field"><label>إلى تاريخ</label><input type="date" id="intTo"></div><div class="field"><label>الموظف</label><select id="intEmployee"><option value="">كل الموظفين</option></select></div><div class="field"><label>الشيفت</label><select id="intShift"><option value="">كل الشيفتات</option><option value="Morning">صباحي / Morning</option><option value="Between">بيني / Between</option><option value="Night">ليلي / Night</option></select></div></div>
 <div class="actions"><button type="button" onclick="renderInteractiveData()">تحديث المؤشرات</button><button type="button" class="secondary" onclick="resetInteractiveFilters()">مسح الفلاتر</button></div><p id="intStatus" class="muted dash-status">جاري تجهيز البيانات...</p></div>
 <div class="dashboard-grid dash-kpis"><div class="dash-stat"><span class="dash-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.8h7l4 4V20H7z"/><path d="M14 3.8V8h4M10 12h5M10 15.5h5"/></svg></span><span>التقارير</span><strong id="intReports">—</strong><small>REPORTS</small></div><div class="dash-stat"><span class="dash-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.8 19v-1.2a5.2 5.2 0 0 1 10.4 0V19zM16 5.5a3 3 0 0 1 0 5.8M17 14a4 4 0 0 1 3.2 4v1"/></svg></span><span>الأعمال المسجلة</span><strong id="intTasks">—</strong><small>RECORDED TASKS</small></div><div class="dash-stat"><span class="dash-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19.5 6.8"/></svg></span><span>الأعطال</span><strong id="intSnags">—</strong><small>ISSUES</small></div><div class="dash-stat"><span class="dash-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span>المتابعات المفتوحة</span><strong id="intPending">—</strong><small>OPEN FOLLOW-UPS</small></div></div>
@@ -1050,9 +1062,10 @@ async function renderInteractiveDashboard(){
   if(f16CurrentUser?.role!=='admin')return;
   if(!dashboardLoaded)await renderAdminDashboard();
   const names=[...new Set(dashboardDetails.map(dashOwner))].sort();
-  const sel=$('intEmployee'),old=sel.value;
+  const sel=$('intEmployee');
   sel.innerHTML='<option value="">كل الموظفين</option>'+names.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');
-  if(names.includes(old))sel.value=old;
+  // Open the dashboard with all available reports; filters are optional.
+  $('intFrom').value='';$('intTo').value='';sel.value='';$('intShift').value='';
   renderInteractiveData();
 }
 function interactiveRows(){
