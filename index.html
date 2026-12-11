@@ -49,6 +49,12 @@ header{
   align-items:center;
   gap:12px;
 }
+.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.header-dashboard{background:linear-gradient(135deg,#e11d48,#9f1239);color:#fff;border:1px solid rgba(251,113,133,.65);box-shadow:0 5px 16px rgba(190,18,60,.24);white-space:nowrap}
+.header-dashboard:hover{background:linear-gradient(135deg,#f43f5e,#be123c);color:#fff}
+.header-dashboard.active{outline:2px solid rgba(251,113,133,.65);outline-offset:2px}
+@media(max-width:560px){.top{align-items:flex-start}.header-actions{gap:6px}.header-actions button{font-size:11px;padding:7px 9px}}
+
 .brand{
   font-weight:800;
   font-size:22px;
@@ -630,7 +636,10 @@ footer{color:#71849d}
       <div class="brand">F16 <span style="color:#2dd4bf">|</span> HANDOVER <span class="brand-badge">v2</span></div>
       <div class="sub" id="subtitle">إدارة المرافق والخدمات المساندة</div>
     </div>
-    <button class="secondary small hidden" id="logoutBtn" type="button" onclick="logoutF16()">تسجيل الخروج</button>
+    <div class="header-actions">
+      <button class="header-dashboard small hidden" id="tabInteractive" type="button" onclick="showTab('interactive')">📊 DASHBOARD</button>
+      <button class="secondary small hidden" id="logoutBtn" type="button" onclick="logoutF16()">تسجيل الخروج</button>
+    </div>
     <button class="secondary small" id="langBtn" onclick="toggleLang()">English</button>
   </div>
 </header>
@@ -648,7 +657,6 @@ footer{color:#71849d}
   </section>
 
   <div class="tabs no-print" id="tabs">
-    <button onclick="showTab('interactive')" id="tabInteractive" class="hidden">📊 DASHBOARD</button>
     <button class="active" onclick="showTab('form')" id="tabForm">📝 تقرير جديد</button>
     <button onclick="showTab('history')" id="tabHistory">📂 سجل التقارير</button>
     <button onclick="showTab('users')" id="tabUsers" class="hidden">👥 إدارة المستخدمين</button>
