@@ -1507,16 +1507,22 @@ async function shareReport(id) {
 
     // Render the exact same report template used by View / Print, then create a PDF file.
     const frame = document.createElement('iframe');
-    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:1200px;border:0;visibility:hidden';
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:1200px;border:0;display:block;visibility:visible;opacity:1;background:#ffffff;pointer-events:none';
     document.body.appendChild(frame);
     const doc = frame.contentDocument;
     doc.open();
     doc.write(reportHTML(report, false));
     doc.close();
 
-    await new Promise(resolve => setTimeout(resolve, 350));
+    await new Promise(resolve => setTimeout(resolve, 800));
     if (doc.fonts && doc.fonts.ready) await doc.fonts.ready;
     const sheet = doc.querySelector('.sheet');
+    if (!sheet) throw new Error("Report layout could not be rendered.");
+    sheet.style.color = '#17243b';
+    sheet.style.backgroundColor = '#ffffff';
+    sheet.style.opacity = '1';
+    doc.body.style.color = '#17243b';
+    doc.body.style.backgroundColor = '#ffffff';
     const actions = doc.querySelector('.print-actions');
     if (actions) actions.remove();
 
