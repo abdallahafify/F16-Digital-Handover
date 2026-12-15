@@ -1500,86 +1500,9 @@ async function viewReport(id) {
   } catch (error) { alert((lang==='ar'?'تعذر فتح التقرير: ':'Could not open report: ') + error.message); }
 }
 async function shareReport(id) {
-  let frame = null;
-  try {
-    const reportId = decodeURIComponent(id);
-    const r = await fetchArchivedReport(reportId);
-    if (!r) throw new Error(lang === 'ar' ? 'بيانات التقرير غير موجودة.' : 'Report data was not found.');
-
-    if (typeof html2pdf === 'undefined') {
-      throw new Error(lang === 'ar'
-        ? 'مكتبة إنشاء PDF لم يتم تحميلها. حدّث الصفحة وحاول مرة أخرى.'
-        : 'The PDF library did not load. Refresh the page and try again.');
-    }
-
-    const html = reportHTML(r, true);
-    frame = document.createElement('iframe');
-    frame.setAttribute('aria-hidden', 'true');
-    frame.style.cssText = 'position:fixed;left:-12000px;top:0;width:900px;height:1300px;border:0;opacity:0;pointer-events:none';
-    
-    const loaded = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error(
-        lang === 'ar' ? 'انتهت مهلة تجهيز التقرير. حاول مرة أخرى.' : 'Report preparation timed out. Please try again.'
-      )), 20000);
-      frame.onload = () => { clearTimeout(timer); resolve(); };
-      frame.onerror = () => { clearTimeout(timer); reject(new Error('Could not load the report layout.')); };
-    });
-
-    frame.srcdoc = html;
-    document.body.appendChild(frame);
-    await loaded;
-
-    const doc = frame.contentDocument;
-    if (!doc) throw new Error('Could not access the report document.');
-    if (doc.fonts && doc.fonts.ready) await doc.fonts.ready;
-
-    const sheet = doc.querySelector('.sheet');
-    if (!sheet) throw new Error(lang === 'ar'
-      ? 'تعذر العثور على قالب التقرير داخل الصفحة.'
-      : 'Could not find the report layout.');
-
-    const safeDate = String(r.date || r.shift_date || 'report').replace(/[^a-z0-9_-]/gi, '-');
-    const fileName = 'F16-Handover-' + safeDate + '.pdf';
-
-    const blob = await html2pdf().set({
-      margin: [8, 8, 8, 8],
-      image: { type: 'jpeg', quality: 0.96 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    }).from(sheet).outputPdf('blob');
-
-    if (!blob || blob.size < 1000) {
-      throw new Error(lang === 'ar' ? 'ملف PDF الناتج فارغ.' : 'The generated PDF is empty.');
-    }
-
-    const file = new File([blob], fileName, { type: 'application/pdf' });
-
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({
-        files: [file],
-        title: 'F16 Handover Report',
-        text: 'F16 Shift Handover Report'
-      });
-    } else {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      alert(lang === 'ar'
-        ? 'تم إنشاء ملف PDF وتنزيله. يمكنك الآن إرساله عبر واتساب أو الإيميل.'
-        : 'PDF created and downloaded. You can now send it via WhatsApp or email.');
-    }
-  } catch (error) {
-    console.error('F16 share PDF error:', error);
-    alert((lang === 'ar' ? 'تعذر إنشاء/مشاركة PDF: ' : 'Could not create/share PDF: ') + (error.message || error));
-  } finally {
-    if (frame) frame.remove();
-  }
+  // Use the same report HTML and browser print flow as the working PDF / Print button.
+  // This avoids html2pdf canvas rendering, which was producing a broken PDF.
+  await exportReport(id);
 }
 async function exportReport(id) {
   try {
