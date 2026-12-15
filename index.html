@@ -1500,9 +1500,61 @@ async function viewReport(id) {
   } catch (error) { alert((lang==='ar'?'تعذر فتح التقرير: ':'Could not open report: ') + error.message); }
 }
 async function shareReport(id) {
-  // Use the same report HTML and browser print flow as the working PDF / Print button.
-  // This avoids html2pdf canvas rendering, which was producing a broken PDF.
-  await exportReport(id);
+  try {
+    const report = await fetchArchivedReport(decodeURIComponent(id));
+    if (!report) throw new Error("Report data is empty.");
+    if (typeof html2pdf !== 'function') throw new Error("PDF generator is unavailable.");
+
+    // Render the exact same report template used by View / Print, then create a PDF file.
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:1200px;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    const doc = frame.contentDocument;
+    doc.open();
+    doc.write(reportHTML(report, false));
+    doc.close();
+
+    await new Promise(resolve => setTimeout(resolve, 350));
+    if (doc.fonts && doc.fonts.ready) await doc.fonts.ready;
+    const sheet = doc.querySelector('.sheet');
+    const actions = doc.querySelector('.print-actions');
+    if (actions) actions.remove();
+
+    const options = {
+      margin: [10, 10, 10, 10],
+      filename: 'F16-Handover-' + String(report.date || 'Report').replace(/[^a-z0-9-]/gi, '-') + '.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 900 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.meta-cell', '.signature'] }
+    };
+    const pdf = await html2pdf().set(options).from(sheet).toPdf().get('pdf');
+    const blob = pdf.output('blob');
+    frame.remove();
+
+    const filename = options.filename;
+    const file = new File([blob], filename, { type: 'application/pdf' });
+    const message = 'F16 Handover Report - ' + (report.date || '') + ' - ' + (report.shift || '');
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'F16 Handover Report', text: message });
+      return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    window.open('https://wa.me/?text=' + encodeURIComponent(message), '_blank');
+    alert(lang === 'ar'
+      ? 'تم تنزيل ملف PDF وفتح واتساب. أرفق الملف الذي تم تنزيله داخل المحادثة ثم أرسله.'
+      : 'The PDF was downloaded and WhatsApp opened. Attach the downloaded PDF in the chat, then send it.');
+  } catch (error) {
+    alert((lang === 'ar' ? 'تعذر تجهيز ملف المشاركة: ' : 'Could not prepare the share file: ') + error.message);
+  }
 }
 async function exportReport(id) {
   try {
