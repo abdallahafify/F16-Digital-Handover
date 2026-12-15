@@ -1012,7 +1012,8 @@ const UI_TRANSLATIONS = {
 
 function translatePage() {
   document.querySelectorAll('[data-ar][data-en]').forEach(el => {
-    el.textContent = el.dataset[lang] || el.dataset.ar;
+    const translated = el.dataset[lang] || el.dataset.ar;
+    if (el.textContent !== translated) el.textContent = translated;
   });
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
