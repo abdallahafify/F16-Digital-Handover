@@ -762,7 +762,7 @@ footer{color:#71849d}
 
       <div class="step" data-step="1">
         <div class="card">
-          <h2 data-ar="2. الأعمال المنفذة خلال الشيفت" data-en="2. Completed tasks & activities">2. الأعمال المنفذة خلال الشيفت</h2>
+          <h2 id="tasksStepTitle" data-ar="2. الأعمال المنفذة خلال الشيفت" data-en="2. Completed tasks & activities">2. الأعمال المنفذة خلال الشيفت</h2>
           <div id="tasks"></div>
           <button type="button" class="secondary" onclick="addTask()" data-ar="+ إضافة عمل" data-en="+ Add task">+ إضافة عمل</button>
         </div>
@@ -770,9 +770,9 @@ footer{color:#71849d}
 
       <div class="step" data-step="2">
         <div class="card">
-          <h2 data-ar="3. حالة المبنى والتشغيل" data-en="3. Building & operational status">3. حالة المبنى والتشغيل</h2>
+          <h2 id="buildingStepTitle" data-ar="3. حالة المبنى والتشغيل" data-en="3. Building & operations">3. حالة المبنى والتشغيل</h2>
           <div class="field">
-            <label data-ar="طلبات العميل والشكاوى" data-en="Client requests & complaints">طلبات العميل والشكاوى</label>
+            <label id="customerRequestsLabel" data-ar="طلبات العميل والشكاوى" data-en="Customer requests & complaints">طلبات العميل والشكاوى</label>
             <div class="status">
               <label><input type="radio" name="complaints" value="لا يوجد" checked> لا يوجد / None</label>
               <label><input type="radio" name="complaints" value="يوجد"> يوجد / Yes</label>
@@ -1047,6 +1047,17 @@ function translatePage() {
   document.querySelectorAll('[data-ar][data-en]').forEach(el => {
     const translated = el.dataset[lang] || el.dataset.ar;
     if (el.textContent !== translated) el.textContent = translated;
+  });
+
+  // Explicitly synchronize the main handover form headings and labels.
+  const formTranslations = {
+    tasksStepTitle: { ar: '2. الأعمال المنفذة خلال الشيفت', en: '2. Completed tasks & activities' },
+    buildingStepTitle: { ar: '3. حالة المبنى والتشغيل', en: '3. Building & operations' },
+    customerRequestsLabel: { ar: 'طلبات العميل والشكاوى', en: 'Customer requests & complaints' }
+  };
+  Object.entries(formTranslations).forEach(([id, values]) => {
+    const el = $(id);
+    if (el && el.textContent !== values[lang]) el.textContent = values[lang];
   });
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
