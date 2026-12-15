@@ -1497,7 +1497,7 @@ tbody tr:nth-child(even){background:#17263b!important}
 async function renderUsers() {
   const box = $('usersList'), note = $('usersNote');
   if (!box || f16CurrentUser?.role !== 'admin') return;
-  box.innerHTML = '<p class="muted">جاري تحميل المستخدمين...</p>';
+  box.innerHTML = '<p class="muted">'+(lang==='ar'?'جاري تحميل المستخدمين...':'Loading users...')+'</p>';
   try {
     const data = await f16Api('/api/users');
     const users = Array.isArray(data.users) ? data.users : [];
@@ -1509,15 +1509,15 @@ async function renderUsers() {
       return '<div class="report"><strong>' + escapeHtml(u.username) + ' <span class="pill">' + roleLabel + '</span></strong>' +
         '<div class="meta">' + (active ? (lang==='ar'?'نشط':'Active') : (lang==='ar'?'معطّل':'Disabled')) + (isSelf ? (lang==='ar'?' · حسابك الحالي':' · Current account') : '') + '</div>' +
         '<div class="row"><select data-user-action="role" data-user-id="' + escapeHtml(u.id) + '" aria-label="' + (lang==='ar'?'صلاحية ':'Role for ') + escapeHtml(u.username) + '" ' + ((!active || isSelf) ? 'disabled' : '') + '>' +
-        '<option value="user" ' + (u.role !== 'admin' ? 'selected' : '') + '' + (lang==='ar'?'مستخدم عادي':'Employee') + '</option>' +
+        '<option value="user" ' + (u.role !== 'admin' ? 'selected' : '') + '>' + (lang==='ar'?'مستخدم عادي':'Employee') + '</option>' +
         '<option value="admin" ' + (u.role === 'admin' ? 'selected' : '') + '>Admin</option></select>' +
-        '<button type="button" class="small secondary" data-user-action="rename" data-user-id="' + escapeHtml(u.id) + '" data-username="' + escapeHtml(u.username) + '">تغيير اسم المستخدم</button>' +
+        '<button type="button" class="small secondary" data-user-action="rename" data-user-id="' + escapeHtml(u.id) + '" data-username="' + escapeHtml(u.username) + '">' + (lang==='ar'?'تغيير اسم المستخدم':'Change username') + '</button>' +
         '<button type="button" class="small" data-user-action="reset-password" data-user-id="' + escapeHtml(u.id) + '" data-username="' + escapeHtml(u.username) + '" ' + ((!active || isSelf) ? 'disabled title="' + (lang==='ar'?'متاح للحسابات النشطة الأخرى فقط':'Available for other active accounts only') + '"' : '') + '>' + (lang==='ar'?'تغيير كلمة المرور':'Change password') + '</button>' +
         '<button type="button" class="small ' + (active ? 'danger' : '') + '" data-user-action="toggle-active" data-user-id="' + escapeHtml(u.id) + '" data-activate="' + (!active) + '" ' + (isSelf ? 'disabled title="' + (lang==='ar'?'لا يمكن تعطيل حسابك الحالي':'You cannot disable your current account') + '"' : '') + '>' +
         (active ? (lang==='ar'?'تعطيل الحساب':'Disable account') : (lang==='ar'?'تفعيل الحساب':'Enable account')) + '</button></div></div>';
-    }).join('') : '<p class="muted">لا توجد حسابات.</p>';
+    }).join('') : '<p class="muted">'+(lang==='ar'?'لا توجد حسابات.':'No accounts.')+'</p>';
   } catch (error) {
-    note.textContent = 'تعذر تحميل المستخدمين.';
+    note.textContent = lang==='ar'?'تعذر تحميل المستخدمين.':'Could not load users.';
     box.innerHTML = '<p class="muted">' + escapeHtml(error.message) + '</p>';
   }
 }
