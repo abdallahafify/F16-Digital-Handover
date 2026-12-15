@@ -1418,8 +1418,6 @@ async function renameUser(userId, currentUsername) {
 }
 
 async function changeMyPassword() {
-  const currentPassword = prompt('اكتب كلمة المرور الحالية:');
-  if (currentPassword === null) return;
   const newPassword = prompt('اكتب كلمة المرور الجديدة (8 أحرف على الأقل):');
   if (newPassword === null) return;
   if (newPassword.length < 8 || newPassword.length > 256) {
@@ -1435,7 +1433,7 @@ async function changeMyPassword() {
   try {
     await f16Api('/api/me/change-password', {
       method: 'POST',
-      body: JSON.stringify({ currentPassword, newPassword })
+      body: JSON.stringify({ newPassword })
     });
     alert('تم تغيير كلمة مرور حسابك بنجاح.');
   } catch (error) {
