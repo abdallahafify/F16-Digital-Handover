@@ -1325,14 +1325,14 @@ function renderDashboardData(){
   $('dashTotal').textContent=rows.length;$('dashStaff').textContent=ranked.length;
   $('dashTasks').textContent=totalTasks;
   $('dashTopWorker').textContent=top?top.name:'—';
-  $('dashTopWorkerCount').textContent=top?top.tasks+' عمل مسجل':'لا توجد بيانات';
+  $('dashTopWorkerCount').textContent=top?top.tasks+(lang==='ar'?' عمل مسجل':' recorded tasks'):(lang==='ar'?'لا توجد بيانات':'No data');
   $('dashSnags').textContent=snags;$('dashPending').textContent=pending;
   drawDashBars('dashTaskChart',ranked.map(e=>({label:e.name,count:e.tasks})));
   drawDashBars('dashEmployeeChart',ranked.slice().sort((a,b)=>b.count-a.count).map(e=>({label:e.name,count:e.count})));
   drawDashBars('dashShiftChart',Object.entries(shifts).sort((a,b)=>b[1]-a[1]).map(x=>({label:x[0],count:x[1]})));
   $('dashEmployeeRows').innerHTML=ranked.length?ranked.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(e.name)+'</td><td><strong>'+e.tasks+'</strong></td><td>'+e.count+'</td><td>'+e.snags+'</td><td>'+e.pending+'</td><td>'+escapeHtml(e.last||'—')+'</td></tr>').join(''):'<tr><td colspan="7">لا توجد تقارير مطابقة</td></tr>';
-  $('dashStatus').textContent='عدد التقارير المطابقة للفلاتر: '+rows.length+' · إجمالي الأعمال المسجلة: '+totalTasks;
-  $('dashReportList').innerHTML=rows.length?rows.slice().sort((a,b)=>dashDate(b).localeCompare(dashDate(a))).map(x=>'<div class="dash-report-row"><div><strong>'+escapeHtml(dashDate(x)||'—')+' · '+escapeHtml(dashShift(x))+'</strong><div class="meta">'+escapeHtml(dashOwner(x))+' · '+dashTaskCount(x.detail)+' أعمال منفذة</div></div><button type="button" class="small secondary dash-open-report" data-report-id="'+encodeURIComponent(String(x.summary.id))+'">عرض التقرير</button></div>').join(''):'<p class="muted">لا توجد تقارير مطابقة للفلاتر</p>';
+  $('dashStatus').textContent=(lang==='ar'?'عدد التقارير المطابقة للفلاتر: '+rows.length+' · إجمالي الأعمال المسجلة: '+totalTasks:'Reports matching filters: '+rows.length+' · Total recorded tasks: '+totalTasks);
+  $('dashReportList').innerHTML=rows.length?rows.slice().sort((a,b)=>dashDate(b).localeCompare(dashDate(a))).map(x=>'<div class="dash-report-row"><div><strong>'+escapeHtml(dashDate(x)||'—')+' · '+escapeHtml(dashShift(x))+'</strong><div class="meta">'+escapeHtml(dashOwner(x))+' · '+dashTaskCount(x.detail)+(lang==='ar'?' أعمال منفذة':' completed tasks')+'</div></div><button type="button" class="small secondary dash-open-report" data-report-id="'+encodeURIComponent(String(x.summary.id))+'">'+(lang==='ar'?'عرض التقرير':'View report')+'</button></div>').join(''):'<p class="muted">لا توجد تقارير مطابقة للفلاتر</p>';
 }
 $('dashReportList').addEventListener('click',e=>{const b=e.target.closest('.dash-open-report');if(b)viewReport(b.dataset.reportId)});
 
@@ -1364,16 +1364,16 @@ function resetInteractiveFilters(){
   renderInteractiveData();
 }
 function renderInteractiveData(){
-  if(!dashboardLoaded){$('intStatus').textContent='جاري تحميل بيانات الرسومات...';return}
+  if(!dashboardLoaded){$('intStatus').textContent=(lang==='ar'?'جاري تحميل بيانات الرسومات...':'Loading chart data...');return}
   const from=$('intFrom').value,to=$('intTo').value;
   if(from&&to&&from>to){
     $('intDateError').textContent='تاريخ البداية يجب أن يكون قبل تاريخ النهاية.';
-    $('intStatus').textContent='راجع نطاق التاريخ المحدد.';
+    $('intStatus').textContent=(lang==='ar'?'راجع نطاق التاريخ المحدد.':'Check the selected date range.');
     return;
   }
   $('intDateError').textContent='';
   const rows=interactiveRows();
-  $('intDateSummary').textContent=(from||to?'الفترة المحددة: '+(from||'من البداية')+' إلى '+(to||'حتى الآن')+' · التقارير المطابقة: '+rows.length:'يتم عرض كل الفترات · إجمالي التقارير: '+rows.length);
+  $('intDateSummary').textContent=(from||to?(lang==='ar'?'الفترة المحددة: '+(from||'من البداية')+' إلى '+(to||'حتى الآن')+' · التقارير المطابقة: '+rows.length:'Selected period: '+(from||'Start')+' to '+(to||'Present')+' · Matching reports: '+rows.length):(lang==='ar'?'يتم عرض كل الفترات · إجمالي التقارير: '+rows.length:'All periods · Total reports: '+rows.length));
   let tasks=0,snags=0,pending=0;const workers={},shifts={},dates={};
   rows.forEach(x=>{
     const d=x.detail,name=dashOwner(x),date=dashDate(x);
@@ -1396,7 +1396,7 @@ function renderInteractiveData(){
   if(dateRows.length){const points=dateRows.map(([date,value],i)=>({date,value,x:35+i*(610/Math.max(1,dateRows.length-1)),y:145-value/trendMax*112}));const path=points.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');$('intTrend').innerHTML='<div class="int-svg-wrap"><svg class="int-chart-svg int-trend-svg" viewBox="0 0 680 190" role="img" aria-label="اتجاه التقارير حسب التاريخ"><path d="M35 145H645" class="int-svg-axis"/><path d="M35 89H645M35 33H645" class="int-svg-grid"/><path d="'+path+'" class="int-trend-line"/>'+points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="6" class="int-trend-point" tabindex="0" role="button" data-filter-value="'+p.date+'"><title>'+p.date+': '+p.value+' تقرير</title></circle><text x="'+p.x+'" y="174" text-anchor="middle" class="int-svg-date">'+esc(p.date.slice(5))+'</text><text x="'+p.x+'" y="'+(p.y-12)+'" text-anchor="middle" class="int-svg-value">'+p.value+'</text>').join('')+'</svg></div>'}else $('intTrend').innerHTML='<p class="muted">لا توجد بيانات زمنية</p>';
   const top=Object.entries(workers).sort((a,b)=>b[1]-a[1])[0];
   $('intHighlights').innerHTML='<div><span>أكثر موظف في عدد الأعمال المسجلة</span><strong>'+escapeHtml(top?top[0]:'—')+'</strong></div><div><span>عدد الأعمال المسجلة له</span><strong>'+(top?top[1]:0)+'</strong></div><div><span>متوسط الأعمال لكل تقرير</span><strong>'+(rows.length?(tasks/rows.length).toFixed(1):'0')+'</strong></div>';
-  $('intStatus').textContent=(from||to?'عدد التقارير داخل الفترة المحددة: ':'يتم عرض جميع التقارير المحفوظة: ')+rows.length+'. الرسومات والإحصائيات تتحدث تلقائيًا مع تحديث البيانات.';
+  $('intStatus').textContent=(from||to?(lang==='ar'?'عدد التقارير داخل الفترة المحددة: ':'Reports in selected period: '):(lang==='ar'?'يتم عرض جميع التقارير المحفوظة: ':'All saved reports: '))+rows.length+(lang==='ar'?'. الرسومات والإحصائيات تتحدث تلقائيًا مع تحديث البيانات.':'. Charts and statistics update automatically when data is refreshed.');
 }
 ['intFrom','intTo'].forEach(id=>{
   const input=$(id);
@@ -1561,7 +1561,7 @@ if (usersListNode && !usersListNode.dataset.handlersBound) {
 }
 
 async function resetUserPassword(userId, username) {
-  const newPassword = prompt('اكتب كلمة المرور الجديدة للمستخدم: ' + username + '\nيجب ألا تقل عن 8 أحرف.');
+  const newPassword = prompt((lang==='ar'?'اكتب كلمة المرور الجديدة للمستخدم: ':'Enter a new password for user: ') + username + (lang==='ar'?'\nيجب ألا تقل عن 8 أحرف.':'\nAt least 8 characters are required.'));
   if (newPassword === null) return;
   if (newPassword.length < 8 || newPassword.length > 256) {
     alert('كلمة المرور يجب أن تكون من 8 إلى 256 حرفًا.');
@@ -1573,43 +1573,43 @@ async function resetUserPassword(userId, username) {
     alert('كلمتا المرور غير متطابقتين.');
     return;
   }
-  if (!confirm('سيتم تغيير كلمة المرور وإنهاء جميع جلسات المستخدم. هل تريد المتابعة؟')) return;
+  if (!confirm(lang==='ar'?'سيتم تغيير كلمة المرور وإنهاء جميع جلسات المستخدم. هل تريد المتابعة؟':'The password will be changed and all user sessions will be ended. Continue?')) return;
   try {
     await f16Api('/api/users/' + encodeURIComponent(userId) + '/reset-password', {
       method: 'POST',
       body: JSON.stringify({ password: newPassword })
     });
-    alert('تم تغيير كلمة المرور بنجاح. سيحتاج المستخدم إلى تسجيل الدخول مجددًا.');
+    alert(lang==='ar'?'تم تغيير كلمة المرور بنجاح. سيحتاج المستخدم إلى تسجيل الدخول مجددًا.':'Password changed successfully. The user must sign in again.');
   } catch (error) {
     alert('تعذر تغيير كلمة المرور: ' + error.message);
   }
 }
 
 async function renameUser(userId, currentUsername) {
-  const nextUsername = prompt('اكتب اسم المستخدم الجديد (3 إلى 32 حرفًا):', currentUsername);
+  const nextUsername = prompt(lang==='ar'?'اكتب اسم المستخدم الجديد (3 إلى 32 حرفًا):':'Enter the new username (3 to 32 characters):', currentUsername);
   if (nextUsername === null) return;
   const username = nextUsername.trim().toLowerCase();
   if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
-    alert('اسم المستخدم يجب أن يكون من 3 إلى 32 حرفًا، ويحتوي على حروف إنجليزية أو أرقام أو . _ - فقط.');
+    alert(lang==='ar'?'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفًا، ويحتوي على حروف إنجليزية أو أرقام أو . _ - فقط.':'Username must be 3 to 32 characters and contain only English letters, numbers, . _ -');
     return;
   }
   if (username === currentUsername) return;
-  if (!confirm('تأكيد تغيير اسم المستخدم من ' + currentUsername + ' إلى ' + username + '؟')) return;
+  if (!confirm((lang==='ar'?'تأكيد تغيير اسم المستخدم من ':'Confirm changing username from ') + currentUsername + (lang==='ar'?' إلى ':' to ') + username + '?')) return;
   try {
     await f16Api('/api/users/' + encodeURIComponent(userId), {
       method: 'PATCH',
       body: JSON.stringify({ username })
     });
     if (f16CurrentUser && f16CurrentUser.id === userId) f16CurrentUser.username = username;
-    alert('تم تغيير اسم المستخدم بنجاح.');
+    alert(lang==='ar'?'تم تغيير اسم المستخدم بنجاح.':'Username changed successfully.');
     await renderUsers();
   } catch (error) {
-    alert('تعذر تغيير اسم المستخدم: ' + error.message);
+    alert((lang==='ar'?'تعذر تغيير اسم المستخدم: ':'Could not change username: ') + error.message);
   }
 }
 
 async function changeMyPassword() {
-  const newPassword = prompt('اكتب كلمة المرور الجديدة (8 أحرف على الأقل):');
+  const newPassword = prompt(lang==='ar'?'اكتب كلمة المرور الجديدة (8 أحرف على الأقل):':'Enter the new password (at least 8 characters):');
   if (newPassword === null) return;
   if (newPassword.length < 8 || newPassword.length > 256) {
     alert('كلمة المرور يجب أن تكون من 8 إلى 256 حرفًا.');
@@ -1626,29 +1626,29 @@ async function changeMyPassword() {
       method: 'POST',
       body: JSON.stringify({ newPassword })
     });
-    alert('تم تغيير كلمة مرور حسابك بنجاح.');
+    alert(lang==='ar'?'تم تغيير كلمة مرور حسابك بنجاح.':'Your password was changed successfully.');
   } catch (error) {
     alert('تعذر تغيير كلمة المرور: ' + error.message);
   }
 }
 
 async function toggleUserActive(userId, activate) {
-  const action = activate ? 'تفعيل' : 'تعطيل';
-  if (!confirm('هل أنت متأكد من ' + action + ' هذا الحساب؟')) return;
+  const action = lang==='ar'?(activate ? 'تفعيل' : 'تعطيل'):(activate?'enable':'disable');
+  if (!confirm(lang==='ar'?'هل أنت متأكد من ' + action + ' هذا الحساب؟':'Are you sure you want to ' + action + ' this account?')) return;
   try {
     await f16Api('/api/users/' + encodeURIComponent(userId), { method: 'PATCH', body: JSON.stringify({ is_active: activate ? 1 : 0 }) });
     await renderUsers();
-  } catch (error) { alert('تعذر تحديث الحساب: ' + error.message); }
+  } catch (error) { alert((lang==='ar'?'تعذر تحديث الحساب: ':'Could not update account: ') + error.message); }
 }
 
 async function changeUserRole(userId, role) {
-  if (!confirm('تأكيد تغيير صلاحية المستخدم إلى ' + (role === 'admin' ? 'Admin' : 'مستخدم عادي') + '؟')) {
+  if (!confirm(lang==='ar'?'تأكيد تغيير صلاحية المستخدم إلى ' + (role === 'admin' ? 'Admin' : 'مستخدم عادي') + '؟':'Confirm changing the user role to ' + (role === 'admin' ? 'Admin' : 'Employee') + '?')) {
     await renderUsers(); return;
   }
   try {
     await f16Api('/api/users/' + encodeURIComponent(userId), { method: 'PATCH', body: JSON.stringify({ role }) });
     await renderUsers();
-  } catch (error) { alert('تعذر تغيير الصلاحية: ' + error.message); await renderUsers(); }
+  } catch (error) { alert((lang==='ar'?'تعذر تغيير الصلاحية: ':'Could not change role: ') + error.message); await renderUsers(); }
 }
 
 function escapeHtml(value) {
