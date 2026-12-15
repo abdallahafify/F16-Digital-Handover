@@ -935,7 +935,152 @@ const names=['بيانات الشيفت','الأعمال المنفذة','حال
 const namesEn=['Shift details','Completed tasks','Building status','Maintenance','Follow-up','Risks','Sign-off'];
 const systems=['الكهرباء / Electrical','التكييف / HVAC','الحريق والإنذار / Fire & Alarm','المصاعد / Elevators'];
 const sectors=['النظافة / Cleaning','الصيانة / Maintenance','الأمن والسلامة / Security & Safety'];
-function toggleLang(){lang=lang==='ar'?'en':'ar';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('langBtn').textContent=lang==='ar'?'English':'العربية';document.querySelectorAll('[data-ar]').forEach(e=>e.textContent=e.dataset[lang]);buildSteps();showStep(step)}
+const UI_TRANSLATIONS = {
+  'إدارة المرافق والخدمات المساندة':'Facilities & Support Services Management',
+  'إدارة تسليم واستلام الشيفت':'Shift Handover Management',
+  'سجل موحّد لمتابعة الأعمال التشغيلية، الأعطال، والملاحظات بين الشيفتات.':'A unified log for operations, issues and shift-to-shift follow-ups.',
+  'التقارير تُحفظ في الأرشيف الخاص على GitHub، ويمكن للمستخدمين المصرّح لهم الوصول إليها من أجهزتهم بعد تسجيل الدخول.':'Reports are stored in the private GitHub archive and are accessible to authorized users after signing in.',
+  'اسم المستخدم':'Username','كلمة المرور':'Password','تسجيل الدخول':'Sign in','تسجيل الخروج':'Sign out',
+  'الموقع':'Site','التاريخ':'Date','الشيفت (يمكن اختيار أكثر من شيفت)':'Shift (select one or more)',
+  'صباحي / Morning':'Morning','بيني / Between':'Between','ليلي / Night':'Night',
+  'المسؤول المسلّم':'Handed over by','المسؤول المستلم':'Received by','المسمى الوظيفي':'Job title',
+  'حالة المبنى العامة':'Overall building status','طبيعي':'Normal','يحتاج متابعة':'Needs follow-up','طارئ':'Emergency',
+  '2. الأعمال المنفذة خلال الشيفت':'2. Completed tasks & activities','+ إضافة عمل':'+ Add task',
+  '3. حالة المبنى والتشغيل':'3. Building & operations','طلبات العميل والشكاوى':'Customer requests & complaints',
+  'لا يوجد / None':'None','يوجد / Yes':'Yes','أعطال التشغيل':'Operational issues','القوى العاملة':'Workforce',
+  '4. ملاحظات وأعطال الصيانة':'4. Maintenance issues & snags','+ إضافة عطل / Add issue':'+ Add issue',
+  '5. مهام الشيفت التالي':'5. Next-shift follow-ups','+ إضافة مهمة / Add follow-up':'+ Add follow-up',
+  '6. المخاطر والتصعيد':'6. Risks & escalation','لا توجد / None':'None',
+  '7. تأكيد التسليم والاستلام':'7. Handover sign-off',
+  'بإرسال التقرير، يتم تسجيل وقت التسليم تلقائيًا. لا توجد خطوة اعتماد من المدير في هذه النسخة.':'Submitting the report automatically records the handover time. Manager approval is not required in this version.',
+  'اسم المسلّم':'Handed-over by','اسم المستلم':'Received by','أؤكد صحة البيانات وإتمام التسليم والاستلام':'I confirm that the information is accurate and the handover is complete.',
+  '← السابق':'← Previous','السابق':'Previous','التالي →':'Next →','التالي':'Next',
+  '✓ حفظ وإرسال التقرير':'✓ Save & submit report','إلغاء التعديل':'Cancel editing',
+  'سجل التقارير المحفوظة':'Saved reports','جاري تحميل التقارير من الأرشيف...':'Loading reports from archive...',
+  'تصفية التقارير':'Filter reports','حدد الفترة والموظف وتركيبة الشيفت المطلوبة.':'Select the date range, employee and shift combination.',
+  'من تاريخ':'From date','إلى تاريخ':'To date','الموظف':'Employee','كل الموظفين':'All employees',
+  'الشيفتات (اختار شيفت واحد أو أكثر)':'Shifts (select one or more)',
+  'اختيار صباحي + ليلي يعرض التقارير المسجلة بتركيبة Morning + Night فقط. اختيار شيفت واحد يعرض تقارير هذا الشيفت وحده.':'Selecting Morning + Night shows reports with that exact combination. Selecting one shift shows reports for that shift.',
+  'تطبيق الفلاتر':'Apply filters','إعادة تعيين':'Reset',
+  'جاري تحميل بيانات الإدارة...':'Loading management data...','إجمالي التقارير':'Total reports',
+  'عدد الموظفين':'Employees','إجمالي الأعمال المنفذة':'Total completed tasks','الأكثر إنجازًا':'Top performer',
+  'الأعطال والملاحظات':'Issues & snags','المتابعات المفتوحة':'Open follow-ups',
+  'الأعمال المنفذة حسب الموظف':'Completed tasks by employee','ترتيب تنازلي بعدد الأعمال المسجلة داخل تقارير كل موظف':'Sorted by the number of tasks recorded in each employee’s reports',
+  'نشاط الموظفين':'Employee activity','عدد التقارير المسجلة لكل موظف':'Number of reports submitted by each employee',
+  'تركيبات الشيفتات':'Shift combinations','كل تركيبة تظهر كوحدة مستقلة':'Each combination is displayed separately',
+  'ترتيب أداء الموظفين':'Employee performance ranking',
+  'الترتيب الأساسي حسب عدد الأعمال المنفذة المسجلة، ثم عدد التقارير.':'Ranked by completed tasks, then by number of reports.',
+  'الترتيب':'Rank','الأعمال المنفذة':'Completed tasks','التقارير':'Reports','الأعطال':'Issues','آخر تقرير':'Last report',
+  'التقارير التفصيلية':'Detailed reports','افتح أي تقرير أو صدّر ملف PDF إداري مجمع.':'Open any report or export a consolidated management PDF.',
+  'تصدير PDF مجمع':'Export consolidated PDF',
+  'لوحة متابعة شاملة تعرض مؤشرات ورسومات أداء الموقع تلقائيًا من جميع التقارير.':'A complete dashboard with site performance metrics and charts generated from all reports.',
+  '↻ تحديث البيانات':'↻ Refresh data','تحديد الفترة الزمنية':'Select date range',
+  'اعرض إحصائيات الداشبورد من تاريخ إلى تاريخ':'View dashboard statistics for a selected date range',
+  'تطبيق الفترة':'Apply range','إظهار الكل':'Show all','يتم عرض كل الفترات':'All date ranges are included',
+  'الأعمال المسجلة':'Recorded tasks','حركة التقارير اليومية':'Daily report activity',
+  'عدد التقارير المسجلة بمرور الوقت':'Number of reports submitted over time',
+  'الأعمال حسب الموظف':'Tasks by employee','ترتيب الموظفين حسب الأعمال المسجلة':'Employees ranked by recorded tasks',
+  'توزيع الشيفتات':'Shift distribution','نسبة التقارير لكل شيفت':'Percentage of reports per shift',
+  'ملخص الأداء':'Performance summary','أهم المؤشرات المستخلصة من التقارير':'Key metrics derived from reports',
+  'جاري تحميل بيانات الداشبورد...':'Loading dashboard data...',
+  'إدارة المستخدمين':'User management',
+  'إنشاء حسابات الموظفين وتحديد الصلاحيات. تعطيل الحساب يمنع تسجيل الدخول مع الاحتفاظ بالتقارير القديمة.':'Create employee accounts and assign permissions. Disabling an account prevents sign-in while preserving previous reports.',
+  'الصلاحية':'Role','مستخدم عادي':'Employee','إنشاء المستخدم':'Create user',
+  'الحسابات الحالية':'Current accounts','تغيير كلمة مرور حسابي':'Change my password',
+  'تحديث القائمة':'Refresh list','جاري تحميل المستخدمين...':'Loading users...',
+  'التفاصيل / Details':'Details','تفاصيل المخاطر أو التصعيد / Risk details':'Risk or escalation details',
+  'بحث بالتاريخ أو الشيفت أو الاسم / Search date, shift or name':'Search by date, shift or name',
+  'فلتر الفترة الزمنية':'Date range filter',
+  'جاري تحميل التقارير...':'Loading reports...','لا توجد تقارير محفوظة / No saved reports':'No saved reports',
+  'تعذر تحميل الأرشيف.':'Could not load archive.','لا توجد بيانات':'No data',
+  'كل الموظفين':'All employees','غير محدد':'Not specified',
+  'عمل منفذ':'Completed task','اكتب العمل المنفذ':'Describe completed task','إملاء صوتي':'Dictate',
+  'إملاء':'Dictate','عطل / ملاحظة':'Issue / snag','وصف العطل':'Issue description',
+  'الأولوية':'Priority','عالية / High':'High','متوسطة / Medium':'Medium','منخفضة / Low':'Low',
+  'حالة الإبلاغ':'Reported?','تم الإبلاغ / Reported':'Reported','لم يتم / Not reported':'Not reported',
+  'الموقف والرد':'Response','مهمة متابعة':'Follow-up task','المهمة المطلوب متابعتها':'Task to follow up',
+  'قيد المتابعة / Pending':'Pending','قيد الإجراء / In progress':'In progress','مكتمل / Completed':'Completed',
+  'ملاحظات':'Remarks','العدد والملاحظات':'Headcount & details',
+  'فشل حفظ التقرير: ':'Could not save report: ','تم حفظ التقرير بنجاح في الأرشيف الخاص.':'Report saved successfully to the private archive.',
+  'تم تحديث التقرير بنجاح.':'Report updated successfully.','يرجى اختيار شيفت واحد على الأقل':'Please select at least one shift',
+  'انتهت جلسة الدخول. سجّل الدخول مرة أخرى.':'Your session has expired. Please sign in again.',
+  'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.':'Could not connect to the server. Check your internet connection and try again.',
+  'جارٍ التحقق...':'Verifying...','تعذر الاتصال بالخادم. حاول مرة أخرى.':'Could not connect to the server. Please try again.',
+  'اسم المستخدم أو كلمة المرور غير صحيحة.':'Incorrect username or password.',
+  'لا توجد بيانات مسجلة / No entries recorded':'No entries recorded','لا توجد بيانات / No data':'No data'
+};
+
+function translatePage() {
+  document.querySelectorAll('[data-ar][data-en]').forEach(el => {
+    el.textContent = el.dataset[lang] || el.dataset.ar;
+  });
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+  for (const node of textNodes) {
+    const parent = node.parentElement;
+    if (!parent || /^(SCRIPT|STYLE|TEXTAREA)$/i.test(parent.tagName)) continue;
+    const original = node.nodeValue;
+    const trimmed = original.trim();
+    if (!trimmed) continue;
+
+    let translated = trimmed;
+    if (lang === 'en' && Object.prototype.hasOwnProperty.call(UI_TRANSLATIONS, trimmed)) {
+      translated = UI_TRANSLATIONS[trimmed];
+    } else if (lang === 'ar') {
+      const reverse = UI_TRANSLATIONS[trimmed];
+      if (reverse) translated = reverse;
+      else {
+        const match = Object.entries(UI_TRANSLATIONS).find(([, en]) => en === trimmed);
+        if (match) translated = match[0];
+      }
+    }
+    if (translated !== trimmed) {
+      node.nodeValue = original.replace(trimmed, translated);
+    }
+  }
+
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+    for (const attr of ['placeholder','title','aria-label']) {
+      const value = el.getAttribute(attr);
+      if (!value) continue;
+      if (lang === 'en' && UI_TRANSLATIONS[value]) el.setAttribute(attr, UI_TRANSLATIONS[value]);
+      else if (lang === 'ar') {
+        const match = Object.entries(UI_TRANSLATIONS).find(([, en]) => en === value);
+        if (match) el.setAttribute(attr, match[0]);
+      }
+    }
+  });
+
+  document.title = lang === 'en' ? 'F16 | Shift Handover Management' : 'F16 Digital Handover';
+}
+
+function toggleLang() {
+  lang = lang === 'ar' ? 'en' : 'ar';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('langBtn').textContent = lang === 'ar' ? 'English' : 'العربية';
+  translatePage();
+  buildSteps();
+  showStep(step);
+  if (typeof f16CurrentUser !== 'undefined' && f16CurrentUser) {
+    const activeTab = ['form','history','users','analytics','interactive'].find(t => {
+      const node = $(t + 'View');
+      return node && !node.classList.contains('hidden');
+    });
+    if (activeTab === 'history') renderHistory();
+    if (activeTab === 'users') renderUsers();
+    if (activeTab === 'analytics') renderAdminDashboard();
+    if (activeTab === 'interactive') renderInteractiveDashboard();
+  }
+}
+
+const languageObserver = new MutationObserver(() => {
+  if (lang === 'en') translatePage();
+});
+languageObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
 function buildSteps(){$('steps').innerHTML=(lang==='ar'?names:namesEn).map((n,i)=>`<button type="button" class="${i===step?'active':''}" onclick="go(${i})">${i+1}. ${n}</button>`).join('')}
 function go(n){step=n;showStep(step)}
 function setNavButton(id,label,arrow,arrowAfter=false){const b=$(id);b.dir='ltr';b.style.display='inline-flex';b.style.alignItems='center';b.style.justifyContent='center';b.style.flexDirection='row';b.style.gap='8px';const arrowNode=document.createElement('span');arrowNode.textContent=arrow;arrowNode.setAttribute('aria-hidden','true');const labelNode=document.createElement('span');labelNode.textContent=label;labelNode.dir='auto';b.replaceChildren(...(arrowAfter?[labelNode,arrowNode]:[arrowNode,labelNode]))}function showStep(n){document.querySelectorAll('.step').forEach((e,i)=>e.classList.toggle('active',i===n));$('bar').style.width=((n+1)/7*100)+'%';setNavButton('prev',lang==='ar'?'السابق':'Previous',lang==='ar'?'→':'←',false);setNavButton('next',lang==='ar'?'التالي':'Next',lang==='ar'?'←':'→',false);$('prev').classList.toggle('hidden',n===0);$('next').classList.toggle('hidden',n===6);$('submit').classList.toggle('hidden',n!==6);buildSteps()}
