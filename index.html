@@ -1534,7 +1534,7 @@ async function shareReport(id) {
     if (actions) actions.remove();
     const filename = 'F16-Handover-' + String(report.date || 'Report').replace(/[^a-z0-9-]/gi, '-') + '.pdf';
     const options = {
-      margin: [10, 10, 10, 10],
+      margin: 10,
       filename,
       image: { type: 'jpeg', quality: 1 },
       html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 960, logging: false },
