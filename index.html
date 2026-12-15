@@ -911,7 +911,7 @@ footer{color:#71849d}
         <div class="grid">
           <div class="field"><label for="newUsername">اسم المستخدم</label><input id="newUsername" minlength="3" maxlength="32" pattern="[a-zA-Z0-9._-]+" autocomplete="off" required></div>
           <div class="field"><label for="newPassword">كلمة المرور</label><input id="newPassword" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></div>
-          <div class="field"><label for="newUserRole">الصلاحية</label><select id="newUserRole"><option value="user">مستخدم عادي</option><option value="admin">Admin</option></select></div>
+          <div class="field"><label for="newUserRole">الصلاحية</label><select id="newUserRole"><option value="user"' + (lang==='ar'?'مستخدم عادي':'Employee') + '</option><option value="admin">Admin</option></select></div>
         </div>
         <div class="actions"><button type="submit" id="createUserBtn">إنشاء المستخدم</button></div>
         <p class="muted" id="userFormMessage" role="status"></p>
@@ -1289,11 +1289,11 @@ async function renderAdminDashboard(){
     const sel=$('dashEmployee'),old=sel.value;
     sel.innerHTML='<option value="">كل الموظفين</option>'+names.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');
     if(names.includes(old))sel.value=old;
-    $('dashStatus').textContent='تم تحميل '+dashboardDetails.length+' من أصل '+reports.length+' تقرير.';
+    $('dashStatus').textContent=(lang==='ar'?'تم تحميل '+dashboardDetails.length+' من أصل '+reports.length+' تقرير.':dashboardDetails.length+' of '+reports.length+' reports loaded.');
     renderDashboardData();
   }catch(e){
     dashboardLoaded=false;
-    $('dashStatus').textContent='تعذر تحميل لوحة الإدارة: '+e.message;
+    $('dashStatus').textContent=(lang==='ar'?'تعذر تحميل لوحة الإدارة: ':'Could not load management dashboard: ')+e.message;
   }finally{if(button)button.disabled=false}
 }
 function resetDashboardFilters(){
@@ -1302,9 +1302,9 @@ function resetDashboardFilters(){
   renderDashboardData();
 }
 function applyDashboardFilters(){
-  if(!dashboardLoaded){$('dashStatus').textContent='انتظر حتى يكتمل تحميل بيانات التقارير ثم اضغط تطبيق الفلاتر.';return}
+  if(!dashboardLoaded){$('dashStatus').textContent=(lang==='ar'?'انتظر حتى يكتمل تحميل بيانات التقارير ثم اضغط تطبيق الفلاتر.':'Wait until report data finishes loading, then apply the filters.');return}
   const from=$('dashFrom').value,to=$('dashTo').value;
-  if(from&&to&&from>to){$('dashStatus').textContent='تاريخ البداية يجب أن يكون قبل تاريخ النهاية.';return}
+  if(from&&to&&from>to){$('dashStatus').textContent=(lang==='ar'?'تاريخ البداية يجب أن يكون قبل تاريخ النهاية.':'The start date must be before the end date.');return}
   renderDashboardData();
 }
 function renderDashboardData(){
@@ -1338,7 +1338,7 @@ $('dashReportList').addEventListener('click',e=>{const b=e.target.closest('.dash
 
 async function renderInteractiveDashboard(){
   if(f16CurrentUser?.role!=='admin')return;
-  $('intStatus').textContent='جاري تحميل التقارير والرسومات...';
+  $('intStatus').textContent=(lang==='ar'?'جاري تحميل التقارير والرسومات...':'Loading reports and charts...');
   if(!dashboardLoaded)await renderAdminDashboard();
   if(!dashboardLoaded){
     $('intStatus').textContent='تعذر تحميل بيانات الرسومات. '+($('dashStatus')?.textContent||'تحقق من الاتصال بالخادم والأرشيف.');
@@ -1367,13 +1367,13 @@ function renderInteractiveData(){
   if(!dashboardLoaded){$('intStatus').textContent=(lang==='ar'?'جاري تحميل بيانات الرسومات...':'Loading chart data...');return}
   const from=$('intFrom').value,to=$('intTo').value;
   if(from&&to&&from>to){
-    $('intDateError').textContent='تاريخ البداية يجب أن يكون قبل تاريخ النهاية.';
+    $('intDateError').textContent=(lang==='ar'?'تاريخ البداية يجب أن يكون قبل تاريخ النهاية.':'The start date must be before the end date.');
     $('intStatus').textContent=(lang==='ar'?'راجع نطاق التاريخ المحدد.':'Check the selected date range.');
     return;
   }
   $('intDateError').textContent='';
   const rows=interactiveRows();
-  $('intDateSummary').textContent=(from||to?(lang==='ar'?'الفترة المحددة: '+(from||'من البداية')+' إلى '+(to||'حتى الآن')+' · التقارير المطابقة: '+rows.length:'Selected period: '+(from||'Start')+' to '+(to||'Present')+' · Matching reports: '+rows.length):(lang==='ar'?'يتم عرض كل الفترات · إجمالي التقارير: '+rows.length:'All periods · Total reports: '+rows.length));
+  $('intDateSummary').textContent=(from||to?(lang==='ar'?'الفترة المحددة: '+(from||'من البداية')+' إلى '+(to||'حتى الآن')+' · التقارير المطابقة: '+rows.length:'Selected period: '+(from||'Start')+' to '+(to||'Present')+' · Matching reports: '+rows.length):(lang==='ar'?(lang==='ar'?'يتم عرض كل الفترات · إجمالي التقارير: '+rows.length:'All periods · Total reports: '+rows.length):'All periods · Total reports: '+rows.length));
   let tasks=0,snags=0,pending=0;const workers={},shifts={},dates={};
   rows.forEach(x=>{
     const d=x.detail,name=dashOwner(x),date=dashDate(x);
@@ -1507,14 +1507,14 @@ async function renderUsers() {
       const isSelf = u.id === f16CurrentUser.id || u.username === f16CurrentUser.username;
       const roleLabel = u.role === 'admin' ? 'Admin' : 'User';
       return '<div class="report"><strong>' + escapeHtml(u.username) + ' <span class="pill">' + roleLabel + '</span></strong>' +
-        '<div class="meta">' + (active ? 'نشط' : 'معطّل') + (isSelf ? ' · حسابك الحالي' : '') + '</div>' +
-        '<div class="row"><select data-user-action="role" data-user-id="' + escapeHtml(u.id) + '" aria-label="صلاحية ' + escapeHtml(u.username) + '" ' + ((!active || isSelf) ? 'disabled' : '') + '>' +
-        '<option value="user" ' + (u.role !== 'admin' ? 'selected' : '') + '>مستخدم عادي</option>' +
+        '<div class="meta">' + (active ? (lang==='ar'?'نشط':'Active') : (lang==='ar'?'معطّل':'Disabled')) + (isSelf ? (lang==='ar'?' · حسابك الحالي':' · Current account') : '') + '</div>' +
+        '<div class="row"><select data-user-action="role" data-user-id="' + escapeHtml(u.id) + '" aria-label="' + (lang==='ar'?'صلاحية ':'Role for ') + escapeHtml(u.username) + '" ' + ((!active || isSelf) ? 'disabled' : '') + '>' +
+        '<option value="user" ' + (u.role !== 'admin' ? 'selected' : '') + '' + (lang==='ar'?'مستخدم عادي':'Employee') + '</option>' +
         '<option value="admin" ' + (u.role === 'admin' ? 'selected' : '') + '>Admin</option></select>' +
         '<button type="button" class="small secondary" data-user-action="rename" data-user-id="' + escapeHtml(u.id) + '" data-username="' + escapeHtml(u.username) + '">تغيير اسم المستخدم</button>' +
-        '<button type="button" class="small" data-user-action="reset-password" data-user-id="' + escapeHtml(u.id) + '" data-username="' + escapeHtml(u.username) + '" ' + ((!active || isSelf) ? 'disabled title="متاح للحسابات النشطة الأخرى فقط"' : '') + '>تغيير كلمة المرور</button>' +
-        '<button type="button" class="small ' + (active ? 'danger' : '') + '" data-user-action="toggle-active" data-user-id="' + escapeHtml(u.id) + '" data-activate="' + (!active) + '" ' + (isSelf ? 'disabled title="لا يمكن تعطيل حسابك الحالي"' : '') + '>' +
-        (active ? 'تعطيل الحساب' : 'تفعيل الحساب') + '</button></div></div>';
+        '<button type="button" class="small" data-user-action="reset-password" data-user-id="' + escapeHtml(u.id) + '" data-username="' + escapeHtml(u.username) + '" ' + ((!active || isSelf) ? 'disabled title="' + (lang==='ar'?'متاح للحسابات النشطة الأخرى فقط':'Available for other active accounts only') + '"' : '') + '>' + (lang==='ar'?'تغيير كلمة المرور':'Change password') + '</button>' +
+        '<button type="button" class="small ' + (active ? 'danger' : '') + '" data-user-action="toggle-active" data-user-id="' + escapeHtml(u.id) + '" data-activate="' + (!active) + '" ' + (isSelf ? 'disabled title="' + (lang==='ar'?'لا يمكن تعطيل حسابك الحالي':'You cannot disable your current account') + '"' : '') + '>' +
+        (active ? (lang==='ar'?'تعطيل الحساب':'Disable account') : (lang==='ar'?'تفعيل الحساب':'Enable account')) + '</button></div></div>';
     }).join('') : '<p class="muted">لا توجد حسابات.</p>';
   } catch (error) {
     note.textContent = 'تعذر تحميل المستخدمين.';
@@ -1564,13 +1564,13 @@ async function resetUserPassword(userId, username) {
   const newPassword = prompt((lang==='ar'?'اكتب كلمة المرور الجديدة للمستخدم: ':'Enter a new password for user: ') + username + (lang==='ar'?'\nيجب ألا تقل عن 8 أحرف.':'\nAt least 8 characters are required.'));
   if (newPassword === null) return;
   if (newPassword.length < 8 || newPassword.length > 256) {
-    alert('كلمة المرور يجب أن تكون من 8 إلى 256 حرفًا.');
+    alert((lang==='ar'?'كلمة المرور يجب أن تكون من 8 إلى 256 حرفًا.':'Password must be 8 to 256 characters.'));
     return;
   }
-  const confirmation = prompt('أعد كتابة كلمة المرور الجديدة للتأكيد:');
+  const confirmation = prompt((lang==='ar'?'أعد كتابة كلمة المرور الجديدة للتأكيد:':'Re-enter the new password to confirm:'));
   if (confirmation === null) return;
   if (newPassword !== confirmation) {
-    alert('كلمتا المرور غير متطابقتين.');
+    alert((lang==='ar'?'كلمتا المرور غير متطابقتين.':'The passwords do not match.'));
     return;
   }
   if (!confirm(lang==='ar'?'سيتم تغيير كلمة المرور وإنهاء جميع جلسات المستخدم. هل تريد المتابعة؟':'The password will be changed and all user sessions will be ended. Continue?')) return;
@@ -1581,7 +1581,7 @@ async function resetUserPassword(userId, username) {
     });
     alert(lang==='ar'?'تم تغيير كلمة المرور بنجاح. سيحتاج المستخدم إلى تسجيل الدخول مجددًا.':'Password changed successfully. The user must sign in again.');
   } catch (error) {
-    alert('تعذر تغيير كلمة المرور: ' + error.message);
+    alert((lang==='ar'?'تعذر تغيير كلمة المرور: ':'Could not change password: ') + error.message);
   }
 }
 
@@ -1612,13 +1612,13 @@ async function changeMyPassword() {
   const newPassword = prompt(lang==='ar'?'اكتب كلمة المرور الجديدة (8 أحرف على الأقل):':'Enter the new password (at least 8 characters):');
   if (newPassword === null) return;
   if (newPassword.length < 8 || newPassword.length > 256) {
-    alert('كلمة المرور يجب أن تكون من 8 إلى 256 حرفًا.');
+    alert((lang==='ar'?'كلمة المرور يجب أن تكون من 8 إلى 256 حرفًا.':'Password must be 8 to 256 characters.'));
     return;
   }
-  const confirmation = prompt('أعد كتابة كلمة المرور الجديدة للتأكيد:');
+  const confirmation = prompt((lang==='ar'?'أعد كتابة كلمة المرور الجديدة للتأكيد:':'Re-enter the new password to confirm:'));
   if (confirmation === null) return;
   if (newPassword !== confirmation) {
-    alert('كلمتا المرور غير متطابقتين.');
+    alert((lang==='ar'?'كلمتا المرور غير متطابقتين.':'The passwords do not match.'));
     return;
   }
   try {
@@ -1628,7 +1628,7 @@ async function changeMyPassword() {
     });
     alert(lang==='ar'?'تم تغيير كلمة مرور حسابك بنجاح.':'Your password was changed successfully.');
   } catch (error) {
-    alert('تعذر تغيير كلمة المرور: ' + error.message);
+    alert((lang==='ar'?'تعذر تغيير كلمة المرور: ':'Could not change password: ') + error.message);
   }
 }
 
