@@ -1011,7 +1011,36 @@ const UI_TRANSLATIONS = {
   'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.':'Could not connect to the server. Check your internet connection and try again.',
   'جارٍ التحقق...':'Verifying...','تعذر الاتصال بالخادم. حاول مرة أخرى.':'Could not connect to the server. Please try again.',
   'اسم المستخدم أو كلمة المرور غير صحيحة.':'Incorrect username or password.',
-  'لا توجد بيانات مسجلة / No entries recorded':'No entries recorded','لا توجد بيانات / No data':'No data'
+  'لا توجد بيانات مسجلة / No entries recorded':'No entries recorded','لا توجد بيانات / No data':'No data',
+  "نشط":"Active",
+  "معطّل":"Disabled",
+  "حسابك الحالي":"Current account",
+  "تغيير اسم المستخدم":"Change username",
+  "تغيير كلمة المرور":"Change password",
+  "تعطيل الحساب":"Disable account",
+  "تفعيل الحساب":"Enable account",
+  "لا توجد حسابات.":"No accounts.",
+  "تعذر تحميل المستخدمين.":"Could not load users.",
+  "متاح للحسابات النشطة الأخرى فقط":"Available for other active accounts only",
+  "لا يمكن تعطيل حسابك الحالي":"You cannot disable your current account",
+  "لا توجد تقارير مطابقة":"No matching reports",
+  "لا توجد تقارير مطابقة للفلاتر":"No reports match the filters",
+  "عرض التقرير":"View report",
+  "عمل مسجل":"Recorded tasks",
+  "أعمال منفذة":"completed tasks",
+  "جاري تحميل التقارير والرسومات...":"Loading reports and charts...",
+  "تعذر تحميل البيانات":"Could not load data",
+  "لا توجد بيانات زمنية":"No timeline data",
+  "تقارير":"Reports",
+  "أكثر موظف في عدد الأعمال المسجلة":"Top employee by recorded tasks",
+  "عدد الأعمال المسجلة له":"Tasks recorded for this employee",
+  "متوسط الأعمال لكل تقرير":"Average tasks per report",
+  "راجع نطاق التاريخ المحدد.":"Check the selected date range.",
+  "تاريخ البداية يجب أن يكون قبل تاريخ النهاية.":"The start date must be before the end date.",
+  "جاري تحميل بيانات التقارير...":"Loading report data...",
+  "انتظر حتى يكتمل تحميل بيانات التقارير ثم اضغط تطبيق الفلاتر.":"Wait until report data finishes loading, then apply the filters.",
+  "بيانات التقرير غير صالحة":"Invalid report data",
+  "لا توجد بيانات مطابقة":"No matching data"
 };
 
 function translatePage() {
@@ -1061,6 +1090,7 @@ function translatePage() {
 
   // Explicitly update navigation labels because emoji-prefixed text can evade exact text-node matching.
   const tabLabels = {
+    tabForm: lang === 'en' ? '📝 New Report' : '📝 تقرير جديد',
     tabHistory: lang === 'en' ? '📂 Report History' : '📂 سجل التقارير',
     tabUsers: lang === 'en' ? '👥 User Management' : '👥 إدارة المستخدمين',
     tabAnalytics: lang === 'en' ? '📈 Performance Analytics' : '📈 تحليلات الأداء'
@@ -1471,7 +1501,7 @@ async function renderUsers() {
   try {
     const data = await f16Api('/api/users');
     const users = Array.isArray(data.users) ? data.users : [];
-    note.textContent = 'إجمالي الحسابات: ' + users.length;
+    note.textContent = (lang === 'ar' ? 'إجمالي الحسابات: ' : 'Total accounts: ') + users.length;
     box.innerHTML = users.length ? users.map(u => {
       const active = Number(u.is_active) === 1 || u.is_active === true;
       const isSelf = u.id === f16CurrentUser.id || u.username === f16CurrentUser.username;
@@ -1496,15 +1526,15 @@ $('createUserForm').addEventListener('submit', async event => {
   event.preventDefault();
   const button = $('createUserBtn'), message = $('userFormMessage');
   button.disabled = true;
-  message.textContent = 'جارٍ إنشاء الحساب...';
+  message.textContent = lang === 'ar' ? 'جارٍ إنشاء الحساب...' : 'Creating account...';
   try {
     const payload = { username: $('newUsername').value.trim().toLowerCase(), password: $('newPassword').value, role: $('newUserRole').value };
     await f16Api('/api/users', { method: 'POST', body: JSON.stringify(payload) });
     $('createUserForm').reset();
-    message.textContent = 'تم إنشاء الحساب بنجاح.';
+    message.textContent = lang === 'ar' ? 'تم إنشاء الحساب بنجاح.' : 'Account created successfully.';
     await renderUsers();
   } catch (error) {
-    message.textContent = 'تعذر إنشاء الحساب: ' + error.message;
+    message.textContent = (lang === 'ar' ? 'تعذر إنشاء الحساب: ' : 'Could not create account: ') + error.message;
   } finally { button.disabled = false; }
 });
 
