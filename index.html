@@ -1500,45 +1500,49 @@ async function viewReport(id) {
   } catch (error) { alert((lang==='ar'?'تعذر فتح التقرير: ':'Could not open report: ') + error.message); }
 }
 async function shareReport(id) {
+  let frame;
   try {
     const report = await fetchArchivedReport(decodeURIComponent(id));
     if (!report) throw new Error("Report data is empty.");
     if (typeof html2pdf !== 'function') throw new Error("PDF generator is unavailable.");
 
-    // Render the exact same report template used by View / Print, then create a PDF file.
-    const frame = document.createElement('iframe');
-    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:1200px;border:0;display:block;visibility:visible;opacity:1;background:#ffffff;pointer-events:none';
+    // Use the exact same report page markup and styles as the View button.
+    frame = document.createElement('iframe');
+    frame.title = 'F16 report PDF rendering';
+    frame.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:2147483000;background:#ffffff;display:block';
     document.body.appendChild(frame);
+
     const doc = frame.contentDocument;
     doc.open();
     doc.write(reportHTML(report, false));
     doc.close();
 
-    await new Promise(resolve => setTimeout(resolve, 800));
+    await new Promise(resolve => {
+      if (doc.readyState === 'complete') resolve();
+      else frame.onload = resolve;
+      setTimeout(resolve, 1200);
+    });
     if (doc.fonts && doc.fonts.ready) await doc.fonts.ready;
+
     const sheet = doc.querySelector('.sheet');
-    if (!sheet) throw new Error("Report layout could not be rendered.");
-    sheet.style.color = '#17243b';
-    sheet.style.backgroundColor = '#ffffff';
-    sheet.style.opacity = '1';
-    doc.body.style.color = '#17243b';
-    doc.body.style.backgroundColor = '#ffffff';
+    if (!sheet) throw new Error("The report page did not finish rendering.");
     const actions = doc.querySelector('.print-actions');
     if (actions) actions.remove();
 
+    const filename = 'F16-Handover-' + String(report.date || 'Report').replace(/[^a-z0-9-]/gi, '-') + '.pdf';
     const options = {
       margin: [10, 10, 10, 10],
-      filename: 'F16-Handover-' + String(report.date || 'Report').replace(/[^a-z0-9-]/gi, '-') + '.pdf',
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 900 },
+      filename,
+      image: { type: 'jpeg', quality: 1 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 900, logging: false },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.meta-cell', '.signature'] }
     };
     const pdf = await html2pdf().set(options).from(sheet).toPdf().get('pdf');
     const blob = pdf.output('blob');
     frame.remove();
+    frame = null;
 
-    const filename = options.filename;
     const file = new File([blob], filename, { type: 'application/pdf' });
     const message = 'F16 Handover Report - ' + (report.date || '') + ' - ' + (report.shift || '');
     if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1559,6 +1563,7 @@ async function shareReport(id) {
       ? 'تم تنزيل ملف PDF وفتح واتساب. أرفق الملف الذي تم تنزيله داخل المحادثة ثم أرسله.'
       : 'The PDF was downloaded and WhatsApp opened. Attach the downloaded PDF in the chat, then send it.');
   } catch (error) {
+    if (frame) frame.remove();
     alert((lang === 'ar' ? 'تعذر تجهيز ملف المشاركة: ' : 'Could not prepare the share file: ') + error.message);
   }
 }
