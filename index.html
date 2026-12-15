@@ -1059,6 +1059,17 @@ function translatePage() {
     }
   });
 
+  // Explicitly update navigation labels because emoji-prefixed text can evade exact text-node matching.
+  const tabLabels = {
+    tabHistory: lang === 'en' ? '📂 Report History' : '📂 سجل التقارير',
+    tabUsers: lang === 'en' ? '👥 User Management' : '👥 إدارة المستخدمين',
+    tabAnalytics: lang === 'en' ? '📈 Performance Analytics' : '📈 تحليلات الأداء'
+  };
+  Object.entries(tabLabels).forEach(([id, label]) => {
+    const tab = $(id);
+    if (tab && tab.textContent !== label) tab.textContent = label;
+  });
+
   document.title = lang === 'en' ? 'F16 | Shift Handover Management' : 'F16 Digital Handover';
 }
 
