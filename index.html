@@ -1512,7 +1512,7 @@ async function shareReport(id) {
     document.body.appendChild(frame);
 
     const doc = frame.contentDocument;
-    const html = reportHTML(report, false).replace('</body>', '<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\\/script></body>');
+    const html = reportHTML(report, false).replace('</body>', '<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script></body>');
     doc.open();
     doc.write(html);
     doc.close();
