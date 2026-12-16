@@ -662,6 +662,8 @@ footer{color:#71849d}
 @media(max-width:850px){#interactiveView .int-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#interactiveView{padding:10px;border-radius:16px}#interactiveView .int-hero{padding:18px;flex-wrap:wrap}#interactiveView .int-hero-mark{display:none}#interactiveView .int-chart-grid{grid-template-columns:1fr}#interactiveView .int-panel-wide{grid-column:auto}#interactiveView .int-highlights{grid-template-columns:1fr}#interactiveView .int-refresh{margin-inline-start:auto}}
 
+
+.dash-employee-picker{position:relative;width:100%}.dash-employee-details{position:relative}.dash-employee-details>summary{list-style:none;display:flex;align-items:center;gap:11px;min-height:48px;padding:10px 14px;border:1px solid #d8e3eb;border-radius:13px;background:linear-gradient(135deg,#fff,#f7fbfc);color:#19324a;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(15,23,42,.035);transition:border-color .18s,box-shadow .18s}.dash-employee-details>summary::-webkit-details-marker{display:none}.dash-employee-details[open]>summary{border-color:#0f9b8e;box-shadow:0 0 0 3px rgba(15,155,142,.10);border-radius:13px 13px 0 0}.dash-employee-summary-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#e1f8f4;color:#0f766e;font-size:17px}.dash-employee-chevron{margin-right:auto;color:#0f766e;font-size:19px}.dash-employee-menu{position:absolute;z-index:30;top:100%;right:0;left:0;padding:12px;border:1px solid #b9ddd7;border-top:0;border-radius:0 0 14px 14px;background:#fff;box-shadow:0 14px 30px rgba(15,23,42,.13)}.dash-employee-menu-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 2px 10px;border-bottom:1px solid #edf2f7;color:#19324a;font-size:12px}.dash-employee-menu-head>div{display:flex;gap:10px}.dash-employee-text-btn{border:0!important;background:transparent!important;color:#0f8b82!important;padding:3px!important;font-size:11px!important;font-weight:800;box-shadow:none!important}.dash-employee-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:7px;max-height:220px;overflow:auto;padding:10px 2px 2px}.dash-employee-option{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 10px;border:1px solid #e7eef2;border-radius:10px;background:#fbfdfe;cursor:pointer;transition:all .16s}.dash-employee-option:hover{border-color:#9bd8ce;background:#f0fdfa}.dash-employee-option:has(input:checked){border-color:#38a99b;background:#eafaf6}.dash-employee-option input{position:absolute;opacity:0;pointer-events:none}.dash-employee-check{display:grid;place-items:center;flex:0 0 17px;width:17px;height:17px;border:1.5px solid #b7c6d0;border-radius:5px;background:#fff}.dash-employee-option input:checked+.dash-employee-check{border-color:#0f8b82;background:#0f8b82}.dash-employee-option input:checked+.dash-employee-check:after{content:'✓';color:#fff;font-size:12px;font-weight:900}.dash-employee-option-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155;font-size:12px;font-weight:600}.dash-employee-selected{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dash-employee-chip{padding:4px 9px;border-radius:99px;background:#e6fffb;color:#0f766e;font-size:10px;font-weight:800}@media(max-width:600px){.dash-employee-menu-head{align-items:flex-start;flex-direction:column}.dash-employee-options{grid-template-columns:1fr}}
 </style><style>
 /* Refined executive dashboard layout */
 #interactiveView{padding:22px;border:1px solid #26364d;border-radius:24px;background:radial-gradient(ellipse at 8% 0%,rgba(56,189,248,.13),transparent 34%),radial-gradient(ellipse at 92% 4%,rgba(225,29,72,.13),transparent 30%),linear-gradient(145deg,#080f1d,#0c1729 58%,#101d32);box-shadow:0 22px 55px rgba(0,0,0,.22)}
@@ -883,7 +885,7 @@ footer{color:#71849d}
 
 <section id="analyticsView" class="hidden">
     <div class="card dash-filter-card"><div class="dash-section-heading"><div><h2>تصفية التقارير</h2><p>حدد الفترة والموظف وتركيبة الشيفت المطلوبة.</p></div><span class="dash-filter-icon">⌕</span></div>
-      <div class="grid"><div class="field"><label>من تاريخ</label><input type="date" id="dashFrom"></div><div class="field"><label>إلى تاريخ</label><input type="date" id="dashTo"></div><div class="field full"><label>الموظف</label><select id="dashEmployee"><option value="">كل الموظفين</option></select></div>
+      <div class="grid"><div class="field"><label>من تاريخ</label><input type="date" id="dashFrom"></div><div class="field"><label>إلى تاريخ</label><input type="date" id="dashTo"></div><div class="field full"><label>الموظفون</label><div class="dash-employee-picker"><details class="dash-employee-details" id="dashEmployeeDetails"><summary><span class="dash-employee-summary-icon">♙</span><span id="dashEmployeeSummary">كل الموظفين</span><span class="dash-employee-chevron">⌄</span></summary><div class="dash-employee-menu"><div class="dash-employee-menu-head"><strong>اختيار الموظفين</strong><div><button type="button" class="dash-employee-text-btn" onclick="setDashEmployees(true)">تحديد الكل</button><button type="button" class="dash-employee-text-btn" onclick="setDashEmployees(false)">مسح الاختيار</button></div></div><div class="dash-employee-options" id="dashEmployeeOptions"><p class="muted">جاري تحميل المستخدمين...</p></div></div></details><div class="dash-employee-selected" id="dashEmployeeSelected"></div></div></div>
       <div class="field full"><label>الشيفتات (اختار شيفت واحد أو أكثر)</label><div class="status dash-shift-options" id="dashShiftChoices">
         <label><input type="checkbox" name="dashShiftChoice" value="Morning"> <span>صباحي / Morning</span></label>
         <label><input type="checkbox" name="dashShiftChoice" value="Between"> <span>بيني / Between</span></label>
@@ -1327,12 +1329,34 @@ function dashPendingCount(report){
 function selectedDashShifts(){
   return [...document.querySelectorAll('input[name="dashShiftChoice"]:checked')].map(el=>el.value);
 }
+function selectedDashEmployees(){
+  return Array.from(document.querySelectorAll('input[name="dashEmployeeChoice"]:checked')).map(el=>el.value);
+}
+function updateDashEmployeeSummary(){
+  const selected=selectedDashEmployees(),summary=$('dashEmployeeSummary'),chips=$('dashEmployeeSelected');
+  if(!summary||!chips)return;
+  const all=Array.from(document.querySelectorAll('input[name="dashEmployeeChoice"]'));
+  summary.textContent=selected.length===0?'كل الموظفين':selected.length+' موظفين محددين';
+  chips.innerHTML=selected.map(key=>{
+    const item=all.find(el=>el.value===key);
+    const name=item?item.parentElement.querySelector('.dash-employee-option-name').textContent:'';
+    return '<span class="dash-employee-chip">'+escapeHtml(name)+'</span>';
+  }).join('');
+}
+function setDashEmployees(value){
+  document.querySelectorAll('input[name="dashEmployeeChoice"]').forEach(el=>{el.checked=value});
+  updateDashEmployeeSummary();
+}
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.name==='dashEmployeeChoice')updateDashEmployeeSummary();
+});
 function dashboardFiltered(){
-  const from=$('dashFrom').value,to=$('dashTo').value,employee=$('dashEmployee').value,selected=selectedDashShifts();
+  const from=$('dashFrom').value,to=$('dashTo').value,employees=selectedDashEmployees(),selected=selectedDashShifts();
   return dashboardDetails.filter(x=>{
     const d=dashDate(x),shifts=dashShift(x).split(/\s*\+\s*/).filter(Boolean);
     const shiftMatch=!selected.length||selected.some(shift=>shifts.includes(shift));
-    return (!from||d>=from)&&(!to||d<=to)&&(!employee||dashOwners(x).some(person=>person.key===employee))&&shiftMatch;
+    const employeeMatch=!employees.length||dashOwners(x).some(person=>employees.includes(person.key));
+    return (!from||d>=from)&&(!to||d<=to)&&employeeMatch&&shiftMatch;
   });
 }
 function drawDashBars(id,items){
@@ -1360,9 +1384,9 @@ async function renderAdminDashboard(){
     }));
     dashboardDetails=all.filter(x=>x&&x.detail);dashboardLoaded=true;
     const people=[...new Map(dashboardDetails.flatMap(dashOwners).map(person=>[person.key,person])).values()].sort((a,b)=>a.label.localeCompare(b.label));
-    const sel=$('dashEmployee'),old=sel.value;
-    sel.innerHTML='<option value="">كل الموظفين</option>'+people.map(person=>'<option value="'+escapeHtml(person.key)+'">'+escapeHtml(person.label)+'</option>').join('');
-    if(people.some(person=>person.key===old))sel.value=old;
+    const oldSelected=new Set(selectedDashEmployees());
+    $('dashEmployeeOptions').innerHTML=people.map(person=>'<label class="dash-employee-option"><input type="checkbox" name="dashEmployeeChoice" value="'+escapeHtml(person.key)+'" '+(oldSelected.has(person.key)?'checked':'')+'><span class="dash-employee-check"></span><span class="dash-employee-option-name">'+escapeHtml(person.label)+'</span></label>').join('');
+    updateDashEmployeeSummary();
     $('dashStatus').textContent=(lang==='ar'?'تم تحميل '+dashboardDetails.length+' من أصل '+reports.length+' تقرير.':dashboardDetails.length+' of '+reports.length+' reports loaded.');
     renderDashboardData();
   }catch(e){
@@ -1371,7 +1395,8 @@ async function renderAdminDashboard(){
   }finally{if(button)button.disabled=false}
 }
 function resetDashboardFilters(){
-  $('dashFrom').value='';$('dashTo').value='';$('dashEmployee').value='';
+  $('dashFrom').value='';$('dashTo').value='';
+  setDashEmployees(false);
   document.querySelectorAll('input[name="dashShiftChoice"]').forEach(el=>el.checked=false);
   renderDashboardData();
 }
