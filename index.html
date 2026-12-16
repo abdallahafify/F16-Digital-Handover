@@ -1273,6 +1273,17 @@ function dashOwners(x){
   if(!names.length) names.push(String(x.archive?.username||x.summary.created_by_username||x.summary.username||detail.created_by_username||detail.username||x.summary.created_by||x.archive?.createdBy||detail.created_by||'غير محدد'));
   return [...new Set(names)];
 }
+function dashSenders(x){
+  const detail=x.detail||{};
+  let names=Array.isArray(detail.senderUsers)?detail.senderUsers:[];
+  if(!names.length) names=String(detail.sender||'').split(/،|,/);
+  names=names.map(v=>String(v||'').trim()).filter(Boolean);
+  if(!names.length){
+    const creator=x.archive?.username||x.summary.created_by_username||x.summary.username||detail.created_by_username||detail.username||x.summary.created_by||x.archive?.createdBy||detail.created_by;
+    if(creator) names.push(String(creator).trim());
+  }
+  return [...new Set(names)];
+}
 function dashOwner(x){return dashOwners(x).join('، ')}
 function dashDate(x){return String(x.summary.shift_date||x.summary.date||x.archive?.shiftDate||x.detail.date||x.detail.shift_date||'').slice(0,10)}
 function dashShiftTokens(x){
@@ -1361,7 +1372,8 @@ function renderDashboardData(){
     const names=dashOwners(x),r=x.detail;
     const taskCount=dashTaskCount(r),snagCount=dashSnagCount(r),open=dashPendingCount(r),date=dashDate(x);
     totalTasks+=taskCount;snags+=snagCount;pending+=open;
-    names.forEach(name=>{staff[name]??={name,count:0,tasks:0,snags:0,pending:0,last:''};const e=staff[name];e.count++;e.tasks+=taskCount;e.snags+=snagCount;e.pending+=open;if(date>e.last)e.last=date;});
+    names.forEach(name=>{staff[name]??={name,count:0,tasks:0,snags:0,pending:0,last:''};const e=staff[name];e.count++;e.snags+=snagCount;e.pending+=open;if(date>e.last)e.last=date;});
+    dashSenders(x).forEach(name=>{staff[name]??={name,count:0,tasks:0,snags:0,pending:0,last:''};staff[name].tasks+=taskCount;});
     const sh=dashShift(x);shifts[sh]=(shifts[sh]||0)+1;
   });
   const ranked=Object.values(staff).sort((a,b)=>b.tasks-a.tasks||b.count-a.count||a.name.localeCompare(b.name));
@@ -1422,7 +1434,7 @@ function renderInteractiveData(){
   rows.forEach(x=>{
     const d=x.detail,names=dashOwners(x),date=dashDate(x);
     const taskCount=dashTaskCount(d),snagCount=dashSnagCount(d),open=dashPendingCount(d);
-    tasks+=taskCount;snags+=snagCount;pending+=open;names.forEach(name=>workers[name]=(workers[name]||0)+taskCount);
+    tasks+=taskCount;snags+=snagCount;pending+=open;dashSenders(x).forEach(name=>workers[name]=(workers[name]||0)+taskCount);
     dashShiftTokens(x).split(/\s*\+\s*/).filter(Boolean).forEach(sh=>shifts[sh]=(shifts[sh]||0)+1);
     if(date)dates[date]=(dates[date]||0)+1;
   });
@@ -1477,7 +1489,8 @@ async function exportDashboardBundle(){
       const tasks=dashTaskCount(d);
       const systems=Array.isArray(d.systems)?d.systems:[];
       const open=followups.filter(f=>!String(f.status||'').includes('Completed')&&!String(f.status||'').includes('مكتمل')).length;
-      names.forEach(name=>{staffMap[name]??={name,count:0,snags:0,pending:0,tasks:0};staffMap[name].count++;staffMap[name].snags+=snags.length;staffMap[name].pending+=open;staffMap[name].tasks+=tasks;});
+      names.forEach(name=>{staffMap[name]??={name,count:0,snags:0,pending:0,tasks:0};staffMap[name].count++;staffMap[name].snags+=snags.length;staffMap[name].pending+=open;});
+      dashSenders(x).forEach(name=>{staffMap[name]??={name,count:0,snags:0,pending:0,tasks:0};staffMap[name].tasks+=tasks;});
       issueCount+=snags.length;pendingCount+=open;taskCount+=tasks;systemCount+=systems.length;
       shiftMap[shift]=(shiftMap[shift]||0)+1;
       if(date)dateMap[date]=(dateMap[date]||0)+1;
