@@ -1274,17 +1274,18 @@ function resolveDashName(value){
     const matched=parts.map(part=>employeeDirectory.filter(u=>normalizeDashName(u.username)===normalizeDashName(part)));
     if(parts.length>1&&matched.every(group=>group.length===1))return matched.map(group=>({key:'id:'+group[0].id,label:group[0].username}));
   }
-  return [{key:'legacy:'+normalized,label:raw}];
+  // Ignore historical/manual names that do not match a registered account.
+  return [];
 }
 function dashParticipants(x,role){
   const detail=x.detail||{},ids=role==='sender'?detail.senderUserIds:detail.receiverUserIds;
   const users=role==='sender'?detail.senderUsers:detail.receiverUsers;
   const result=[];
   if(Array.isArray(ids)&&ids.length){
-    ids.forEach((id,index)=>{const user=employeeDirectory.find(u=>u.id===String(id));const legacyName=Array.isArray(users)?users[index]:'';result.push({key:'id:'+String(id),label:user?.username||String(legacyName||id)})});
+    ids.forEach(id=>{const user=employeeDirectory.find(u=>u.id===String(id));if(user)result.push({key:'id:'+user.id,label:user.username})});
   }else if(Array.isArray(users)&&users.length){
     users.forEach(value=>{
-      if(value&&typeof value==='object'&&value.id){const user=employeeDirectory.find(u=>u.id===String(value.id));result.push({key:'id:'+String(value.id),label:user?.username||String(value.username||value.id)})}
+      if(value&&typeof value==='object'&&value.id){const user=employeeDirectory.find(u=>u.id===String(value.id));if(user)result.push({key:'id:'+user.id,label:user.username})}
       else result.push(...resolveDashName(value));
     });
   }else{
@@ -1293,7 +1294,7 @@ function dashParticipants(x,role){
   }
   if(!result.length&&role==='sender'){
     const creator=x.archive?.createdBy||x.archive?.username||x.summary.created_by_id||x.summary.created_by_username||x.summary.username||detail.created_by_username||detail.username||x.summary.created_by||x.archive?.createdBy||detail.created_by;
-    if(creator){const user=employeeDirectory.find(u=>u.id===String(creator))||employeeDirectory.find(u=>normalizeDashName(u.username)===normalizeDashName(creator));result.push(user?{key:'id:'+user.id,label:user.username}:{key:'legacy:'+normalizeDashName(creator),label:String(creator)})}
+    if(creator){const user=employeeDirectory.find(u=>u.id===String(creator))||employeeDirectory.find(u=>normalizeDashName(u.username)===normalizeDashName(creator));if(user)result.push({key:'id:'+user.id,label:user.username})}
   }
   return [...new Map(result.map(p=>[p.key,p])).values()];
 }
