@@ -742,6 +742,56 @@ footer{color:#71849d}
 @media(max-width:700px){#interactiveView .int-hero{min-height:0;padding:21px 18px}#interactiveView .int-hero:after{display:none}#interactiveView .int-hero h2{font-size:25px;letter-spacing:0}#interactiveView .int-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#interactiveView .int-kpi{min-height:125px;padding:14px}#interactiveView .int-kpi strong{font-size:27px}}
 @media(max-width:390px){#interactiveView .int-kpis{grid-template-columns:1fr}}
 
+
+/* F16 executive dashboard layout: sidebar + real data panels */
+#interactiveView{padding:0!important;overflow:hidden!important;border-radius:22px!important;background:#080f1d!important}
+#interactiveView .int-dashboard-shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:780px;direction:rtl}
+#interactiveView .int-sidebar{position:relative;display:flex;flex-direction:column;gap:7px;padding:24px 15px;background:linear-gradient(180deg,#101d31,#0b1526 72%,#101b2d);border-left:1px solid rgba(125,211,252,.12)}
+#interactiveView .int-side-brand{display:flex;align-items:center;gap:10px;padding:4px 5px 27px;border-bottom:1px solid rgba(148,163,184,.13)}
+#interactiveView .int-side-logo{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#0e7490,#2563eb);color:#fff;font-weight:950;font-size:17px;box-shadow:0 7px 18px rgba(14,116,144,.25)}
+#interactiveView .int-side-brand b,#interactiveView .int-side-brand small{display:block}
+#interactiveView .int-side-brand b{font-size:12px;letter-spacing:1.1px;color:#f8fafc}
+#interactiveView .int-side-brand small{font-size:8px;letter-spacing:1px;color:#7e96b4;margin-top:3px}
+#interactiveView .int-side-caption{margin:22px 8px 7px;color:#627995;font-size:9px;font-weight:900;letter-spacing:1.8px}
+#interactiveView .int-side-link{display:flex;align-items:center;gap:11px;padding:12px 11px;border:1px solid transparent;border-radius:11px;color:#9db0c8;text-decoration:none;font-size:12px;font-weight:700;transition:.18s}
+#interactiveView .int-side-link span{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:rgba(148,163,184,.08);font-size:15px}
+#interactiveView .int-side-link:hover,#interactiveView .int-side-link.active{color:#eaf6ff;background:linear-gradient(100deg,rgba(14,165,233,.16),rgba(14,165,233,.04));border-color:rgba(56,189,248,.17)}
+#interactiveView .int-side-link.active span{background:rgba(14,165,233,.2);color:#7dd3fc}
+#interactiveView .int-side-bottom{display:flex;align-items:center;gap:10px;margin-top:auto;padding:14px 9px 2px;border-top:1px solid rgba(148,163,184,.13)}
+#interactiveView .int-live-dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 5px rgba(52,211,153,.1)}
+#interactiveView .int-side-bottom b,#interactiveView .int-side-bottom small{display:block}
+#interactiveView .int-side-bottom b{font-size:11px;color:#d8e5f5}
+#interactiveView .int-side-bottom small{font-size:9px;color:#748ba7;margin-top:2px}
+#interactiveView .int-dashboard-main{min-width:0;padding:clamp(14px,2vw,26px)}
+#interactiveView .int-hero{min-height:160px;margin-bottom:15px}
+#interactiveView .int-date-filter{flex-wrap:wrap}
+#interactiveView .int-kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#interactiveView .int-kpi{min-height:132px;padding:15px;border-radius:15px}
+#interactiveView .int-kpi strong{font-size:29px}
+#interactiveView .int-chart-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:13px}
+#interactiveView .int-panel{padding:17px;border-radius:16px}
+#interactiveView .int-panel-wide{grid-column:1/-1}
+#interactiveView #intWorkersPanel,#interactiveView #intShiftsPanel{grid-column:span 1}
+#interactiveView .int-leaderboard{display:grid;gap:3px;padding-top:3px}
+#interactiveView .int-leader-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 5px;border-bottom:1px solid rgba(100,126,160,.14)}
+#interactiveView .int-leader-row:last-child{border-bottom:0}
+#interactiveView .int-leader-rank{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#172c46;color:#8fc9ed;font-size:11px;font-weight:900}
+#interactiveView .int-leader-row:nth-child(1) .int-leader-rank{background:rgba(245,158,11,.15);color:#fbbf24}
+#interactiveView .int-leader-row:nth-child(2) .int-leader-rank{background:rgba(148,163,184,.14);color:#cbd5e1}
+#interactiveView .int-leader-row:nth-child(3) .int-leader-rank{background:rgba(180,83,9,.15);color:#fdba74}
+#interactiveView .int-leader-person{min-width:0}
+#interactiveView .int-leader-person>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e5edf7;font-size:12px}
+#interactiveView .int-leader-track{height:5px;margin-top:8px;border-radius:99px;background:#26364d;overflow:hidden}
+#interactiveView .int-leader-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#38bdf8)}
+#interactiveView .int-leader-score{color:#7dd3fc;font-size:13px;white-space:nowrap}
+#interactiveView .int-leader-score small{font-size:9px;color:#8298b3;font-weight:600}
+#interactiveView .int-highlights-panel{margin-top:13px}
+#interactiveView .int-status{margin:13px 0 0}
+@media(max-width:1100px){#interactiveView .int-dashboard-shell{grid-template-columns:175px minmax(0,1fr)}#interactiveView .int-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#interactiveView .int-dashboard-shell{grid-template-columns:1fr}#interactiveView .int-sidebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:10px;border-left:0;border-bottom:1px solid rgba(125,211,252,.12)}#interactiveView .int-side-brand{grid-column:1/-1;padding:2px 4px 10px}#interactiveView .int-side-caption,#interactiveView .int-side-bottom{display:none}#interactiveView .int-side-link{justify-content:center;gap:5px;padding:8px 4px;font-size:10px}#interactiveView .int-side-link span{width:21px;height:21px}#interactiveView .int-dashboard-main{padding:12px}#interactiveView .int-chart-grid{grid-template-columns:1fr}#interactiveView .int-panel-wide,#interactiveView #intWorkersPanel,#interactiveView #intShiftsPanel{grid-column:auto}}
+@media(max-width:520px){#interactiveView .int-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#interactiveView .int-kpi{min-height:112px;padding:12px}#interactiveView .int-kpi strong{font-size:25px}#interactiveView .int-hero{padding:17px}#interactiveView .int-hero h2{font-size:23px}#interactiveView .int-refresh{width:auto;margin:0}#interactiveView .int-date-fields label{min-width:calc(50% - 8px)}#interactiveView .int-date-apply,#interactiveView .int-date-reset{flex:1}}
+@media(max-width:380px){#interactiveView .int-side-link{font-size:9px}#interactiveView .int-kpis{grid-template-columns:1fr}}
+
 </style><style>
 /* Refined executive dashboard layout */
 #interactiveView{padding:22px;border:1px solid #26364d;border-radius:24px;background:radial-gradient(ellipse at 8% 0%,rgba(56,189,248,.13),transparent 34%),radial-gradient(ellipse at 92% 4%,rgba(225,29,72,.13),transparent 30%),linear-gradient(145deg,#080f1d,#0c1729 58%,#101d32);box-shadow:0 22px 55px rgba(0,0,0,.22)}
@@ -978,38 +1028,51 @@ footer{color:#71849d}
   </section>
 
   <section id="interactiveView" class="hidden">
-    <div class="int-hero">
-      <div><span class="int-eyebrow">F16 · FACILITY PERFORMANCE</span><h2>لوحة القيادة التشغيلية</h2><p>نظرة تنفيذية على أداء الموقع، إنجازات الفريق، وحركة التقارير المسجلة.</p><span class="int-hero-caption">ADMIN OVERVIEW · ARCHIVE ANALYTICS</span></div>
-      <div class="int-hero-mark" aria-hidden="true"><span>F16</span><small>LIVE OVERVIEW</small></div>
-      <button type="button" class="int-refresh" onclick="refreshInteractiveDashboard()">↻ تحديث البيانات</button>
-    </div>
-    <div class="int-date-filter" aria-label="فلتر الفترة الزمنية">
-      <div class="int-date-filter-title"><span>⌁</span><div><strong>تحديد الفترة الزمنية</strong><small>اعرض إحصائيات الداشبورد من تاريخ إلى تاريخ</small></div></div>
-      <div class="int-date-fields">
-        <label>من تاريخ<input type="date" id="intFrom" onchange="renderInteractiveData()"></label>
-        <label>إلى تاريخ<input type="date" id="intTo" onchange="renderInteractiveData()"></label>
-        <button type="button" class="int-date-apply" onclick="renderInteractiveData()">تطبيق الفترة</button>
-        <button type="button" class="int-date-reset" onclick="resetInteractiveFilters()">إظهار الكل</button>
+    <div class="int-dashboard-shell">
+      <aside class="int-sidebar" aria-label="التنقل داخل الداشبورد">
+        <div class="int-side-brand"><span class="int-side-logo">F16</span><div><b>F16 CONTROL</b><small>FACILITY MANAGEMENT</small></div></div>
+        <div class="int-side-caption">WORKSPACE</div>
+        <a class="int-side-link active" href="#intOverview"><span>▦</span> نظرة عامة</a>
+        <a class="int-side-link" href="#intTrendPanel"><span>⌁</span> حركة التقارير</a>
+        <a class="int-side-link" href="#intWorkersPanel"><span>♙</span> أداء الفريق</a>
+        <a class="int-side-link" href="#intShiftsPanel"><span>◷</span> توزيع الشيفتات</a>
+        <div class="int-side-bottom"><span class="int-live-dot"></span><div><b>النظام يعمل</b><small>بيانات الأرشيف</small></div></div>
+      </aside>
+      <div class="int-dashboard-main">
+        <div id="intOverview" class="int-hero">
+          <div><span class="int-eyebrow">F16 · FACILITY PERFORMANCE</span><h2>لوحة القيادة التشغيلية</h2><p>نظرة تنفيذية على أداء الموقع، إنجازات الفريق، وحركة التقارير المسجلة.</p><span class="int-hero-caption">ADMIN OVERVIEW · ARCHIVE ANALYTICS</span></div>
+          <div class="int-hero-mark" aria-hidden="true"><span>F16</span><small>LIVE OVERVIEW</small></div>
+          <button type="button" class="int-refresh" onclick="refreshInteractiveDashboard()">↻ تحديث البيانات</button>
+        </div>
+        <div class="int-date-filter" aria-label="فلتر الفترة الزمنية">
+          <div class="int-date-filter-title"><span>⌁</span><div><strong>تحديد الفترة الزمنية</strong><small>اعرض إحصائيات الداشبورد من تاريخ إلى تاريخ</small></div></div>
+          <div class="int-date-fields">
+            <label>من تاريخ<input type="date" id="intFrom" onchange="renderInteractiveData()"></label>
+            <label>إلى تاريخ<input type="date" id="intTo" onchange="renderInteractiveData()"></label>
+            <button type="button" class="int-date-apply" onclick="renderInteractiveData()">تطبيق الفترة</button>
+            <button type="button" class="int-date-reset" onclick="resetInteractiveFilters()">إظهار الكل</button>
+          </div>
+          <p id="intDateError" class="int-date-error" role="alert"></p>
+          <p id="intDateSummary" class="int-date-summary" aria-live="polite">يتم عرض كل الفترات</p>
+        </div>
+        <div class="int-kpis">
+          <article class="int-kpi"><span class="int-kpi-icon">▤</span><small>إجمالي التقارير</small><strong id="intReports">—</strong><em>REPORTS</em></article>
+          <article class="int-kpi"><span class="int-kpi-icon">✓</span><small>الأعمال المسجلة</small><strong id="intTasks">—</strong><em>RECORDED TASKS</em></article>
+          <article class="int-kpi"><span class="int-kpi-icon">⌁</span><small>الأعطال والملاحظات</small><strong id="intSnags">—</strong><em>ISSUES & SNAGS</em></article>
+          <article class="int-kpi"><span class="int-kpi-icon">◷</span><small>المتابعات المفتوحة</small><strong id="intPending">—</strong><em>OPEN FOLLOW-UPS</em></article>
+          <article class="int-kpi int-kpi-accent"><span class="int-kpi-icon">▦</span><small>أيام بها تقارير</small><strong id="intActiveDays">—</strong><em>ACTIVE REPORTING DAYS</em></article>
+        </div>
+        <div class="int-chart-grid">
+          <article id="intTrendPanel" class="int-panel int-panel-wide"><div class="int-panel-head"><div><span class="int-panel-tag">ACTIVITY OVERVIEW</span><h3>حركة التقارير اليومية</h3><p>عدد التقارير المسجلة بمرور الوقت</p></div><span class="int-panel-symbol">↗</span></div><div id="intTrend" class="int-chart-area"></div></article>
+          <article id="intWorkersPanel" class="int-panel"><div class="int-panel-head"><div><span class="int-panel-tag">TEAM LEADERBOARD</span><h3>ترتيب أداء الموظفين</h3><p>الأعمال المنفذة حسب المسؤول المُسلِّم</p></div><span class="int-panel-symbol">♙</span></div><div id="intWorkers" class="int-chart-area"></div></article>
+          <article id="intShiftsPanel" class="int-panel"><div class="int-panel-head"><div><span class="int-panel-tag">SHIFT DISTRIBUTION</span><h3>توزيع الشيفتات</h3><p>نسبة التقارير لكل شيفت</p></div><span class="int-panel-symbol">◉</span></div><div id="intShifts" class="int-chart-area"></div></article>
+        </div>
+        <article class="int-panel int-highlights-panel"><div class="int-panel-head"><div><span class="int-panel-tag">KEY INSIGHTS</span><h3>ملخص الأداء</h3><p>أهم المؤشرات المستخلصة من التقارير</p></div><span class="int-panel-symbol">✦</span></div><div id="intHighlights" class="int-highlights"></div></article>
+        <p id="intStatus" class="int-status" role="status">جاري تحميل بيانات الداشبورد...</p>
       </div>
-      <p id="intDateError" class="int-date-error" role="alert"></p>
-      <p id="intDateSummary" class="int-date-summary" aria-live="polite">يتم عرض كل الفترات</p>
     </div>
-    <div class="int-kpis">
-      <article class="int-kpi"><span class="int-kpi-icon">▤</span><small>إجمالي التقارير</small><strong id="intReports">—</strong><em>REPORTS</em></article>
-      <article class="int-kpi"><span class="int-kpi-icon">✓</span><small>الأعمال المسجلة</small><strong id="intTasks">—</strong><em>RECORDED TASKS</em></article>
-      <article class="int-kpi"><span class="int-kpi-icon">⌁</span><small>الأعطال والملاحظات</small><strong id="intSnags">—</strong><em>ISSUES & SNAGS</em></article>
-      <article class="int-kpi"><span class="int-kpi-icon">◷</span><small>المتابعات المفتوحة</small><strong id="intPending">—</strong><em>OPEN FOLLOW-UPS</em></article>
-      <article class="int-kpi int-kpi-accent"><span class="int-kpi-icon">▦</span><small>أيام بها تقارير</small><strong id="intActiveDays">—</strong><em>ACTIVE REPORTING DAYS</em></article>
-    </div>
-    <div class="int-chart-grid">
-      <article class="int-panel int-panel-wide"><div class="int-panel-head"><div><span class="int-panel-tag">ACTIVITY</span><h3>حركة التقارير اليومية</h3><p>عدد التقارير المسجلة بمرور الوقت</p></div><span class="int-panel-symbol">↗</span></div><div id="intTrend" class="int-chart-area"></div></article>
-      <article class="int-panel"><div class="int-panel-head"><div><span class="int-panel-tag">TEAM PERFORMANCE</span><h3>الأعمال حسب الموظف</h3><p>ترتيب الموظفين حسب الأعمال المسجلة</p></div><span class="int-panel-symbol">♙</span></div><div id="intWorkers" class="int-chart-area"></div></article>
-      <article class="int-panel"><div class="int-panel-head"><div><span class="int-panel-tag">SHIFT DISTRIBUTION</span><h3>توزيع الشيفتات</h3><p>نسبة التقارير لكل شيفت</p></div><span class="int-panel-symbol">◉</span></div><div id="intShifts" class="int-chart-area"></div></article>
-    </div>
-    <article class="int-panel int-highlights-panel"><div class="int-panel-head"><div><span class="int-panel-tag">KEY INSIGHTS</span><h3>ملخص الأداء</h3><p>أهم المؤشرات المستخلصة من التقارير</p></div><span class="int-panel-symbol">✦</span></div><div id="intHighlights" class="int-highlights"></div></article>
-    <p id="intStatus" class="int-status" role="status">جاري تحميل بيانات الداشبورد...</p>
   </section>
-<section id="usersView" class="hidden">
+<section id="usersView"<section id="usersView" class="hidden">
     <div class="card">
       <h2>إدارة المستخدمين</h2>
       <p class="muted">إنشاء حسابات الموظفين وتحديد الصلاحيات. تعطيل الحساب يمنع تسجيل الدخول مع الاحتفاظ بالتقارير القديمة.</p>
@@ -1587,7 +1650,7 @@ function renderInteractiveData(){
   const esc=escapeHtml;
   const workerRows=Object.entries(workers).map(([key,value])=>({key,name:value.name,tasks:value.tasks})).sort((a,b)=>b.tasks-a.tasks).slice(0,10);
   const workerMax=Math.max(1,...workerRows.map(x=>x.tasks));
-  $('intWorkers').innerHTML=workerRows.length?'<div class="int-svg-wrap"><svg class="int-chart-svg" viewBox="0 0 680 '+Math.max(170,workerRows.length*42+35)+'" role="img" aria-label="'+(lang==='ar'?'رسم الأعمال المسجلة حسب الموظف':'Recorded tasks by employee')+'">'+workerRows.map((person,i)=>{const y=20+i*42,w=Math.max(3,person.tasks/workerMax*390),name=person.name;return '<g class="int-svg-hit" role="button" tabindex="0" data-filter-value="'+esc(person.key)+'"><text x="665" y="'+(y+17)+'" text-anchor="end" class="int-svg-label">'+esc(name.length>22?name.slice(0,20)+'…':name)+'</text><rect x="12" y="'+(y+22)+'" width="390" height="12" rx="6" class="int-svg-track"/><rect x="12" y="'+(y+22)+'" width="'+w+'" height="12" rx="6" fill="'+palette[i%palette.length]+'"/><text x="'+Math.min(425,w+22)+'" y="'+(y+33)+'" class="int-svg-value">'+person.tasks+'</text></g>'}).join('')+'</svg></div>':'<p class="muted">لا توجد بيانات</p>';
+  $('intWorkers').innerHTML=workerRows.length?'<div class="int-leaderboard">'+workerRows.map((person,i)=>'<div class="int-leader-row"><span class="int-leader-rank">'+String(i+1).padStart(2,'0')+'</span><div class="int-leader-person"><b>'+esc(person.name)+'</b><div class="int-leader-track"><i style="width:'+Math.max(2,person.tasks/workerMax*100)+'%"></i></div></div><strong class="int-leader-score">'+person.tasks+' <small>عمل</small></strong></div>').join('')+'</div>':'<div class="int-empty"><span>♙</span><p>لا توجد بيانات موظفين في الفترة المحددة</p></div>';
   const shiftRows=Object.entries(shifts).sort((a,b)=>b[1]-a[1]),totalShifts=shiftRows.reduce((a,x)=>a+x[1],0),radius=66,cx=105,cy=105,circ=2*Math.PI*radius;
   let shiftOffset=0;
   const shiftSegments=shiftRows.map(([name,value],i)=>{const len=totalShifts?value/totalShifts*circ:0,seg='<circle class="int-donut-segment" data-filter-value="'+esc(name)+'" cx="'+cx+'" cy="'+cy+'" r="'+radius+'" fill="none" stroke="'+palette[i%palette.length]+'" stroke-width="25" stroke-dasharray="'+len+' '+(circ-len)+'" stroke-dashoffset="'+(-shiftOffset)+'" transform="rotate(-90 '+cx+' '+cy+')" tabindex="0" role="button"><title>'+esc(name)+': '+value+'</title></circle>';shiftOffset+=len;return seg}).join('');
