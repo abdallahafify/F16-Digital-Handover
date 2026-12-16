@@ -1993,7 +1993,7 @@ async function loadEmployeeDirectory() {
   const selects = [$('sender'), $('receiver')].filter(Boolean);
   if (!selects.length) return;
   try {
-    const data = await f16Api('/api/users');
+    const data = await f16Api('/api/participants');
     employeeDirectory = (Array.isArray(data.users) ? data.users : [])
       .filter(u => Number(u.is_active) === 1 || u.is_active === true)
       .map(u => ({id:String(u.id||''),username:String(u.username||'').trim()})).filter(u=>u.id&&u.username);
