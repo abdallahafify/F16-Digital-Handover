@@ -747,8 +747,8 @@ footer{color:#71849d}
                 <label><input type="checkbox" name="shift" value="Night"> <span>ليلي / Night</span></label>
               </div>
             </div>
-            <div class="field"><label data-ar="المسؤول المسلّم" data-en="Handed over by">المسؤول المسلّم</label><input id="sender" required></div>
-            <div class="field"><label data-ar="المسؤول المستلم" data-en="Received by">المسؤول المستلم</label><input id="receiver" required></div>
+            <div class="field"><label data-ar="المسؤول المسلّم" data-en="Handed over by">المسؤول المسلّم</label><select id="sender" multiple size="4" required aria-describedby="participantsHint"></select></div>
+            <div class="field"><label data-ar="المسؤول المستلم" data-en="Received by">المسؤول المستلم</label><select id="receiver" multiple size="4" required aria-describedby="participantsHint"></select><small id="participantsHint" class="muted" data-ar="يمكن اختيار أكثر من موظف باستخدام Ctrl أو الضغط المطوّل على الهاتف." data-en="Select multiple employees with Ctrl or long-press on mobile.">يمكن اختيار أكثر من موظف باستخدام Ctrl أو الضغط المطوّل على الهاتف.</small></div>
             <div class="field"><label data-ar="المسمى الوظيفي" data-en="Job title">المسمى الوظيفي</label><input id="jobTitle" value="Facility Specialist"></div>
           </div>
           <h3 data-ar="حالة المبنى العامة" data-en="Overall building status">حالة المبنى العامة</h3>
@@ -1152,7 +1152,8 @@ function dictateElement(el){let SR=window.SpeechRecognition||window.webkitSpeech
 function val(id){return $(id).value}
 function selected(name){return document.querySelector(`[name="${name}"]:checked`)?.value||''}
 function getSelectedShifts(){return [...document.querySelectorAll('[name="shift"]:checked')].map(x=>x.value).join(' + ')}
-function collect(){return {id:Date.now(),created:new Date().toISOString(),date:val('date'),shift:getSelectedShifts(),sender:val('sender'),receiver:val('receiver'),jobTitle:val('jobTitle'),building:selected('building'),tasks:[...document.querySelectorAll('.taskVal')].map(x=>x.value).filter(Boolean),complaints:selected('complaints'),complaintDetails:val('complaintDetails'),ops:selected('ops'),opsDetails:val('opsDetails'),systems:systems.map((s,i)=>({name:s,status:selected('sys'+i),note:val('sysNote'+i)})),workforce:sectors.map((s,i)=>({sector:s,details:val('wf'+i)})),snags:[...document.querySelectorAll('.snag')].map(x=>({description:x.querySelector('.desc').value,priority:x.querySelector('.priority').value,ticket:x.querySelector('.ticket').value,reported:x.querySelector('.reported').value,response:x.querySelector('.response').value})),followups:[...document.querySelectorAll('.follow')].map(x=>({description:x.querySelector('.followDesc').value,status:x.querySelector('.followStatus').value})),escalation:selected('escalation'),riskDetails:val('riskDetails'),signSender:val('signSender'),signReceiver:val('signReceiver'),submittedAt:new Date().toISOString()}}
+function selectedNames(id){return [...$(id).selectedOptions].map(o=>o.value).filter(Boolean)}
+function collect(){const senderUsers=selectedNames('sender'),receiverUsers=selectedNames('receiver');return {id:Date.now(),created:new Date().toISOString(),date:val('date'),shift:getSelectedShifts(),sender:senderUsers.join('، '),receiver:receiverUsers.join('، '),senderUsers,receiverUsers,jobTitle:val('jobTitle'),building:selected('building'),tasks:[...document.querySelectorAll('.taskVal')].map(x=>x.value).filter(Boolean),complaints:selected('complaints'),complaintDetails:val('complaintDetails'),ops:selected('ops'),opsDetails:val('opsDetails'),systems:systems.map((s,i)=>({name:s,status:selected('sys'+i),note:val('sysNote'+i)})),workforce:sectors.map((s,i)=>({sector:s,details:val('wf'+i)})),snags:[...document.querySelectorAll('.snag')].map(x=>({description:x.querySelector('.desc').value,priority:x.querySelector('.priority').value,ticket:x.querySelector('.ticket').value,reported:x.querySelector('.reported').value,response:x.querySelector('.response').value})),followups:[...document.querySelectorAll('.follow')].map(x=>({description:x.querySelector('.followDesc').value,status:x.querySelector('.followStatus').value})),escalation:selected('escalation'),riskDetails:val('riskDetails'),signSender:val('signSender'),signReceiver:val('signReceiver'),submittedAt:new Date().toISOString()}}
 let remoteReports = [];
 let editingReportId = null;
 async function f16Api(path, options={}) {
@@ -1237,7 +1238,17 @@ async function renderHistory() {
 
 let dashboardDetails = [];
 let dashboardLoaded = false;
-function dashOwner(x){return String(x.archive?.username||x.summary.created_by_username||x.summary.username||x.summary.created_by_username||x.detail.created_by_username||x.detail.username||x.summary.created_by||x.archive?.createdBy||x.detail.created_by||'غير محدد')}
+function dashOwners(x){
+  const detail=x.detail||{};
+  const names=[...(Array.isArray(detail.senderUsers)?detail.senderUsers:[]),...(Array.isArray(detail.receiverUsers)?detail.receiverUsers:[])].map(v=>String(v||'').trim()).filter(Boolean);
+  if(!names.length){
+    const legacy=[detail.sender,detail.receiver].flatMap(v=>String(v||'').split(/،|,/)).map(v=>v.trim()).filter(Boolean);
+    names.push(...legacy);
+  }
+  if(!names.length) names.push(String(x.archive?.username||x.summary.created_by_username||x.summary.username||detail.created_by_username||detail.username||x.summary.created_by||x.archive?.createdBy||detail.created_by||'غير محدد'));
+  return [...new Set(names)];
+}
+function dashOwner(x){return dashOwners(x).join('، ')}
 function dashDate(x){return String(x.summary.shift_date||x.summary.date||x.archive?.shiftDate||x.detail.date||x.detail.shift_date||'').slice(0,10)}
 function dashShiftTokens(x){
   const raw=x.summary.shift_type??x.summary.shift??x.archive?.shiftType??x.detail.shift??x.detail.shift_type??'غير محدد';
@@ -1269,7 +1280,7 @@ function dashboardFiltered(){
   return dashboardDetails.filter(x=>{
     const d=dashDate(x),shifts=dashShift(x).split(/\s*\+\s*/).filter(Boolean);
     const shiftMatch=!selected.length||selected.some(shift=>shifts.includes(shift));
-    return (!from||d>=from)&&(!to||d<=to)&&(!employee||dashOwner(x)===employee)&&shiftMatch;
+    return (!from||d>=from)&&(!to||d<=to)&&(!employee||dashOwners(x).includes(employee))&&shiftMatch;
   });
 }
 function drawDashBars(id,items){
@@ -1296,7 +1307,7 @@ async function renderAdminDashboard(){
       }catch(e){console.warn('Dashboard report skipped:',summary.id,e);return null}
     }));
     dashboardDetails=all.filter(x=>x&&x.detail);dashboardLoaded=true;
-    const names=[...new Set(dashboardDetails.map(dashOwner))].sort();
+    const names=[...new Set(dashboardDetails.flatMap(dashOwners))].sort();
     const sel=$('dashEmployee'),old=sel.value;
     sel.innerHTML='<option value="">كل الموظفين</option>'+names.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');
     if(names.includes(old))sel.value=old;
@@ -1322,13 +1333,10 @@ function renderDashboardData(){
   if(!dashboardLoaded){$('dashStatus').textContent=lang==='ar'?'جاري تحميل بيانات التقارير...':'Loading report data...';return}
   const rows=dashboardFiltered(),staff={};let snags=0,pending=0,totalTasks=0;const shifts={};
   rows.forEach(x=>{
-    const name=dashOwner(x),r=x.detail;staff[name]??={name,count:0,tasks:0,snags:0,pending:0,last:''};
-    const e=staff[name];e.count++;
-    const taskCount=dashTaskCount(r);e.tasks+=taskCount;totalTasks+=taskCount;
-    const snagCount=dashSnagCount(r),open=dashPendingCount(r);
-    e.snags+=snagCount;
-    e.pending+=open;snags+=snagCount;pending+=open;
-    const date=dashDate(x);if(date>e.last)e.last=date;
+    const names=dashOwners(x),r=x.detail;
+    const taskCount=dashTaskCount(r),snagCount=dashSnagCount(r),open=dashPendingCount(r),date=dashDate(x);
+    totalTasks+=taskCount;snags+=snagCount;pending+=open;
+    names.forEach(name=>{staff[name]??={name,count:0,tasks:0,snags:0,pending:0,last:''};const e=staff[name];e.count++;e.tasks+=taskCount;e.snags+=snagCount;e.pending+=open;if(date>e.last)e.last=date;});
     const sh=dashShift(x);shifts[sh]=(shifts[sh]||0)+1;
   });
   const ranked=Object.values(staff).sort((a,b)=>b.tasks-a.tasks||b.count-a.count||a.name.localeCompare(b.name));
@@ -1387,9 +1395,9 @@ function renderInteractiveData(){
   $('intDateSummary').textContent=(from||to?(lang==='ar'?'الفترة المحددة: '+(from||'من البداية')+' إلى '+(to||'حتى الآن')+' · التقارير المطابقة: '+rows.length:'Selected period: '+(from||'Start')+' to '+(to||'Present')+' · Matching reports: '+rows.length):(lang==='ar'?(lang==='ar'?'يتم عرض كل الفترات · إجمالي التقارير: '+rows.length:'All periods · Total reports: '+rows.length):'All periods · Total reports: '+rows.length));
   let tasks=0,snags=0,pending=0;const workers={},shifts={},dates={};
   rows.forEach(x=>{
-    const d=x.detail,name=dashOwner(x),date=dashDate(x);
+    const d=x.detail,names=dashOwners(x),date=dashDate(x);
     const taskCount=dashTaskCount(d),snagCount=dashSnagCount(d),open=dashPendingCount(d);
-    tasks+=taskCount;snags+=snagCount;pending+=open;workers[name]=(workers[name]||0)+taskCount;
+    tasks+=taskCount;snags+=snagCount;pending+=open;names.forEach(name=>workers[name]=(workers[name]||0)+taskCount);
     dashShiftTokens(x).split(/\s*\+\s*/).filter(Boolean).forEach(sh=>shifts[sh]=(shifts[sh]||0)+1);
     if(date)dates[date]=(dates[date]||0)+1;
   });
@@ -1438,15 +1446,13 @@ async function exportDashboardBundle(){
     const staffMap={},shiftMap={},dateMap={};
     let issueCount=0,pendingCount=0,taskCount=0,systemCount=0;
     rows.forEach(x=>{
-      const d=x.detail,name=dashOwner(x),shift=dashShift(x),date=dashDate(x);
-      staffMap[name]??={name,count:0,snags:0,pending:0,tasks:0};
-      staffMap[name].count++;
+      const d=x.detail,names=dashOwners(x),shift=dashShift(x),date=dashDate(x);
       const snags=Array.isArray(d.snags)?d.snags:[];
       const followups=Array.isArray(d.followups)?d.followups:[];
       const tasks=dashTaskCount(d);
       const systems=Array.isArray(d.systems)?d.systems:[];
       const open=followups.filter(f=>!String(f.status||'').includes('Completed')&&!String(f.status||'').includes('مكتمل')).length;
-      staffMap[name].snags+=snags.length;staffMap[name].pending+=open;staffMap[name].tasks+=tasks;
+      names.forEach(name=>{staffMap[name]??={name,count:0,snags:0,pending:0,tasks:0};staffMap[name].count++;staffMap[name].snags+=snags.length;staffMap[name].pending+=open;staffMap[name].tasks+=tasks;});
       issueCount+=snags.length;pendingCount+=open;taskCount+=tasks;systemCount+=systems.length;
       shiftMap[shift]=(shiftMap[shift]||0)+1;
       if(date)dateMap[date]=(dateMap[date]||0)+1;
@@ -1697,7 +1703,9 @@ async function editReport(id) {
     $('date').value = r.date || r.shiftDate || '';
     const shifts = String(r.shift || r.shift_type || '').split(/\s*\+\s*|,\s*/).filter(Boolean);
     document.querySelectorAll('[name="shift"]').forEach(el=>{el.checked=shifts.includes(el.value)});
-    ['sender','receiver','jobTitle','complaintDetails','opsDetails','riskDetails','signSender','signReceiver'].forEach(k=>{if($(k)) $(k).value=r[k]||''});
+    ['jobTitle','complaintDetails','opsDetails','riskDetails','signSender','signReceiver'].forEach(k=>{if($(k)) $(k).value=r[k]||''});
+    setMultiSelect('sender',Array.isArray(r.senderUsers)?r.senderUsers:String(r.sender||'').split(/،|,/).map(x=>x.trim()).filter(Boolean));
+    setMultiSelect('receiver',Array.isArray(r.receiverUsers)?r.receiverUsers:String(r.receiver||'').split(/،|,/).map(x=>x.trim()).filter(Boolean));
     ['building','complaints','ops','escalation'].forEach(k=>setRadio(k,r[k]||''));
     $('tasks').innerHTML='';
     (Array.isArray(r.tasks)?r.tasks:[]).forEach(v=>addTask(v));
@@ -1879,6 +1887,32 @@ function setAuthMessage(message) {
   if (node) node.textContent = message || "";
 }
 
+let employeeDirectory = [];
+function setMultiSelect(id, values) {
+  const select = $(id); if (!select) return;
+  const wanted = new Set((values || []).map(String));
+  [...select.options].forEach(option => { option.selected = wanted.has(option.value); });
+}
+async function loadEmployeeDirectory() {
+  const selects = [$('sender'), $('receiver')].filter(Boolean);
+  if (!selects.length) return;
+  try {
+    const data = await f16Api('/api/users');
+    employeeDirectory = (Array.isArray(data.users) ? data.users : [])
+      .filter(u => Number(u.is_active) === 1 || u.is_active === true)
+      .map(u => String(u.username || '').trim()).filter(Boolean);
+    const current = f16CurrentUser?.username;
+    if (current && !employeeDirectory.includes(current)) employeeDirectory.push(current);
+    selects.forEach(select => {
+      const chosen = new Set([...select.selectedOptions].map(o => o.value));
+      select.innerHTML = employeeDirectory.map(name => '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>').join('');
+      [...select.options].forEach(option => { option.selected = chosen.has(option.value); });
+    });
+  } catch (error) {
+    selects.forEach(select => { select.innerHTML = '<option value="">' + (lang === 'ar' ? 'تعذر تحميل المستخدمين' : 'Could not load users') + '</option>'; });
+    console.error('Could not load employee directory:', error);
+  }
+}
 function showAuthenticated(user) {
   f16CurrentUser = user;
   document.getElementById("tabUsers").classList.toggle("hidden", user?.role !== "admin");
@@ -1891,6 +1925,7 @@ function showAuthenticated(user) {
     document.getElementById("tabInteractive").classList.remove("hidden");
   }
   showTab("form");
+  loadEmployeeDirectory();
   const notice = document.getElementById("prototypeNotice");
   if (notice) {
     notice.textContent = "التقارير تُحفظ في الأرشيف الخاص على GitHub، ويمكن للمستخدمين المصرّح لهم الوصول إليها من أجهزتهم بعد تسجيل الدخول.";
