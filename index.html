@@ -1348,12 +1348,18 @@ function selectedParticipants(id){return [...$(id).selectedOptions].filter(o=>o.
 function collect(){const senderParticipants=selectedParticipants('sender'),receiverParticipants=selectedParticipants('receiver'),senderUsers=senderParticipants.map(p=>p.username),receiverUsers=receiverParticipants.map(p=>p.username),senderUserIds=senderParticipants.map(p=>p.id),receiverUserIds=receiverParticipants.map(p=>p.id);return {id:Date.now(),created:new Date().toISOString(),date:val('date'),shift:getSelectedShifts(),sender:senderUsers.join('، '),receiver:receiverUsers.join('، '),senderUsers,receiverUsers,senderUserIds,receiverUserIds,jobTitle:val('jobTitle'),building:selected('building'),tasks:[...document.querySelectorAll('.taskVal')].map(x=>x.value).filter(Boolean),complaints:selected('complaints'),complaintDetails:val('complaintDetails'),ops:selected('ops'),opsDetails:val('opsDetails'),systems:systems.map((s,i)=>({name:s,status:selected('sys'+i),note:val('sysNote'+i)})),workforce:sectors.map((s,i)=>({sector:s,details:val('wf'+i)})),snags:[...document.querySelectorAll('.snag')].map(x=>({description:x.querySelector('.desc').value,priority:x.querySelector('.priority').value,ticket:x.querySelector('.ticket').value,reported:x.querySelector('.reported').value,response:x.querySelector('.response').value})),followups:[...document.querySelectorAll('.follow')].map(x=>({description:x.querySelector('.followDesc').value,status:x.querySelector('.followStatus').value})),escalation:selected('escalation'),riskDetails:val('riskDetails'),signSender:val('signSender'),signReceiver:val('signReceiver'),submittedAt:new Date().toISOString()}}
 let remoteReports = [];
 let editingReportId = null;
+async function f16Fetch(url, options={}, timeoutMs=15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try { return await fetch(url, { ...options, signal:controller.signal }); }
+  finally { clearTimeout(timer); }
+}
 async function f16Api(path, options={}) {
   const token = sessionStorage.getItem("f16_session");
   if (!token) throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
   const headers = { "Authorization": "Bearer " + token, ...(options.headers || {}) };
   if (options.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
-  const response = await fetch(F16_API + path, { ...options, headers });
+  const response = await f16Fetch(F16_API + path, { ...options, headers }, 20000);
   let data = {};
   try { data = await response.json(); } catch (error) {}
   if (!response.ok || data.success === false) throw new Error(data.message || ("HTTP " + response.status));
@@ -1390,7 +1396,9 @@ $('handoverForm').addEventListener('submit', async e => {
     button.textContent = '✓ حفظ وإرسال التقرير';
   }
 });
+function isDesktopDashboard(){ return window.matchMedia('(min-width: 901px)').matches; }
 async function showTab(t) {
+  if (t === 'interactive' && !isDesktopDashboard()) t = 'form';
   if ((t === 'users' || t === 'analytics' || t === 'interactive') && f16CurrentUser?.role !== 'admin') t = 'form';
   $('formView').classList.toggle('hidden',t!=='form');
   $('historyView').classList.toggle('hidden',t!=='history');
@@ -2126,6 +2134,8 @@ function reportHTML(r,print=false){
   '*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#17243b;font-family:Tahoma,Arial,sans-serif;line-height:1.55}.sheet{max-width:900px;margin:28px auto;background:#fff;padding:34px 38px;box-shadow:0 8px 35px rgba(15,23,42,.10)}.masthead{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:4px solid #0d9488;padding-bottom:18px}.brand{font-size:25px;font-weight:900;letter-spacing:.5px;color:#0f172a}.brand small{display:block;font-size:11px;letter-spacing:1.8px;color:#0d9488;margin-top:3px}.doc-label{text-align:left;color:#64748b;font-size:11px;letter-spacing:1px}.doc-label b{display:block;color:#0f172a;font-size:13px}.headline{margin:22px 0 16px}.headline h1{font-size:22px;margin:0;color:#0f172a}.headline p{margin:4px 0 0;color:#64748b;font-size:12px}.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0 24px}.meta-cell{border:1px solid #dbe3eb;border-radius:8px;padding:10px 12px;min-height:65px;background:#f8fafc}.meta-cell span{display:block;color:#64748b;font-size:10px;margin-bottom:4px}.meta-cell strong{font-size:13px;color:#17243b;overflow-wrap:anywhere}.report-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:-7px 0 24px}.report-kpis div{padding:11px;border:1px solid #cfe8e4;border-radius:8px;background:#f0fdfa}.report-kpis b{display:block;font-size:22px;color:#0f766e}.report-kpis span{font-size:10px;color:#526477}.section{margin:20px 0;break-inside:auto}.section h2{font-size:14px;margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid #dbe3eb;color:#0f766e;display:flex;align-items:center;gap:9px}.section h2 span{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:6px;background:#ccfbf1;color:#0f766e;font-size:11px}.clean-list{margin:0;padding:0;list-style:none;direction:rtl}.clean-list li{position:relative;padding:4px 18px 4px 0;break-inside:avoid}.clean-list li::before{content:"•";position:absolute;right:0;top:4px;color:#17243b;font-size:14px;line-height:1.55}.body-copy{margin:6px 0}.table-wrap{width:100%;overflow:visible}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#f1f5f9;color:#334155;font-weight:700}td,th{border:1px solid #dbe3eb;padding:8px 9px;text-align:right;vertical-align:top;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#fafcfd}.empty{color:#94a3b8;font-size:11px;margin:8px 0}.signatures{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.signature{border:1px solid #dbe3eb;border-radius:8px;padding:12px;min-height:88px}.signature b{display:block;font-size:11px;color:#64748b}.signature strong{display:block;margin-top:5px;font-size:13px}.signature i{display:block;border-bottom:1px solid #94a3b8;margin-top:25px}.footer{border-top:1px solid #dbe3eb;margin-top:26px;padding-top:10px;display:flex;justify-content:space-between;gap:12px;color:#64748b;font-size:9px}.print-actions{text-align:left;margin:20px 0}.print-actions button{border:0;border-radius:7px;padding:10px 18px;background:#0d9488;color:#fff;font-weight:700;cursor:pointer}@page{size:A4;margin:12mm}@media(max-width:650px){.sheet{margin:0;padding:20px 15px}.meta-grid{grid-template-columns:1fr 1fr}.report-kpis{grid-template-columns:1fr 1fr}.masthead{align-items:flex-start}.brand{font-size:21px}.doc-label{font-size:9px}}@media print{body{background:#fff}.sheet{max-width:none;margin:0;padding:0;box-shadow:none}.print-actions{display:none!important}.section h2,thead{break-after:avoid}.table-wrap{overflow:visible}tr,.signature,.meta-cell{break-inside:avoid}.footer{position:static}}'+
   '
 
+@media(max-width:900px){#tabInteractive{display:none!important}#interactiveView{display:none!important}}
+
 /* Executive presentation navigation: reliable section jumps + clear active state */
 #interactiveView{scroll-behavior:smooth;scroll-padding-top:24px}
 #interactiveView .int-dashboard-shell{align-items:start}
@@ -2251,13 +2261,10 @@ function showAuthenticated(user) {
   f16CurrentUser = user;
   document.getElementById("tabUsers").classList.toggle("hidden", user?.role !== "admin");
   document.getElementById("tabAnalytics").classList.toggle("hidden", user?.role !== "admin");
-  document.getElementById("tabInteractive").classList.toggle("hidden", user?.role !== "admin");
+  document.getElementById("tabInteractive").classList.toggle("hidden", user?.role !== "admin" || !isDesktopDashboard());
   document.body.classList.remove("auth-locked");
   document.getElementById("authScreen").style.display = "none";
   document.getElementById("logoutBtn").classList.remove("hidden");
-  if (user?.role === "admin") {
-    document.getElementById("tabInteractive").classList.remove("hidden");
-  }
   showTab("form");
   loadEmployeeDirectory();
   const notice = document.getElementById("prototypeNotice");
@@ -2273,16 +2280,19 @@ function showLogin() {
   f16CurrentUser = null;
 }
 
+let f16SessionCheckPromise = null;
 async function checkF16Session() {
+  if (f16SessionCheckPromise) return f16SessionCheckPromise;
+  f16SessionCheckPromise = (async () => {
   const token = sessionStorage.getItem("f16_session");
   if (!token) {
     showLogin();
     return;
   }
   try {
-    const response = await fetch(F16_API + "/api/me", {
+    const response = await f16Fetch(F16_API + "/api/me", {
       headers: { "Authorization": "Bearer " + token }
-    });
+    }, 12000);
     const data = await response.json();
     if (!response.ok || !data.success) {
       sessionStorage.removeItem("f16_session");
@@ -2291,9 +2301,13 @@ async function checkF16Session() {
     }
     showAuthenticated(data.user);
   } catch (error) {
+    sessionStorage.removeItem("f16_session");
     showLogin();
-    setAuthMessage("تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.");
+    setAuthMessage(error.name === "AbortError" ? "استغرق الاتصال بالخادم وقتًا طويلًا. سجّل الدخول مرة أخرى." : "تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.");
   }
+  })();
+  try { await f16SessionCheckPromise; }
+  finally { f16SessionCheckPromise = null; }
 }
 
 document.getElementById("authForm").addEventListener("submit", async function(event) {
@@ -2305,11 +2319,11 @@ document.getElementById("authForm").addEventListener("submit", async function(ev
   button.textContent = "جارٍ التحقق...";
   setAuthMessage("");
   try {
-    const response = await fetch(F16_API + "/api/login", {
+    const response = await f16Fetch(F16_API + "/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, password })
-    });
+    }, 15000);
     const data = await response.json();
     if (!response.ok || !data.success) {
       setAuthMessage(data.message === "Invalid username or password"
@@ -2321,7 +2335,7 @@ document.getElementById("authForm").addEventListener("submit", async function(ev
     document.getElementById("authPassword").value = "";
     showAuthenticated(data.user);
   } catch (error) {
-    setAuthMessage("تعذر الاتصال بالخادم. حاول مرة أخرى.");
+    setAuthMessage(error.name === "AbortError" ? "انتهت مهلة الاتصال بالخادم. حاول تسجيل الدخول مرة أخرى." : "تعذر الاتصال بالخادم. حاول مرة أخرى.");
   } finally {
     button.disabled = false;
     button.textContent = "تسجيل الدخول";
@@ -2332,18 +2346,18 @@ async function logoutF16() {
   const token = sessionStorage.getItem("f16_session");
   if (token) {
     try {
-      await fetch(F16_API + "/api/logout", {
+      await f16Fetch(F16_API + "/api/logout", {
         method: "POST",
         headers: { "Authorization": "Bearer " + token }
-      });
+      }, 8000);
     } catch (error) {}
   }
   sessionStorage.removeItem("f16_session");
   showLogin();
 }
 checkF16Session();
-
-
+window.addEventListener("pageshow", event => { if (event.persisted && document.body.classList.contains("auth-locked")) checkF16Session(); });
+window.addEventListener("resize", () => { if (!isDesktopDashboard() && !$("interactiveView").classList.contains("hidden")) showTab("form"); });
 
 // Make the executive dashboard navigation work as in-page presentation controls.
 (function initInteractiveSectionNavigation(){
