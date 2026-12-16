@@ -202,6 +202,31 @@ input:focus,select:focus,textarea:focus{
   box-shadow:0 0 0 3px rgba(13,148,136,.14);
 }
 textarea{min-height:86px;resize:vertical}
+
+/* Employee multi-picker */
+.participant-picker{position:relative;width:100%;direction:rtl}
+.participant-trigger{width:100%;min-height:50px;padding:10px 13px;background:#111c31;color:#e2e8f0;border:1px solid #334155;border-radius:13px;display:flex;align-items:center;justify-content:space-between;text-align:right;gap:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);transition:.18s}
+.participant-trigger:hover{background:#17243b;border-color:#0d9488;transform:none}
+.participant-trigger:focus-visible{outline:3px solid rgba(13,148,136,.25);border-color:#0d9488}
+.participant-trigger .picker-summary{display:flex;align-items:center;gap:9px;min-width:0}
+.participant-trigger .picker-icon{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:rgba(45,212,191,.13);color:#5eead4;display:grid;place-items:center;font-size:15px}
+.participant-trigger .picker-text{min-width:0}
+.participant-trigger .picker-title{display:block;font-size:13px;font-weight:700;color:#f8fafc}
+.participant-trigger .picker-count{display:block;font-size:11px;color:#94a3b8;font-weight:500;margin-top:1px}
+.participant-trigger .picker-chevron{color:#5eead4;font-size:16px;transition:transform .18s}
+.participant-picker.open .picker-chevron{transform:rotate(180deg)}
+.participant-picker .picker-menu{display:none;position:absolute;z-index:30;top:calc(100% + 7px);inset-inline:0;background:#111c31;border:1px solid #334155;border-radius:14px;padding:8px;box-shadow:0 16px 36px rgba(2,6,23,.28);max-height:260px;overflow:auto}
+.participant-picker.open .picker-menu{display:block}
+.picker-option{display:flex;align-items:center;gap:10px;padding:10px;border-radius:9px;color:#e2e8f0;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+.picker-option:hover{background:#1e293b}
+.picker-option:has(input:checked){background:rgba(13,148,136,.15);color:#99f6e4}
+.picker-option input{width:17px;height:17px;min-height:17px;margin:0;accent-color:#14b8a6;cursor:pointer;flex:0 0 auto}
+.picker-empty{padding:12px;color:#fbbf24;font-size:12px;line-height:1.6}
+.picker-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;min-height:0}
+.picker-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:#ccfbf1;color:#115e59;border:1px solid #99f6e4;font-size:11px;font-weight:700}
+.participant-native{position:absolute!important;width:1px!important;height:1px!important;min-height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:560px){.participant-picker .picker-menu{max-height:220px}.participant-trigger{min-height:54px}}
+
 .muted{font-size:12.5px;color:var(--muted)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1;min-width:90px}
@@ -747,8 +772,8 @@ footer{color:#71849d}
                 <label><input type="checkbox" name="shift" value="Night"> <span>ليلي / Night</span></label>
               </div>
             </div>
-            <div class="field"><label data-ar="المسؤول المسلّم" data-en="Handed over by">المسؤول المسلّم</label><select id="sender" multiple size="4" required aria-describedby="participantsHint"></select></div>
-            <div class="field"><label data-ar="المسؤول المستلم" data-en="Received by">المسؤول المستلم</label><select id="receiver" multiple size="4" required aria-describedby="participantsHint"></select><small id="participantsHint" class="muted" data-ar="يمكن اختيار أكثر من موظف باستخدام Ctrl أو الضغط المطوّل على الهاتف." data-en="Select multiple employees with Ctrl or long-press on mobile.">يمكن اختيار أكثر من موظف باستخدام Ctrl أو الضغط المطوّل على الهاتف.</small></div>
+            <div class="field"><label data-ar="المسؤول المسلّم" data-en="Handed over by">المسؤول المسلّم</label><select id="sender" multiple aria-describedby="participantsHint"></select></div>
+            <div class="field"><label data-ar="المسؤول المستلم" data-en="Received by">المسؤول المستلم</label><select id="receiver" multiple aria-describedby="participantsHint"></select><small id="participantsHint" class="muted" data-ar="اضغط لاختيار موظف أو أكثر. يمكنك تحديد عدة أسماء بسهولة." data-en="Tap to choose one or more employees.">اضغط لاختيار موظف أو أكثر. يمكنك تحديد عدة أسماء بسهولة.</small></div>
             <div class="field"><label data-ar="المسمى الوظيفي" data-en="Job title">المسمى الوظيفي</label><input id="jobTitle" value="Facility Specialist"></div>
           </div>
           <h3 data-ar="حالة المبنى العامة" data-en="Overall building status">حالة المبنى العامة</h3>
@@ -1141,7 +1166,7 @@ languageObserver.observe(document.body, { childList: true, subtree: true, charac
 function buildSteps(){$('steps').innerHTML=(lang==='ar'?names:namesEn).map((n,i)=>`<button type="button" class="${i===step?'active':''}" onclick="go(${i})">${i+1}. ${n}</button>`).join('')}
 function go(n){step=n;showStep(step)}
 function setNavButton(id,label,arrow,arrowAfter=false){const b=$(id);b.dir='ltr';b.style.display='inline-flex';b.style.alignItems='center';b.style.justifyContent='center';b.style.flexDirection='row';b.style.gap='8px';const arrowNode=document.createElement('span');arrowNode.textContent=arrow;arrowNode.setAttribute('aria-hidden','true');const labelNode=document.createElement('span');labelNode.textContent=label;labelNode.dir='auto';b.replaceChildren(...(arrowAfter?[labelNode,arrowNode]:[arrowNode,labelNode]))}function showStep(n){document.querySelectorAll('.step').forEach((e,i)=>e.classList.toggle('active',i===n));$('bar').style.width=((n+1)/7*100)+'%';setNavButton('prev',lang==='ar'?'السابق':'Previous',lang==='ar'?'→':'←',false);setNavButton('next',lang==='ar'?'التالي':'Next',lang==='ar'?'←':'→',false);$('prev').classList.toggle('hidden',n===0);$('next').classList.toggle('hidden',n===6);$('submit').classList.toggle('hidden',n!==6);buildSteps()}
-function move(d){if(d>0){if(step===0&&!getSelectedShifts()){alert(lang==='ar'?'يرجى اختيار شيفت واحد على الأقل':'Please select at least one shift');return}let fields=document.querySelector('.step.active').querySelectorAll('[required]');for(let f of fields){if(!f.checkValidity()){f.reportValidity();return}}}go(Math.max(0,Math.min(6,step+d)))}
+function move(d){if(d>0){if(step===0&&!getSelectedShifts()){alert(lang==='ar'?'يرجى اختيار شيفت واحد على الأقل':'Please select at least one shift');return}if(step===0&&(!selectedNames('sender').length||!selectedNames('receiver').length)){alert(lang==='ar'?'يرجى اختيار مسؤول واحد على الأقل في كل من التسليم والاستلام.':'Select at least one employee for both handover and receiving.');return}let fields=document.querySelector('.step.active').querySelectorAll('[required]');for(let f of fields){if(!f.checkValidity()){f.reportValidity();return}}}go(Math.max(0,Math.min(6,step+d)))}
 function field(label,id,placeholder=''){return `<div class="field"><label>${label}</label><textarea id="${id}" placeholder="${placeholder}"></textarea><button class="secondary small no-print" type="button" onclick="dictate('${id}')">🎙️ ${lang==='ar'?'إملاء صوتي':'Dictate'}</button></div>`}
 function addTask(v=''){let d=document.createElement('div');d.className='item';d.innerHTML=`<div class="itemhead"><b>${lang==='ar'?'عمل منفذ':'Completed task'}</b><button type="button" class="danger small" onclick="this.closest('.item').remove()">×</button></div><textarea class="taskVal" placeholder="${lang==='ar'?'اكتب العمل المنفذ':'Describe completed task'}">${v}</textarea><button type="button" class="secondary small" style="margin-top:8px" onclick="dictateElement(this.previousElementSibling)">🎙️ ${lang==='ar'?'إملاء':'Dictate'}</button>`;$('tasks').append(d)}
 function addSnag(){let d=document.createElement('div');d.className='item snag';d.innerHTML=`<div class="itemhead"><b>${lang==='ar'?'عطل / ملاحظة':'Issue / snag'}</b><button type="button" class="danger small" onclick="this.closest('.item').remove()">×</button></div><div class="field"><label>${lang==='ar'?'وصف العطل':'Description'}</label><textarea class="desc"></textarea><button type="button" class="secondary small" style="margin-top:8px" onclick="dictateElement(this.previousElementSibling)">🎙️ ${lang==='ar'?'إملاء':'Dictate'}</button></div><div class="grid"><div class="field"><label>${lang==='ar'?'الأولوية':'Priority'}</label><select class="priority"><option>عالية / High</option><option selected>متوسطة / Medium</option><option>منخفضة / Low</option></select></div><div class="field"><label>Work Order / Ticket #</label><input class="ticket"></div><div class="field"><label>${lang==='ar'?'حالة الإبلاغ':'Reported?'}</label><select class="reported"><option>تم الإبلاغ / Reported</option><option>لم يتم / Not reported</option></select></div><div class="field"><label>${lang==='ar'?'الموقف والرد':'Response'}</label><input class="response"></div></div>`;$('snags').append(d)}
@@ -1888,10 +1913,46 @@ function setAuthMessage(message) {
 }
 
 let employeeDirectory = [];
+function participantLabel(id){return id==='sender'?(lang==='ar'?'المسؤول المسلّم':'Handed over by'):(lang==='ar'?'المسؤول المستلم':'Received by')}
+function refreshParticipantPicker(id){
+  const select=$(id), picker=document.getElementById(id+'Picker');
+  if(!select||!picker)return;
+  const button=picker.querySelector('.participant-trigger'), menu=picker.querySelector('.picker-menu');
+  const selected=[...select.selectedOptions].map(o=>o.value).filter(Boolean);
+  const title=button.querySelector('.picker-title'), count=button.querySelector('.picker-count'), chips=picker.querySelector('.picker-chips');
+  title.textContent=selected.length?selected.join('، '):(lang==='ar'?'اضغط لاختيار الموظفين':'Tap to select employees');
+  title.title=selected.join('، ');
+  count.textContent=selected.length?(lang==='ar'?selected.length+' موظف محدد':' '+selected.length+' selected'):(lang==='ar'?'لم يتم اختيار أسماء بعد':'No employees selected');
+  chips.innerHTML=selected.map(name=>'<span class="picker-chip">'+escapeHtml(name)+'</span>').join('');
+  menu.querySelectorAll('input[type="checkbox"]').forEach(box=>{box.checked=selected.includes(box.value)});
+}
+function buildParticipantPicker(id,errorMessage=''){
+  const select=$(id);if(!select)return;
+  let picker=document.getElementById(id+'Picker');
+  if(!picker){
+    picker=document.createElement('div');picker.className='participant-picker';picker.id=id+'Picker';
+    picker.innerHTML='<button type="button" class="participant-trigger" aria-expanded="false"><span class="picker-summary"><span class="picker-icon">♙</span><span class="picker-text"><span class="picker-title"></span><span class="picker-count"></span></span></span><span class="picker-chevron">⌄</span></button><div class="picker-menu" role="group" aria-label="'+participantLabel(id)+'"></div><div class="picker-chips"></div>';
+    select.parentNode.insertBefore(picker,select);select.classList.add('participant-native');
+    const trigger=picker.querySelector('.participant-trigger');
+    trigger.addEventListener('click',()=>{const opening=!picker.classList.contains('open');document.querySelectorAll('.participant-picker.open').forEach(p=>{p.classList.remove('open');p.querySelector('.participant-trigger').setAttribute('aria-expanded','false')});picker.classList.toggle('open',opening);trigger.setAttribute('aria-expanded',String(opening))});
+    picker.querySelector('.picker-menu').addEventListener('change',e=>{
+      if(!e.target.matches('input[type="checkbox"]'))return;
+      const option=[...select.options].find(o=>o.value===e.target.value);if(option)option.selected=e.target.checked;
+      refreshParticipantPicker(id);
+    });
+  }
+  const menu=picker.querySelector('.picker-menu');
+  if(errorMessage){menu.innerHTML='<div class="picker-empty">'+escapeHtml(errorMessage)+'</div>'}
+  else if(!select.options.length){menu.innerHTML='<div class="picker-empty">'+(lang==='ar'?'لا توجد أسماء متاحة حالياً.':'No employees available.')+'</div>'}
+  else{menu.innerHTML=[...select.options].filter(o=>o.value).map(o=>'<label class="picker-option"><input type="checkbox" value="'+escapeHtml(o.value)+'"><span>'+escapeHtml(o.textContent)+'</span></label>').join('')||'<div class="picker-empty">'+(lang==='ar'?'لا توجد أسماء متاحة.':'No employees available.')+'</div>'}
+  refreshParticipantPicker(id);
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.participant-picker'))document.querySelectorAll('.participant-picker.open').forEach(p=>{p.classList.remove('open');p.querySelector('.participant-trigger').setAttribute('aria-expanded','false')})});
 function setMultiSelect(id, values) {
   const select = $(id); if (!select) return;
   const wanted = new Set((values || []).map(String));
   [...select.options].forEach(option => { option.selected = wanted.has(option.value); });
+  refreshParticipantPicker(id);
 }
 async function loadEmployeeDirectory() {
   const selects = [$('sender'), $('receiver')].filter(Boolean);
@@ -1907,9 +1968,11 @@ async function loadEmployeeDirectory() {
       const chosen = new Set([...select.selectedOptions].map(o => o.value));
       select.innerHTML = employeeDirectory.map(name => '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>').join('');
       [...select.options].forEach(option => { option.selected = chosen.has(option.value); });
+      buildParticipantPicker(select.id);
     });
+    if(!employeeDirectory.length) selects.forEach(select=>buildParticipantPicker(select.id,lang==='ar'?'لم يتم العثور على مستخدمين نشطين.':'No active users found.'));
   } catch (error) {
-    selects.forEach(select => { select.innerHTML = '<option value="">' + (lang === 'ar' ? 'تعذر تحميل المستخدمين' : 'Could not load users') + '</option>'; });
+    selects.forEach(select => { select.innerHTML = ''; buildParticipantPicker(select.id,lang==='ar'?'تعذر تحميل أسماء الموظفين. تأكد من صلاحية عرض المستخدمين في الحساب.':'Could not load employees. Check user-list access for this account.'); });
     console.error('Could not load employee directory:', error);
   }
 }
