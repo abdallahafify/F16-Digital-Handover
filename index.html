@@ -1122,7 +1122,44 @@ footer{color:#71849d}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
 <script>
 let lang='ar',step=0,reportId=null;
+
 const $=id=>document.getElementById(id);
+
+// Register login before the rest of the page initialization so an unrelated
+// dashboard/form initialization error cannot leave the sign-in button inert.
+const authFormEarly = document.getElementById("authForm");
+if (authFormEarly) authFormEarly.addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const button = document.getElementById("authSubmit");
+  const username = document.getElementById("authUsername").value.trim();
+  const password = document.getElementById("authPassword").value;
+  if (!button) return;
+  button.disabled = true;
+  button.textContent = "جارٍ التحقق...";
+  setAuthMessage("");
+  try {
+    const response = await f16Fetch(F16_API + "/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    }, 15000);
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      setAuthMessage(data.message === "Invalid username or password"
+        ? "اسم المستخدم أو كلمة المرور غير صحيحة."
+        : (data.message || "تعذر تسجيل الدخول."));
+      return;
+    }
+    sessionStorage.setItem("f16_session", data.token);
+    document.getElementById("authPassword").value = "";
+    showAuthenticated(data.user);
+  } catch (error) {
+    setAuthMessage(error.name === "AbortError" ? "انتهت مهلة الاتصال بالخادم. حاول تسجيل الدخول مرة أخرى." : "تعذر الاتصال بالخادم. حاول مرة أخرى.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "تسجيل الدخول";
+  }
+});
 const names=['بيانات الشيفت','الأعمال المنفذة','حالة المبنى','أعطال الصيانة','المتابعة','المخاطر','التسليم'];
 const namesEn=['Shift details','Completed tasks','Building status','Maintenance','Follow-up','Risks','Sign-off'];
 const systems=['الكهرباء / Electrical','التكييف / HVAC','الحريق والإنذار / Fire & Alarm','المصاعد / Elevators'];
@@ -2310,37 +2347,7 @@ async function checkF16Session() {
   finally { f16SessionCheckPromise = null; }
 }
 
-document.getElementById("authForm").addEventListener("submit", async function(event) {
-  event.preventDefault();
-  const button = document.getElementById("authSubmit");
-  const username = document.getElementById("authUsername").value.trim();
-  const password = document.getElementById("authPassword").value;
-  button.disabled = true;
-  button.textContent = "جارٍ التحقق...";
-  setAuthMessage("");
-  try {
-    const response = await f16Fetch(F16_API + "/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password })
-    }, 15000);
-    const data = await response.json();
-    if (!response.ok || !data.success) {
-      setAuthMessage(data.message === "Invalid username or password"
-        ? "اسم المستخدم أو كلمة المرور غير صحيحة."
-        : (data.message || "تعذر تسجيل الدخول."));
-      return;
-    }
-    sessionStorage.setItem("f16_session", data.token);
-    document.getElementById("authPassword").value = "";
-    showAuthenticated(data.user);
-  } catch (error) {
-    setAuthMessage(error.name === "AbortError" ? "انتهت مهلة الاتصال بالخادم. حاول تسجيل الدخول مرة أخرى." : "تعذر الاتصال بالخادم. حاول مرة أخرى.");
-  } finally {
-    button.disabled = false;
-    button.textContent = "تسجيل الدخول";
-  }
-});
+
 
 async function logoutF16() {
   const token = sessionStorage.getItem("f16_session");
