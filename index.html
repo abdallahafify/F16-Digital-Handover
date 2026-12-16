@@ -1177,8 +1177,8 @@ function dictateElement(el){let SR=window.SpeechRecognition||window.webkitSpeech
 function val(id){return $(id).value}
 function selected(name){return document.querySelector(`[name="${name}"]:checked`)?.value||''}
 function getSelectedShifts(){return [...document.querySelectorAll('[name="shift"]:checked')].map(x=>x.value).join(' + ')}
-function selectedNames(id){return [...$(id).selectedOptions].map(o=>o.value).filter(Boolean)}
-function collect(){const senderUsers=selectedNames('sender'),receiverUsers=selectedNames('receiver');return {id:Date.now(),created:new Date().toISOString(),date:val('date'),shift:getSelectedShifts(),sender:senderUsers.join('، '),receiver:receiverUsers.join('، '),senderUsers,receiverUsers,jobTitle:val('jobTitle'),building:selected('building'),tasks:[...document.querySelectorAll('.taskVal')].map(x=>x.value).filter(Boolean),complaints:selected('complaints'),complaintDetails:val('complaintDetails'),ops:selected('ops'),opsDetails:val('opsDetails'),systems:systems.map((s,i)=>({name:s,status:selected('sys'+i),note:val('sysNote'+i)})),workforce:sectors.map((s,i)=>({sector:s,details:val('wf'+i)})),snags:[...document.querySelectorAll('.snag')].map(x=>({description:x.querySelector('.desc').value,priority:x.querySelector('.priority').value,ticket:x.querySelector('.ticket').value,reported:x.querySelector('.reported').value,response:x.querySelector('.response').value})),followups:[...document.querySelectorAll('.follow')].map(x=>({description:x.querySelector('.followDesc').value,status:x.querySelector('.followStatus').value})),escalation:selected('escalation'),riskDetails:val('riskDetails'),signSender:val('signSender'),signReceiver:val('signReceiver'),submittedAt:new Date().toISOString()}}
+function selectedParticipants(id){return [...$(id).selectedOptions].filter(o=>o.value).map(o=>({id:String(o.value),username:String(o.textContent||'').trim()}))}
+function collect(){const senderParticipants=selectedParticipants('sender'),receiverParticipants=selectedParticipants('receiver'),senderUsers=senderParticipants.map(p=>p.username),receiverUsers=receiverParticipants.map(p=>p.username),senderUserIds=senderParticipants.map(p=>p.id),receiverUserIds=receiverParticipants.map(p=>p.id);return {id:Date.now(),created:new Date().toISOString(),date:val('date'),shift:getSelectedShifts(),sender:senderUsers.join('، '),receiver:receiverUsers.join('، '),senderUsers,receiverUsers,senderUserIds,receiverUserIds,jobTitle:val('jobTitle'),building:selected('building'),tasks:[...document.querySelectorAll('.taskVal')].map(x=>x.value).filter(Boolean),complaints:selected('complaints'),complaintDetails:val('complaintDetails'),ops:selected('ops'),opsDetails:val('opsDetails'),systems:systems.map((s,i)=>({name:s,status:selected('sys'+i),note:val('sysNote'+i)})),workforce:sectors.map((s,i)=>({sector:s,details:val('wf'+i)})),snags:[...document.querySelectorAll('.snag')].map(x=>({description:x.querySelector('.desc').value,priority:x.querySelector('.priority').value,ticket:x.querySelector('.ticket').value,reported:x.querySelector('.reported').value,response:x.querySelector('.response').value})),followups:[...document.querySelectorAll('.follow')].map(x=>({description:x.querySelector('.followDesc').value,status:x.querySelector('.followStatus').value})),escalation:selected('escalation'),riskDetails:val('riskDetails'),signSender:val('signSender'),signReceiver:val('signReceiver'),submittedAt:new Date().toISOString()}}
 let remoteReports = [];
 let editingReportId = null;
 async function f16Api(path, options={}) {
@@ -1263,28 +1263,43 @@ async function renderHistory() {
 
 let dashboardDetails = [];
 let dashboardLoaded = false;
-function dashOwners(x){
-  const detail=x.detail||{};
-  const names=[...(Array.isArray(detail.senderUsers)?detail.senderUsers:[]),...(Array.isArray(detail.receiverUsers)?detail.receiverUsers:[])].map(v=>String(v||'').trim()).filter(Boolean);
-  if(!names.length){
-    const legacy=[detail.sender,detail.receiver].flatMap(v=>String(v||'').split(/،|,/)).map(v=>v.trim()).filter(Boolean);
-    names.push(...legacy);
+function normalizeDashName(value){return String(value||'').trim().toLocaleLowerCase().replace(/\\s+/g,' ')}
+function resolveDashName(value){
+  const raw=String(value||'').trim();if(!raw)return [];
+  const normalized=normalizeDashName(raw);
+  const exact=employeeDirectory.filter(u=>normalizeDashName(u.username)===normalized);
+  if(exact.length===1)return [{key:'id:'+exact[0].id,label:exact[0].username}];
+  if(raw.includes('&')){
+    const parts=raw.split('&').map(v=>v.trim()).filter(Boolean);
+    const matched=parts.map(part=>employeeDirectory.filter(u=>normalizeDashName(u.username)===normalizeDashName(part)));
+    if(parts.length>1&&matched.every(group=>group.length===1))return matched.map(group=>({key:'id:'+group[0].id,label:group[0].username}));
   }
-  if(!names.length) names.push(String(x.archive?.username||x.summary.created_by_username||x.summary.username||detail.created_by_username||detail.username||x.summary.created_by||x.archive?.createdBy||detail.created_by||'غير محدد'));
-  return [...new Set(names)];
+  return [{key:'legacy:'+normalized,label:raw}];
 }
-function dashSenders(x){
-  const detail=x.detail||{};
-  let names=Array.isArray(detail.senderUsers)?detail.senderUsers:[];
-  if(!names.length) names=String(detail.sender||'').split(/،|,/);
-  names=names.map(v=>String(v||'').trim()).filter(Boolean);
-  if(!names.length){
-    const creator=x.archive?.username||x.summary.created_by_username||x.summary.username||detail.created_by_username||detail.username||x.summary.created_by||x.archive?.createdBy||detail.created_by;
-    if(creator) names.push(String(creator).trim());
+function dashParticipants(x,role){
+  const detail=x.detail||{},ids=role==='sender'?detail.senderUserIds:detail.receiverUserIds;
+  const users=role==='sender'?detail.senderUsers:detail.receiverUsers;
+  const result=[];
+  if(Array.isArray(ids)&&ids.length){
+    ids.forEach(id=>{const user=employeeDirectory.find(u=>u.id===String(id));if(user)result.push({key:'id:'+user.id,label:user.username});else result.push({key:'id:'+String(id),label:String(id)})});
+  }else if(Array.isArray(users)&&users.length){
+    users.forEach(value=>{
+      if(value&&typeof value==='object'&&value.id){const user=employeeDirectory.find(u=>u.id===String(value.id));result.push({key:'id:'+String(value.id),label:user?.username||String(value.username||value.id)})}
+      else result.push(...resolveDashName(value));
+    });
+  }else{
+    const raw=String(role==='sender'?detail.sender:detail.receiver||'');
+    if(raw)raw.split(/،|,/).map(v=>v.trim()).filter(Boolean).forEach(value=>result.push(...resolveDashName(value)));
   }
-  return [...new Set(names)];
+  if(!result.length&&role==='sender'){
+    const creator=x.archive?.createdBy||x.archive?.username||x.summary.created_by_id||x.summary.created_by_username||x.summary.username||detail.created_by_username||detail.username||x.summary.created_by||x.archive?.createdBy||detail.created_by;
+    if(creator){const user=employeeDirectory.find(u=>u.id===String(creator))||employeeDirectory.find(u=>normalizeDashName(u.username)===normalizeDashName(creator));result.push(user?{key:'id:'+user.id,label:user.username}:{key:'legacy:'+normalizeDashName(creator),label:String(creator)})}
+  }
+  return [...new Map(result.map(p=>[p.key,p])).values()];
 }
-function dashOwner(x){return dashOwners(x).join('، ')}
+function dashOwners(x){return [...dashParticipants(x,'sender'),...dashParticipants(x,'receiver')].filter((p,i,a)=>a.findIndex(q=>q.key===p.key)===i)}
+function dashSenders(x){return dashParticipants(x,'sender')}
+function dashOwner(x){return dashOwners(x).map(p=>p.label).join('، ')}
 function dashDate(x){return String(x.summary.shift_date||x.summary.date||x.archive?.shiftDate||x.detail.date||x.detail.shift_date||'').slice(0,10)}
 function dashShiftTokens(x){
   const raw=x.summary.shift_type??x.summary.shift??x.archive?.shiftType??x.detail.shift??x.detail.shift_type??'غير محدد';
@@ -1316,7 +1331,7 @@ function dashboardFiltered(){
   return dashboardDetails.filter(x=>{
     const d=dashDate(x),shifts=dashShift(x).split(/\s*\+\s*/).filter(Boolean);
     const shiftMatch=!selected.length||selected.some(shift=>shifts.includes(shift));
-    return (!from||d>=from)&&(!to||d<=to)&&(!employee||dashOwners(x).includes(employee))&&shiftMatch;
+    return (!from||d>=from)&&(!to||d<=to)&&(!employee||dashOwners(x).some(person=>person.key===employee))&&shiftMatch;
   });
 }
 function drawDashBars(id,items){
@@ -1343,10 +1358,10 @@ async function renderAdminDashboard(){
       }catch(e){console.warn('Dashboard report skipped:',summary.id,e);return null}
     }));
     dashboardDetails=all.filter(x=>x&&x.detail);dashboardLoaded=true;
-    const names=[...new Set(dashboardDetails.flatMap(dashOwners))].sort();
+    const people=[...new Map(dashboardDetails.flatMap(dashOwners).map(person=>[person.key,person])).values()].sort((a,b)=>a.label.localeCompare(b.label));
     const sel=$('dashEmployee'),old=sel.value;
-    sel.innerHTML='<option value="">كل الموظفين</option>'+names.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');
-    if(names.includes(old))sel.value=old;
+    sel.innerHTML='<option value="">كل الموظفين</option>'+people.map(person=>'<option value="'+escapeHtml(person.key)+'">'+escapeHtml(person.label)+'</option>').join('');
+    if(people.some(person=>person.key===old))sel.value=old;
     $('dashStatus').textContent=(lang==='ar'?'تم تحميل '+dashboardDetails.length+' من أصل '+reports.length+' تقرير.':dashboardDetails.length+' of '+reports.length+' reports loaded.');
     renderDashboardData();
   }catch(e){
@@ -1372,8 +1387,8 @@ function renderDashboardData(){
     const names=dashOwners(x),r=x.detail;
     const taskCount=dashTaskCount(r),snagCount=dashSnagCount(r),open=dashPendingCount(r),date=dashDate(x);
     totalTasks+=taskCount;snags+=snagCount;pending+=open;
-    names.forEach(name=>{staff[name]??={name,count:0,tasks:0,snags:0,pending:0,last:''};const e=staff[name];e.count++;e.snags+=snagCount;e.pending+=open;if(date>e.last)e.last=date;});
-    dashSenders(x).forEach(name=>{staff[name]??={name,count:0,tasks:0,snags:0,pending:0,last:''};staff[name].tasks+=taskCount;});
+    names.forEach(person=>{staff[person.key]??={name:person.label,count:0,tasks:0,snags:0,pending:0,last:''};const e=staff[person.key];e.count++;e.snags+=snagCount;e.pending+=open;if(date>e.last)e.last=date;});
+    dashSenders(x).forEach(person=>{staff[person.key]??={name:person.label,count:0,tasks:0,snags:0,pending:0,last:''};staff[person.key].tasks+=taskCount;});
     const sh=dashShift(x);shifts[sh]=(shifts[sh]||0)+1;
   });
   const ranked=Object.values(staff).sort((a,b)=>b.tasks-a.tasks||b.count-a.count||a.name.localeCompare(b.name));
@@ -1434,24 +1449,24 @@ function renderInteractiveData(){
   rows.forEach(x=>{
     const d=x.detail,names=dashOwners(x),date=dashDate(x);
     const taskCount=dashTaskCount(d),snagCount=dashSnagCount(d),open=dashPendingCount(d);
-    tasks+=taskCount;snags+=snagCount;pending+=open;dashSenders(x).forEach(name=>workers[name]=(workers[name]||0)+taskCount);
+    tasks+=taskCount;snags+=snagCount;pending+=open;dashSenders(x).forEach(person=>{workers[person.key]??={name:person.label,tasks:0};workers[person.key].tasks+=taskCount;});
     dashShiftTokens(x).split(/\s*\+\s*/).filter(Boolean).forEach(sh=>shifts[sh]=(shifts[sh]||0)+1);
     if(date)dates[date]=(dates[date]||0)+1;
   });
   $('intReports').textContent=rows.length;$('intTasks').textContent=tasks;$('intSnags').textContent=snags;$('intPending').textContent=pending;
   const palette=['#38bdf8','#22c55e','#f59e0b','#a78bfa','#fb7185','#2dd4bf'];
   const esc=escapeHtml;
-  const workerRows=Object.entries(workers).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  const workerMax=Math.max(1,...workerRows.map(x=>x[1]));
-  $('intWorkers').innerHTML=workerRows.length?'<div class="int-svg-wrap"><svg class="int-chart-svg" viewBox="0 0 680 '+Math.max(170,workerRows.length*42+35)+'" role="img" aria-label="'+(lang==='ar'?'رسم الأعمال المسجلة حسب الموظف':'Recorded tasks by employee')+'">'+workerRows.map(([name,value],i)=>{const y=20+i*42,w=Math.max(3,value/workerMax*390);return '<g class="int-svg-hit" role="button" tabindex="0" data-filter-value="'+esc(name)+'"><text x="665" y="'+(y+17)+'" text-anchor="end" class="int-svg-label">'+esc(name.length>22?name.slice(0,20)+'…':name)+'</text><rect x="12" y="'+(y+22)+'" width="390" height="12" rx="6" class="int-svg-track"/><rect x="12" y="'+(y+22)+'" width="'+w+'" height="12" rx="6" fill="'+palette[i%palette.length]+'"/><text x="'+Math.min(425,w+22)+'" y="'+(y+33)+'" class="int-svg-value">'+value+'</text></g>'}).join('')+'</svg></div>':'<p class="muted">لا توجد بيانات</p>';
+  const workerRows=Object.entries(workers).map(([key,value])=>({key,name:value.name,tasks:value.tasks})).sort((a,b)=>b.tasks-a.tasks).slice(0,10);
+  const workerMax=Math.max(1,...workerRows.map(x=>x.tasks));
+  $('intWorkers').innerHTML=workerRows.length?'<div class="int-svg-wrap"><svg class="int-chart-svg" viewBox="0 0 680 '+Math.max(170,workerRows.length*42+35)+'" role="img" aria-label="'+(lang==='ar'?'رسم الأعمال المسجلة حسب الموظف':'Recorded tasks by employee')+'">'+workerRows.map((person,i)=>{const y=20+i*42,w=Math.max(3,person.tasks/workerMax*390),name=person.name;return '<g class="int-svg-hit" role="button" tabindex="0" data-filter-value="'+esc(person.key)+'"><text x="665" y="'+(y+17)+'" text-anchor="end" class="int-svg-label">'+esc(name.length>22?name.slice(0,20)+'…':name)+'</text><rect x="12" y="'+(y+22)+'" width="390" height="12" rx="6" class="int-svg-track"/><rect x="12" y="'+(y+22)+'" width="'+w+'" height="12" rx="6" fill="'+palette[i%palette.length]+'"/><text x="'+Math.min(425,w+22)+'" y="'+(y+33)+'" class="int-svg-value">'+person.tasks+'</text></g>'}).join('')+'</svg></div>':'<p class="muted">لا توجد بيانات</p>';
   const shiftRows=Object.entries(shifts).sort((a,b)=>b[1]-a[1]),totalShifts=shiftRows.reduce((a,x)=>a+x[1],0),radius=66,cx=105,cy=105,circ=2*Math.PI*radius;
   let shiftOffset=0;
   const shiftSegments=shiftRows.map(([name,value],i)=>{const len=totalShifts?value/totalShifts*circ:0,seg='<circle class="int-donut-segment" data-filter-value="'+esc(name)+'" cx="'+cx+'" cy="'+cy+'" r="'+radius+'" fill="none" stroke="'+palette[i%palette.length]+'" stroke-width="25" stroke-dasharray="'+len+' '+(circ-len)+'" stroke-dashoffset="'+(-shiftOffset)+'" transform="rotate(-90 '+cx+' '+cy+')" tabindex="0" role="button"><title>'+esc(name)+': '+value+'</title></circle>';shiftOffset+=len;return seg}).join('');
   $('intShifts').innerHTML=shiftRows.length?'<div class="int-donut-layout"><svg class="int-donut-svg" viewBox="0 0 210 210" role="img" aria-label="'+(lang==='ar'?'توزيع الشيفتات':'Shift distribution')+'"><circle cx="105" cy="105" r="66" fill="none" stroke="rgba(148,163,184,.15)" stroke-width="25"/>'+shiftSegments+'<text x="105" y="101" text-anchor="middle" class="int-donut-total">'+totalShifts+'</text><text x="105" y="120" text-anchor="middle" class="int-donut-caption">'+(lang==='ar'?'تقارير':'Reports')+'</text></svg><div class="int-donut-legend">'+shiftRows.map(([name,value],i)=>'<button type="button" data-filter-value="'+esc(name)+'"><i style="background:'+palette[i%palette.length]+'"></i><span>'+esc(name)+'</span><b>'+value+'</b></button>').join('')+'</div></div>':'<p class="muted">لا توجد بيانات</p>';
   const dateRows=Object.entries(dates).sort((a,b)=>a[0].localeCompare(b[0])).slice(-14),trendMax=Math.max(1,...dateRows.map(x=>x[1]));
   if(dateRows.length){const points=dateRows.map(([date,value],i)=>({date,value,x:35+i*(610/Math.max(1,dateRows.length-1)),y:145-value/trendMax*112}));const path=points.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');$('intTrend').innerHTML='<div class="int-svg-wrap"><svg class="int-chart-svg int-trend-svg" viewBox="0 0 680 190" role="img" aria-label="'+(lang==='ar'?'اتجاه التقارير حسب التاريخ':'Report trend by date')+'"><path d="M35 145H645" class="int-svg-axis"/><path d="M35 89H645M35 33H645" class="int-svg-grid"/><path d="'+path+'" class="int-trend-line"/>'+points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="6" class="int-trend-point" tabindex="0" role="button" data-filter-value="'+p.date+'"><title>'+p.date+': '+p.value+' تقرير</title></circle><text x="'+p.x+'" y="174" text-anchor="middle" class="int-svg-date">'+esc(p.date.slice(5))+'</text><text x="'+p.x+'" y="'+(p.y-12)+'" text-anchor="middle" class="int-svg-value">'+p.value+'</text>').join('')+'</svg></div>'}else $('intTrend').innerHTML='<p class="muted">'+(lang==='ar'?'لا توجد بيانات زمنية':'No timeline data')+'</p>';
-  const top=Object.entries(workers).sort((a,b)=>b[1]-a[1])[0];
-  $('intHighlights').innerHTML='<div><span>'+(lang==='ar'?'أكثر موظف في عدد الأعمال المسجلة':'Top employee by recorded tasks')+'</span><strong>'+escapeHtml(top?top[0]:'—')+'</strong></div><div><span>'+(lang==='ar'?'عدد الأعمال المسجلة له':'Tasks recorded for this employee')+'</span><strong>'+(top?top[1]:0)+'</strong></div><div><span>'+(lang==='ar'?'متوسط الأعمال لكل تقرير':'Average tasks per report')+'</span><strong>'+(rows.length?(tasks/rows.length).toFixed(1):'0')+'</strong></div>';
+  const top=workerRows[0];
+  $('intHighlights').innerHTML='<div><span>'+(lang==='ar'?'أكثر موظف في عدد الأعمال المسجلة':'Top employee by recorded tasks')+'</span><strong>'+escapeHtml(top?top.name:'—')+'</strong></div><div><span>'+(lang==='ar'?'عدد الأعمال المسجلة له':'Tasks recorded for this employee')+'</span><strong>'+(top?top.tasks:0)+'</strong></div><div><span>'+(lang==='ar'?'متوسط الأعمال لكل تقرير':'Average tasks per report')+'</span><strong>'+(rows.length?(tasks/rows.length).toFixed(1):'0')+'</strong></div>';
   $('intStatus').textContent=(from||to?(lang==='ar'?'عدد التقارير داخل الفترة المحددة: ':'Reports in selected period: '):(lang==='ar'?'يتم عرض جميع التقارير المحفوظة: ':'All saved reports: '))+rows.length+(lang==='ar'?'. الرسومات والإحصائيات تتحدث تلقائيًا مع تحديث البيانات.':'. Charts and statistics update automatically when data is refreshed.');
 }
 ['intFrom','intTo'].forEach(id=>{
@@ -1489,8 +1504,8 @@ async function exportDashboardBundle(){
       const tasks=dashTaskCount(d);
       const systems=Array.isArray(d.systems)?d.systems:[];
       const open=followups.filter(f=>!String(f.status||'').includes('Completed')&&!String(f.status||'').includes('مكتمل')).length;
-      names.forEach(name=>{staffMap[name]??={name,count:0,snags:0,pending:0,tasks:0};staffMap[name].count++;staffMap[name].snags+=snags.length;staffMap[name].pending+=open;});
-      dashSenders(x).forEach(name=>{staffMap[name]??={name,count:0,snags:0,pending:0,tasks:0};staffMap[name].tasks+=tasks;});
+      names.forEach(person=>{staffMap[person.key]??={name:person.label,count:0,snags:0,pending:0,tasks:0};staffMap[person.key].count++;staffMap[person.key].snags+=snags.length;staffMap[person.key].pending+=open;});
+      dashSenders(x).forEach(person=>{staffMap[person.key]??={name:person.label,count:0,snags:0,pending:0,tasks:0};staffMap[person.key].tasks+=tasks;});
       issueCount+=snags.length;pendingCount+=open;taskCount+=tasks;systemCount+=systems.length;
       shiftMap[shift]=(shiftMap[shift]||0)+1;
       if(date)dateMap[date]=(dateMap[date]||0)+1;
@@ -1742,8 +1757,8 @@ async function editReport(id) {
     const shifts = String(r.shift || r.shift_type || '').split(/\s*\+\s*|,\s*/).filter(Boolean);
     document.querySelectorAll('[name="shift"]').forEach(el=>{el.checked=shifts.includes(el.value)});
     ['jobTitle','complaintDetails','opsDetails','riskDetails','signSender','signReceiver'].forEach(k=>{if($(k)) $(k).value=r[k]||''});
-    setMultiSelect('sender',Array.isArray(r.senderUsers)?r.senderUsers:String(r.sender||'').split(/،|,/).map(x=>x.trim()).filter(Boolean));
-    setMultiSelect('receiver',Array.isArray(r.receiverUsers)?r.receiverUsers:String(r.receiver||'').split(/،|,/).map(x=>x.trim()).filter(Boolean));
+    setMultiSelect('sender',Array.isArray(r.senderUserIds)&&r.senderUserIds.length?r.senderUserIds:(Array.isArray(r.senderUsers)?r.senderUsers:String(r.sender||'').split(/،|,/).map(x=>x.trim()).filter(Boolean)));
+    setMultiSelect('receiver',Array.isArray(r.receiverUserIds)&&r.receiverUserIds.length?r.receiverUserIds:(Array.isArray(r.receiverUsers)?r.receiverUsers:String(r.receiver||'').split(/،|,/).map(x=>x.trim()).filter(Boolean)));
     ['building','complaints','ops','escalation'].forEach(k=>setRadio(k,r[k]||''));
     $('tasks').innerHTML='';
     (Array.isArray(r.tasks)?r.tasks:[]).forEach(v=>addTask(v));
@@ -1929,14 +1944,14 @@ let employeeDirectory = [];
 function participantLabel(id){return id==='sender'?(lang==='ar'?'المسؤول المسلّم':'Handed over by'):(lang==='ar'?'المسؤول المستلم':'Received by')}
 function syncSignoffNames(){
   const sender=$('sender'), receiver=$('receiver');
-  if($('signSender')) $('signSender').value=sender?[...sender.selectedOptions].map(o=>o.value).filter(Boolean).join('، '):'';
-  if($('signReceiver')) $('signReceiver').value=receiver?[...receiver.selectedOptions].map(o=>o.value).filter(Boolean).join('، '):'';
+  if($('signSender')) $('signSender').value=sender?[...sender.selectedOptions].filter(o=>o.value).map(o=>o.textContent).join('، '):'';
+  if($('signReceiver')) $('signReceiver').value=receiver?[...receiver.selectedOptions].filter(o=>o.value).map(o=>o.textContent).join('، '):'';
 }
 function refreshParticipantPicker(id){
   const select=$(id), picker=document.getElementById(id+'Picker');
   if(!select||!picker)return;
   const button=picker.querySelector('.participant-trigger'), menu=picker.querySelector('.picker-menu');
-  const selected=[...select.selectedOptions].map(o=>o.value).filter(Boolean);
+  const selected=[...select.selectedOptions].filter(o=>o.value).map(o=>String(o.textContent||''));
   const title=button.querySelector('.picker-title'), count=button.querySelector('.picker-count'), chips=picker.querySelector('.picker-chips');
   title.textContent=selected.length?selected.join('، '):(lang==='ar'?'اضغط لاختيار الموظفين':'Tap to select employees');
   title.title=selected.join('، ');
@@ -1970,7 +1985,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.participant-picker'
 function setMultiSelect(id, values) {
   const select = $(id); if (!select) return;
   const wanted = new Set((values || []).map(String));
-  [...select.options].forEach(option => { option.selected = wanted.has(option.value); });
+  [...select.options].forEach(option => { option.selected = wanted.has(option.value) || wanted.has(String(option.textContent||'')); });
   refreshParticipantPicker(id);
   syncSignoffNames();
 }
@@ -1981,12 +1996,12 @@ async function loadEmployeeDirectory() {
     const data = await f16Api('/api/users');
     employeeDirectory = (Array.isArray(data.users) ? data.users : [])
       .filter(u => Number(u.is_active) === 1 || u.is_active === true)
-      .map(u => String(u.username || '').trim()).filter(Boolean);
-    const current = f16CurrentUser?.username;
-    if (current && !employeeDirectory.includes(current)) employeeDirectory.push(current);
+      .map(u => ({id:String(u.id||''),username:String(u.username||'').trim()})).filter(u=>u.id&&u.username);
+    const current = f16CurrentUser;
+    if (current?.id && current?.username && !employeeDirectory.some(u=>u.id===String(current.id))) employeeDirectory.push({id:String(current.id),username:String(current.username)});
     selects.forEach(select => {
       const chosen = new Set([...select.selectedOptions].map(o => o.value));
-      select.innerHTML = employeeDirectory.map(name => '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>').join('');
+      select.innerHTML = employeeDirectory.map(user => '<option value="' + escapeHtml(user.id) + '">' + escapeHtml(user.username) + '</option>').join('');
       [...select.options].forEach(option => { option.selected = chosen.has(option.value); });
       buildParticipantPicker(select.id);
     });
