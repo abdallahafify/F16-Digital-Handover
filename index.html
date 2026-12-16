@@ -681,6 +681,32 @@ footer{color:#71849d}
 #analyticsView .dash-employee-option input:checked+.dash-employee-check{background:#0d9488;border-color:#2dd4bf}
 #analyticsView .dash-employee-option-name{color:#dce8f6}
 #analyticsView .dash-employee-chip{background:rgba(13,148,136,.18);color:#99f6e4;border:1px solid rgba(45,212,191,.28)}
+
+/* Executive dashboard finishing pass */
+#interactiveView .int-hero{min-height:190px;padding:30px 34px;background:radial-gradient(circle at 78% 18%,rgba(56,189,248,.16),transparent 26%),radial-gradient(circle at 12% 100%,rgba(225,29,72,.12),transparent 32%),linear-gradient(118deg,#142b46 0%,#0c1b30 62%,#17243c 100%)}
+#interactiveView .int-hero:after{content:"";position:absolute;width:230px;height:230px;inset-inline-end:18%;top:-125px;border:1px solid rgba(125,211,252,.12);border-radius:50%;box-shadow:0 0 0 22px rgba(125,211,252,.025),0 0 0 48px rgba(125,211,252,.02);pointer-events:none}
+#interactiveView .int-hero-caption{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:6px 10px;border:1px solid rgba(125,211,252,.2);border-radius:999px;color:#bae6fd;background:rgba(8,25,43,.48);font-size:9px;font-weight:800;letter-spacing:1.1px}
+#interactiveView .int-kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#interactiveView .int-kpi{min-height:146px;overflow:hidden;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;background:linear-gradient(145deg,#172944 0%,#101d32 78%)}
+#interactiveView .int-kpi:after{content:"";position:absolute;width:88px;height:88px;inset-inline-end:-34px;bottom:-43px;border:1px solid rgba(125,211,252,.12);border-radius:28px;transform:rotate(35deg)}
+#interactiveView .int-kpi:hover{transform:translateY(-3px);border-color:rgba(125,211,252,.42);box-shadow:0 16px 30px rgba(0,0,0,.2)}
+#interactiveView .int-kpi:nth-child(2) .int-kpi-icon{color:#86efac;background:rgba(34,197,94,.12)}
+#interactiveView .int-kpi:nth-child(3) .int-kpi-icon{color:#fbbf24;background:rgba(245,158,11,.12)}
+#interactiveView .int-kpi:nth-child(4) .int-kpi-icon{color:#fda4af;background:rgba(244,63,94,.12)}
+#interactiveView .int-kpi:nth-child(5) .int-kpi-icon{color:#c4b5fd;background:rgba(167,139,250,.13)}
+#interactiveView .int-panel{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(19,34,57,.98),rgba(10,22,39,.99))}
+#interactiveView .int-panel:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,rgba(56,189,248,.55),transparent);pointer-events:none}
+#interactiveView .int-panel-head{position:relative}
+#interactiveView .int-panel-tag{letter-spacing:1.7px}
+#interactiveView .int-chart-area{padding-top:5px}
+#interactiveView .int-highlights>div{position:relative;overflow:hidden;min-height:104px;background:linear-gradient(145deg,#12243d,#0b1729)}
+#interactiveView .int-highlights>div:after{content:"";position:absolute;width:70px;height:70px;inset-inline-end:-25px;bottom:-37px;border-radius:50%;background:rgba(56,189,248,.06)}
+#interactiveView .int-status{display:flex;align-items:center;gap:9px}
+#interactiveView .int-status:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.12)}
+@media(max-width:1050px){#interactiveView .int-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){#interactiveView .int-hero{min-height:0;padding:21px 18px}#interactiveView .int-hero:after{display:none}#interactiveView .int-hero h2{font-size:25px;letter-spacing:0}#interactiveView .int-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#interactiveView .int-kpi{min-height:125px;padding:14px}#interactiveView .int-kpi strong{font-size:27px}}
+@media(max-width:390px){#interactiveView .int-kpis{grid-template-columns:1fr}}
+
 </style><style>
 /* Refined executive dashboard layout */
 #interactiveView{padding:22px;border:1px solid #26364d;border-radius:24px;background:radial-gradient(ellipse at 8% 0%,rgba(56,189,248,.13),transparent 34%),radial-gradient(ellipse at 92% 4%,rgba(225,29,72,.13),transparent 30%),linear-gradient(145deg,#080f1d,#0c1729 58%,#101d32);box-shadow:0 22px 55px rgba(0,0,0,.22)}
@@ -918,7 +944,7 @@ footer{color:#71849d}
 
   <section id="interactiveView" class="hidden">
     <div class="int-hero">
-      <div><span class="int-eyebrow">F16 · FACILITY PERFORMANCE</span><h2>DASHBOARD</h2><p>لوحة متابعة شاملة تعرض مؤشرات ورسومات أداء الموقع تلقائيًا من جميع التقارير.</p></div>
+      <div><span class="int-eyebrow">F16 · FACILITY PERFORMANCE</span><h2>لوحة القيادة التشغيلية</h2><p>نظرة تنفيذية على أداء الموقع، إنجازات الفريق، وحركة التقارير المسجلة.</p><span class="int-hero-caption">ADMIN OVERVIEW · ARCHIVE ANALYTICS</span></div>
       <div class="int-hero-mark" aria-hidden="true"><span>F16</span><small>LIVE OVERVIEW</small></div>
       <button type="button" class="int-refresh" onclick="refreshInteractiveDashboard()">↻ تحديث البيانات</button>
     </div>
@@ -938,6 +964,7 @@ footer{color:#71849d}
       <article class="int-kpi"><span class="int-kpi-icon">✓</span><small>الأعمال المسجلة</small><strong id="intTasks">—</strong><em>RECORDED TASKS</em></article>
       <article class="int-kpi"><span class="int-kpi-icon">⌁</span><small>الأعطال والملاحظات</small><strong id="intSnags">—</strong><em>ISSUES & SNAGS</em></article>
       <article class="int-kpi"><span class="int-kpi-icon">◷</span><small>المتابعات المفتوحة</small><strong id="intPending">—</strong><em>OPEN FOLLOW-UPS</em></article>
+      <article class="int-kpi int-kpi-accent"><span class="int-kpi-icon">▦</span><small>أيام بها تقارير</small><strong id="intActiveDays">—</strong><em>ACTIVE REPORTING DAYS</em></article>
     </div>
     <div class="int-chart-grid">
       <article class="int-panel int-panel-wide"><div class="int-panel-head"><div><span class="int-panel-tag">ACTIVITY</span><h3>حركة التقارير اليومية</h3><p>عدد التقارير المسجلة بمرور الوقت</p></div><span class="int-panel-symbol">↗</span></div><div id="intTrend" class="int-chart-area"></div></article>
@@ -1520,7 +1547,7 @@ function renderInteractiveData(){
     dashShiftTokens(x).split(/\s*\+\s*/).filter(Boolean).forEach(sh=>shifts[sh]=(shifts[sh]||0)+1);
     if(date)dates[date]=(dates[date]||0)+1;
   });
-  $('intReports').textContent=rows.length;$('intTasks').textContent=tasks;$('intSnags').textContent=snags;$('intPending').textContent=pending;
+  $('intReports').textContent=rows.length;$('intTasks').textContent=tasks;$('intSnags').textContent=snags;$('intPending').textContent=pending;$('intActiveDays').textContent=Object.keys(dates).length;
   const palette=['#38bdf8','#22c55e','#f59e0b','#a78bfa','#fb7185','#2dd4bf'];
   const esc=escapeHtml;
   const workerRows=Object.entries(workers).map(([key,value])=>({key,name:value.name,tasks:value.tasks})).sort((a,b)=>b.tasks-a.tasks).slice(0,10);
