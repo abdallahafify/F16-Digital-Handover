@@ -853,8 +853,8 @@ footer{color:#71849d}
           <h2 data-ar="7. تأكيد التسليم والاستلام" data-en="7. Handover & sign-off">7. تأكيد التسليم والاستلام</h2>
           <p class="muted" data-ar="بإرسال التقرير، يتم تسجيل وقت التسليم تلقائيًا. لا توجد خطوة اعتماد من المدير في هذه النسخة." data-en="Submitting records the handover time automatically. Manager approval is not required in this version.">بإرسال التقرير، يتم تسجيل وقت التسليم تلقائيًا. لا توجد خطوة اعتماد من المدير في هذه النسخة.</p>
           <div class="grid">
-            <div class="field"><label data-ar="اسم المسلّم" data-en="Handed over by">اسم المسلّم</label><input id="signSender" required></div>
-            <div class="field"><label data-ar="اسم المستلم" data-en="Received by">اسم المستلم</label><input id="signReceiver" required></div>
+            <div class="field"><label data-ar="اسم المسلّم" data-en="Handed over by">اسم المسلّم</label><input id="signSender" required readonly aria-readonly="true" placeholder="يتم تعبئته تلقائيًا من المسؤول المسلّم"></div>
+            <div class="field"><label data-ar="اسم المستلم" data-en="Received by">اسم المستلم</label><input id="signReceiver" required readonly aria-readonly="true" placeholder="يتم تعبئته تلقائيًا من المسؤول المستلم"></div>
           </div>
           <label class="status">
             <input type="checkbox" id="confirm" required>
@@ -1914,6 +1914,11 @@ function setAuthMessage(message) {
 
 let employeeDirectory = [];
 function participantLabel(id){return id==='sender'?(lang==='ar'?'المسؤول المسلّم':'Handed over by'):(lang==='ar'?'المسؤول المستلم':'Received by')}
+function syncSignoffNames(){
+  const sender=$('sender'), receiver=$('receiver');
+  if($('signSender')) $('signSender').value=sender?[...sender.selectedOptions].map(o=>o.value).filter(Boolean).join('، '):'';
+  if($('signReceiver')) $('signReceiver').value=receiver?[...receiver.selectedOptions].map(o=>o.value).filter(Boolean).join('، '):'';
+}
 function refreshParticipantPicker(id){
   const select=$(id), picker=document.getElementById(id+'Picker');
   if(!select||!picker)return;
@@ -1925,6 +1930,7 @@ function refreshParticipantPicker(id){
   count.textContent=selected.length?(lang==='ar'?selected.length+' موظف محدد':' '+selected.length+' selected'):(lang==='ar'?'لم يتم اختيار أسماء بعد':'No employees selected');
   chips.innerHTML=selected.map(name=>'<span class="picker-chip">'+escapeHtml(name)+'</span>').join('');
   menu.querySelectorAll('input[type="checkbox"]').forEach(box=>{box.checked=selected.includes(box.value)});
+  syncSignoffNames();
 }
 function buildParticipantPicker(id,errorMessage=''){
   const select=$(id);if(!select)return;
@@ -1953,6 +1959,7 @@ function setMultiSelect(id, values) {
   const wanted = new Set((values || []).map(String));
   [...select.options].forEach(option => { option.selected = wanted.has(option.value); });
   refreshParticipantPicker(id);
+  syncSignoffNames();
 }
 async function loadEmployeeDirectory() {
   const selects = [$('sender'), $('receiver')].filter(Boolean);
