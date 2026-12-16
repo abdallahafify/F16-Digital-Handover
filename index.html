@@ -1281,14 +1281,14 @@ function dashParticipants(x,role){
   const users=role==='sender'?detail.senderUsers:detail.receiverUsers;
   const result=[];
   if(Array.isArray(ids)&&ids.length){
-    ids.forEach(id=>{const user=employeeDirectory.find(u=>u.id===String(id));if(user)result.push({key:'id:'+user.id,label:user.username});else result.push({key:'id:'+String(id),label:String(id)})});
+    ids.forEach((id,index)=>{const user=employeeDirectory.find(u=>u.id===String(id));const legacyName=Array.isArray(users)?users[index]:'';result.push({key:'id:'+String(id),label:user?.username||String(legacyName||id)})});
   }else if(Array.isArray(users)&&users.length){
     users.forEach(value=>{
       if(value&&typeof value==='object'&&value.id){const user=employeeDirectory.find(u=>u.id===String(value.id));result.push({key:'id:'+String(value.id),label:user?.username||String(value.username||value.id)})}
       else result.push(...resolveDashName(value));
     });
   }else{
-    const raw=String(role==='sender'?detail.sender:detail.receiver||'');
+    const raw=String((role==='sender'?detail.sender:detail.receiver)||'');
     if(raw)raw.split(/،|,/).map(v=>v.trim()).filter(Boolean).forEach(value=>result.push(...resolveDashName(value)));
   }
   if(!result.length&&role==='sender'){
