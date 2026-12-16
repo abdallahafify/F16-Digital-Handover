@@ -792,6 +792,29 @@ footer{color:#71849d}
 @media(max-width:520px){#interactiveView .int-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#interactiveView .int-kpi{min-height:112px;padding:12px}#interactiveView .int-kpi strong{font-size:25px}#interactiveView .int-hero{padding:17px}#interactiveView .int-hero h2{font-size:23px}#interactiveView .int-refresh{width:auto;margin:0}#interactiveView .int-date-fields label{min-width:calc(50% - 8px)}#interactiveView .int-date-apply,#interactiveView .int-date-reset{flex:1}}
 @media(max-width:380px){#interactiveView .int-side-link{font-size:9px}#interactiveView .int-kpis{grid-template-columns:1fr}}
 
+
+/* User management: clear role selection and polished account form */
+#usersView>.card{border:1px solid rgba(100,116,139,.2);border-radius:18px;background:linear-gradient(145deg,rgba(19,34,55,.98),rgba(12,22,38,.98));box-shadow:0 14px 35px rgba(0,0,0,.16);padding:clamp(16px,2.2vw,25px);margin-bottom:16px}
+#usersView>#createUserForm,#usersView form#createUserForm{margin-top:18px}
+#usersView #createUserForm .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:start}
+#usersView #createUserForm .field{min-width:0}
+#usersView #createUserForm .field>label{display:block;margin-bottom:8px;color:#d8e5f4;font-size:12px;font-weight:800}
+#usersView #createUserForm input,#usersView #createUserForm select{width:100%;min-height:46px;border:1px solid rgba(125,160,196,.28);border-radius:11px;background:#0b1729;color:#f1f5f9;padding:10px 13px;outline:none;transition:border-color .18s,box-shadow .18s}
+#usersView #createUserForm input:focus,#usersView #createUserForm select:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.13)}
+#usersView #createUserForm select.role-select{font-weight:800;cursor:pointer}
+#usersView .role-hint{display:block;margin-top:8px;color:#91a7c1;font-size:10px;line-height:1.7}
+#usersView #createUserForm .actions{margin-top:17px}
+#usersView #createUserBtn{min-height:43px;padding:0 22px;border-radius:11px;background:linear-gradient(110deg,#087eaa,#2563eb);box-shadow:0 7px 17px rgba(37,99,235,.2);font-weight:800}
+#usersView #userFormMessage{min-height:20px;margin-top:10px;font-size:12px}
+#usersView #usersList>.report{display:flex;flex-direction:column;gap:11px;padding:15px;margin:10px 0;border:1px solid rgba(100,116,139,.2);border-radius:14px;background:rgba(8,18,32,.52)}
+#usersView #usersList>.report>strong{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#eef6ff}
+#usersView #usersList .pill{border:1px solid rgba(56,189,248,.22);background:rgba(14,165,233,.12);color:#7dd3fc;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800}
+#usersView #usersList .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#usersView #usersList select{min-height:36px;min-width:130px;border:1px solid rgba(125,160,196,.25);border-radius:9px;background:#0b1729;color:#e5edf7;padding:6px 10px}
+#usersView #usersList button{border-radius:9px}
+@media(max-width:760px){#usersView #createUserForm .grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){#usersView #createUserForm .grid{grid-template-columns:1fr}#usersView #usersList .row>*{flex:1 1 100%}#usersView #usersList select{width:100%}}
+
 </style><style>
 /* Refined executive dashboard layout */
 #interactiveView{padding:22px;border:1px solid #26364d;border-radius:24px;background:radial-gradient(ellipse at 8% 0%,rgba(56,189,248,.13),transparent 34%),radial-gradient(ellipse at 92% 4%,rgba(225,29,72,.13),transparent 30%),linear-gradient(145deg,#080f1d,#0c1729 58%,#101d32);box-shadow:0 22px 55px rgba(0,0,0,.22)}
@@ -1080,7 +1103,7 @@ footer{color:#71849d}
         <div class="grid">
           <div class="field"><label for="newUsername">اسم المستخدم</label><input id="newUsername" minlength="3" maxlength="32" pattern="[a-zA-Z0-9._-]+" autocomplete="off" required></div>
           <div class="field"><label for="newPassword">كلمة المرور</label><input id="newPassword" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></div>
-          <div class="field"><label for="newUserRole">الصلاحية</label><select id="newUserRole"><option value="user"' + (lang==='ar'?'مستخدم عادي':'Employee') + '</option><option value="admin">Admin</option></select></div>
+          <div class="field"><label for="newUserRole">الصلاحية</label><select id="newUserRole" class="role-select" aria-describedby="newUserRoleHint"><option value="user" selected>مستخدم عادي</option><option value="admin">Admin</option></select><small class="role-hint" id="newUserRoleHint">المستخدم العادي يمكنه تسجيل الدخول وإنشاء التقارير، بينما صلاحية Admin مخصصة لإدارة النظام.</small></div>
         </div>
         <div class="actions"><button type="submit" id="createUserBtn">إنشاء المستخدم</button></div>
         <p class="muted" id="userFormMessage" role="status"></p>
@@ -1767,7 +1790,7 @@ async function renderUsers() {
     box.innerHTML = users.length ? users.map(u => {
       const active = Number(u.is_active) === 1 || u.is_active === true;
       const isSelf = u.id === f16CurrentUser.id || u.username === f16CurrentUser.username;
-      const roleLabel = u.role === 'admin' ? 'Admin' : 'User';
+      const roleLabel = u.role === 'admin' ? 'Admin' : (lang==='ar'?'مستخدم عادي':'Employee');
       return '<div class="report"><strong>' + escapeHtml(u.username) + ' <span class="pill">' + roleLabel + '</span></strong>' +
         '<div class="meta">' + (active ? (lang==='ar'?'نشط':'Active') : (lang==='ar'?'معطّل':'Disabled')) + (isSelf ? (lang==='ar'?' · حسابك الحالي':' · Current account') : '') + '</div>' +
         '<div class="row"><select data-user-action="role" data-user-id="' + escapeHtml(u.id) + '" aria-label="' + (lang==='ar'?'صلاحية ':'Role for ') + escapeHtml(u.username) + '" ' + ((!active || isSelf) ? 'disabled' : '') + '>' +
