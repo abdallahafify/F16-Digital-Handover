@@ -1259,6 +1259,26 @@ async function showTab(t) {
   if(t==='analytics') await renderAdminDashboard();
   if(t==='interactive') await renderInteractiveDashboard();
 }
+async function deleteReport(encodedId) {
+  if (f16CurrentUser?.role !== 'admin') {
+    alert(lang==='ar'?'ليس لديك صلاحية حذف التقارير.':'You are not authorized to delete reports.');
+    return;
+  }
+  const id = decodeURIComponent(encodedId || '');
+  if (!id) return;
+  const confirmed = confirm(lang==='ar'
+    ? 'هل أنت متأكد أنك تريد حذف هذا التقرير نهائيًا؟ لا يمكن التراجع عن هذه العملية.'
+    : 'Are you sure you want to permanently delete this report? This cannot be undone.');
+  if (!confirmed) return;
+  try {
+    await f16Api('/api/reports/' + encodeURIComponent(id), { method:'DELETE' });
+    alert(lang==='ar'?'تم حذف التقرير بنجاح.':'Report deleted successfully.');
+    await renderHistory();
+  } catch (error) {
+    alert((lang==='ar'?'تعذر حذف التقرير: ':'Could not delete report: ') + error.message);
+  }
+}
+
 async function renderHistory() {
   const box = $('reports'), note = $('historyNote');
   box.innerHTML = '<p class="muted">جاري تحميل التقارير...</p>';
@@ -1271,7 +1291,8 @@ async function renderHistory() {
     box.innerHTML = rows.length ? rows.map(r => {
       const id = String(r.id || ''), date = r.shift_date || r.date || '—', shift = r.shift_type || r.shift || '—';
       const created = r.created_at ? new Date(Number(r.created_at) * 1000).toLocaleString() : '';
-      return `<div class="report"><strong>F16 · ${escapeHtml(date)} · <span class="pill">${escapeHtml(shift)}</span></strong><div class="meta">${escapeHtml(r.created_by || '')} · ${escapeHtml(created)}</div><div class="row"><button class="small" onclick="viewReport('${encodeURIComponent(id)}')">${lang==='ar'?'عرض':'View'}</button><button class="small secondary" onclick="editReport('${encodeURIComponent(id)}')">${lang==='ar'?'تعديل':'Edit'}</button><button class="small secondary" onclick="exportReport('${encodeURIComponent(id)}')">PDF / Print</button><button type="button" class="small" onclick="shareReport('${encodeURIComponent(id)}')">${lang==='ar'?'مشاركة PDF':'Share PDF'}</button></div></div>`;
+      const deleteButton = f16CurrentUser?.role === 'admin' ? `<button type="button" class="small danger" onclick="deleteReport('${encodeURIComponent(id)}')">${lang==='ar'?'حذف التقرير':'Delete report'}</button>` : '';
+      return `<div class="report"><strong>F16 · ${escapeHtml(date)} · <span class="pill">${escapeHtml(shift)}</span></strong><div class="meta">${escapeHtml(r.created_by || '')} · ${escapeHtml(created)}</div><div class="row"><button class="small" onclick="viewReport('${encodeURIComponent(id)}')">${lang==='ar'?'عرض':'View'}</button><button class="small secondary" onclick="editReport('${encodeURIComponent(id)}')">${lang==='ar'?'تعديل':'Edit'}</button><button class="small secondary" onclick="exportReport('${encodeURIComponent(id)}')">PDF / Print</button><button type="button" class="small" onclick="shareReport('${encodeURIComponent(id)}')">${lang==='ar'?'مشاركة PDF':'Share PDF'}</button>${deleteButton}</div></div>`;
     }).join('') : '<p class="muted">لا توجد تقارير محفوظة / No saved reports</p>';
   } catch (error) {
     note.textContent = lang==='ar' ? 'تعذر تحميل الأرشيف.' : 'Could not load archive.';
