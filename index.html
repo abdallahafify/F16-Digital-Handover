@@ -1425,13 +1425,16 @@ function applyDashboardFilters(){
 }
 function renderDashboardData(){
   if(!dashboardLoaded){$('dashStatus').textContent=lang==='ar'?'جاري تحميل بيانات التقارير...':'Loading report data...';return}
-  const rows=dashboardFiltered(),staff={};let snags=0,pending=0,totalTasks=0;const shifts={};
+  const rows=dashboardFiltered(),selectedEmployees=selectedDashEmployees(),staff={};let snags=0,pending=0,totalTasks=0;const shifts={};
   rows.forEach(x=>{
-    const names=dashOwners(x),r=x.detail;
-    const taskCount=dashTaskCount(r),snagCount=dashSnagCount(r),open=dashPendingCount(r),date=dashDate(x);
-    totalTasks+=taskCount;snags+=snagCount;pending+=open;
+    const allOwners=dashOwners(x);
+    const names=selectedEmployees.length?allOwners.filter(person=>selectedEmployees.includes(person.key)):allOwners;
+    const senders=dashSenders(x).filter(person=>!selectedEmployees.length||selectedEmployees.includes(person.key));
+    const r=x.detail,taskCount=dashTaskCount(r),snagCount=dashSnagCount(r),open=dashPendingCount(r),date=dashDate(x);
+    if(!selectedEmployees.length||senders.length)totalTasks+=taskCount;
+    snags+=snagCount;pending+=open;
     names.forEach(person=>{staff[person.key]??={name:person.label,count:0,tasks:0,snags:0,pending:0,last:''};const e=staff[person.key];e.count++;e.snags+=snagCount;e.pending+=open;if(date>e.last)e.last=date;});
-    dashSenders(x).forEach(person=>{staff[person.key]??={name:person.label,count:0,tasks:0,snags:0,pending:0,last:''};staff[person.key].tasks+=taskCount;});
+    senders.forEach(person=>{staff[person.key]??={name:person.label,count:0,tasks:0,snags:0,pending:0,last:''};staff[person.key].tasks+=taskCount;});
     const sh=dashShift(x);shifts[sh]=(shifts[sh]||0)+1;
   });
   const ranked=Object.values(staff).sort((a,b)=>b.tasks-a.tasks||b.count-a.count||a.name.localeCompare(b.name));
@@ -1444,7 +1447,7 @@ function renderDashboardData(){
   drawDashBars('dashTaskChart',ranked.map(e=>({label:e.name,count:e.tasks})));
   drawDashBars('dashEmployeeChart',ranked.slice().sort((a,b)=>b.count-a.count).map(e=>({label:e.name,count:e.count})));
   drawDashBars('dashShiftChart',Object.entries(shifts).sort((a,b)=>b[1]-a[1]).map(x=>({label:x[0],count:x[1]})));
-  $('dashEmployeeRows').innerHTML=ranked.length?ranked.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(e.name)+'</td><td><strong>'+e.tasks+'</strong></td><td>'+e.count+'</td><td>'+e.snags+'</td><td>'+e.pending+'</td><td>'+escapeHtml(e.last||'—')+'</td></tr>').join(''):'<tr><td colspan="7">'+(lang==='ar'?'لا توجد تقارير مطابقة':'No matching reports')+'</td></tr>';
+  $('dashEmployeeRows').innerHTML=ranked.length?ranked.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(e.name)+'</td><td><strong>'+e.tasks+'</strong></td><td>'+e.count+'</td><td>'+e.snags+'</td><td>'+e.pending+'</td><td>'+escapeHtml(e.last||'—')+'</td></tr>').join(''):'<tr><td colspan="7">'+(lang==='ar'?'لا توجد بيانات مطابقة':'No matching reports')+'</td></tr>';
   $('dashStatus').textContent=(lang==='ar'?'عدد التقارير المطابقة للفلاتر: '+rows.length+' · إجمالي الأعمال المسجلة: '+totalTasks:'Reports matching filters: '+rows.length+' · Total recorded tasks: '+totalTasks);
   $('dashReportList').innerHTML=rows.length?rows.slice().sort((a,b)=>dashDate(b).localeCompare(dashDate(a))).map(x=>'<div class="dash-report-row"><div><strong>'+escapeHtml(dashDate(x)||'—')+' · '+escapeHtml(dashShift(x))+'</strong><div class="meta">'+escapeHtml(dashOwner(x))+' · '+dashTaskCount(x.detail)+(lang==='ar'?' أعمال منفذة':' completed tasks')+'</div></div><button type="button" class="small secondary dash-open-report" data-report-id="'+encodeURIComponent(String(x.summary.id))+'">'+(lang==='ar'?'عرض التقرير':'View report')+'</button></div>').join(''):'<p class="muted">'+(lang==='ar'?'لا توجد تقارير مطابقة للفلاتر':'No reports match the filters')+'</p>';
 }
