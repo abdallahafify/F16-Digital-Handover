@@ -817,7 +817,7 @@ footer{color:#71849d}
 
 
 /* Approved F16 dashboard mockup — all rules are scoped to #interactiveView. */
-#interactiveView{display:block!important;padding:0!important;overflow:hidden!important;border:1px solid #26364d!important;border-radius:22px!important;background:#07101f!important;color:#edf5ff!important;box-shadow:0 22px 55px rgba(0,0,0,.24)!important}
+#interactiveView{padding:0!important;overflow:hidden!important;border:1px solid #26364d!important;border-radius:22px!important;background:#07101f!important;color:#edf5ff!important;box-shadow:0 22px 55px rgba(0,0,0,.24)!important}
 #interactiveView .int-dashboard-shell{display:grid;grid-template-columns:156px minmax(0,1fr);min-height:850px;direction:ltr}
 #interactiveView .int-sidebar{display:flex;flex-direction:column;gap:8px;padding:22px 12px;background:linear-gradient(180deg,#0e1b31,#091426 76%,#101a2e);border-right:1px solid rgba(125,211,252,.16);border-left:0}
 #interactiveView .int-side-brand{display:flex;align-items:center;gap:8px;padding:2px 2px 22px;border-bottom:1px solid rgba(148,163,184,.16)}
@@ -928,7 +928,9 @@ footer{color:#71849d}
 #interactiveView .int-ranking-table tbody tr:first-child td:nth-child(2){color:#fcd34d;font-weight:850}
 #interactiveView .int-rank-medal{color:#fbbf24;font-size:12px}
 #interactiveView .int-summary-layout{display:flex;align-items:center;gap:12px;min-height:170px}
-#interactiveView .int-health-ring{display:grid;place-items:center;width:112px;height:112px;flex:none;border-radius:50%;background:conic-gradient(#22c55e var(--health),#26364d 0)}
+#interactiveView .int-health-wrap{display:grid;justify-items:center;gap:7px;}
+#interactiveView .int-health-label{color:#91a6c0;font-size:9px;font-weight:750;}
+#interactiveView .int-health-ring{position:relative;display:grid;place-items:center;width:112px;height:112px;flex:none;border-radius:50%;background:conic-gradient(#22c55e var(--health),#26364d 0)}
 #interactiveView .int-health-ring:before{content:"";position:absolute;width:86px;height:86px;border-radius:50%;background:#101f35}
 #interactiveView .int-health-ring b{position:relative;z-index:1;color:#fff;font-size:20px}
 #interactiveView .int-summary-stats{display:grid;gap:15px;min-width:0}
@@ -1222,7 +1224,7 @@ footer{color:#71849d}
         <article class="int-kpi int-kpi-blue"><span class="int-kpi-icon">▤</span><small data-ar="إجمالي التقارير" data-en="Total Reports">Total Reports</small><strong id="intReports">—</strong><em>REPORTS</em></article>
         <article class="int-kpi int-kpi-green"><span class="int-kpi-icon">♙</span><small data-ar="إجمالي الموظفين" data-en="Total Staff">Total Staff</small><strong id="intStaff">—</strong><em>EMPLOYEES</em></article>
         <article class="int-kpi int-kpi-purple"><span class="int-kpi-icon">✓</span><small data-ar="الأعمال المنفذة" data-en="Completed Tasks">Completed Tasks</small><strong id="intTasks">—</strong><em>RECORDED TASKS</em></article>
-        <article class="int-kpi int-kpi-orange"><span class="int-kpi-icon">⚠</span><small data-ar="الأعطال والملاحظات" data-en="Open Issues">Open Issues</small><strong id="intSnags">—</strong><em>ISSUES & SNAGS</em></article>
+        <article class="int-kpi int-kpi-orange"><span class="int-kpi-icon">⚠</span><small data-ar="الأعطال والملاحظات" data-en="Issues & Snags">Issues & Snags</small><strong id="intSnags">—</strong><em>ISSUES & SNAGS</em></article>
         <article class="int-kpi int-kpi-cyan"><span class="int-kpi-icon">⚙</span><small data-ar="فحوصات الأنظمة" data-en="System Checks">System Checks</small><strong id="intSystems">—</strong><em>MEP & SAFETY</em></article>
         <article class="int-kpi int-kpi-indigo"><span class="int-kpi-icon">◷</span><small data-ar="المتابعات المفتوحة" data-en="Follow-ups">Follow-ups</small><strong id="intPending">—</strong><em>OPEN FOLLOW-UPS</em></article>
       </div>
@@ -1933,7 +1935,7 @@ function renderInteractiveData(){
   $('intIssues').innerHTML='<div class="int-donut-layout"><div class="int-donut" style="background:conic-gradient('+issueStops+')"><div class="int-donut-center">'+snags+'<small>'+(ar?'أعطال':'Issues')+'</small></div></div><div class="int-legend"><div class="int-legend-row"><i class="int-legend-dot" style="background:#ef3340"></i><span>'+(ar?'عالية':'High')+'</span><b>'+priorities.high+'</b></div><div class="int-legend-row"><i class="int-legend-dot" style="background:#f59e0b"></i><span>'+(ar?'متوسطة':'Medium')+'</span><b>'+priorities.medium+'</b></div><div class="int-legend-row"><i class="int-legend-dot" style="background:#1687ee"></i><span>'+(ar?'منخفضة':'Low')+'</span><b>'+priorities.low+'</b></div></div></div>';
   const health=systems?Math.round(normalSystems/systems*100):0;
   const healthText=systems?health+'%':'—';
-  $('intSummary').innerHTML='<div class="int-summary-layout"><div class="int-health-ring" style="--health:'+(systems?health*3.6:0)+'deg"><b>'+healthText+'</b></div><div class="int-summary-stats"><div><strong>'+systems+'</strong><small>'+(ar?'إجمالي فحوصات الأنظمة':'Total System Checks')+'</small></div><div><strong>'+pending+'</strong><small>'+(ar?'متابعات مفتوحة':'Open Follow-ups')+'</small></div><div><strong>'+completedFollowups+'/'+totalFollowups+'</strong><small>'+(ar?'متابعات مكتملة':'Completed Follow-ups')+'</small></div></div></div>';
+  $('intSummary').innerHTML='<div class="int-summary-layout"><div class="int-health-wrap"><div class="int-health-ring" style="--health:'+(systems?health*3.6:0)+'deg"><b>'+healthText+'</b></div><small class="int-health-label">'+(ar?'سلامة الأنظمة':'System Health')+'</small></div><div class="int-summary-stats"><div><strong>'+systems+'</strong><small>'+(ar?'إجمالي فحوصات الأنظمة':'Total System Checks')+'</small></div><div><strong>'+pending+'</strong><small>'+(ar?'متابعات مفتوحة':'Open Follow-ups')+'</small></div><div><strong>'+completedFollowups+'/'+totalFollowups+'</strong><small>'+(ar?'متابعات مكتملة':'Completed Follow-ups')+'</small></div></div></div>';
   $('intStatus').textContent=(ar?'تم تحديث الداشبورد من ':'Dashboard updated from ')+rows.length+(ar?' تقرير محفوظ.':' saved reports.');
 }
 
