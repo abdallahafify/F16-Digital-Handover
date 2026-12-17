@@ -818,7 +818,7 @@ footer{color:#71849d}
 
 /* Approved F16 dashboard mockup — all rules are scoped to #interactiveView. */
 #interactiveView{padding:0!important;overflow:hidden!important;border:1px solid #26364d!important;border-radius:22px!important;background:#07101f!important;color:#edf5ff!important;box-shadow:0 22px 55px rgba(0,0,0,.24)!important}
-#interactiveView .int-dashboard-shell{display:grid;grid-template-columns:156px minmax(0,1fr);min-height:850px;direction:ltr}
+#interactiveView .int-dashboard-shell{display:block;min-height:850px;direction:ltr}
 #interactiveView .int-sidebar{display:flex;flex-direction:column;gap:8px;padding:22px 12px;background:linear-gradient(180deg,#0e1b31,#091426 76%,#101a2e);border-right:1px solid rgba(125,211,252,.16);border-left:0}
 #interactiveView .int-side-brand{display:flex;align-items:center;gap:8px;padding:2px 2px 22px;border-bottom:1px solid rgba(148,163,184,.16)}
 #interactiveView .int-side-logo{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:11px;background:linear-gradient(145deg,#fff,#dbeafe);color:#0b1830;font-size:16px;font-weight:1000;box-shadow:0 5px 16px rgba(255,255,255,.12)}
@@ -940,8 +940,9 @@ footer{color:#71849d}
 #interactiveView .int-status:before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.12)}
 #interactiveView .int-empty{display:grid;place-items:center;min-height:140px;color:#91a6c0;font-size:10px;text-align:center}
 #interactiveView .int-empty p{margin:6px 0}
-@media(max-width:1150px){#interactiveView .int-dashboard-shell{grid-template-columns:135px minmax(0,1fr)}#interactiveView .int-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}#interactiveView .int-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#interactiveView .int-panel-ranking{grid-column:span 2}}
-@media(max-width:760px){#interactiveView .int-dashboard-shell{grid-template-columns:1fr}#interactiveView .int-sidebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:9px;border-right:0;border-bottom:1px solid rgba(125,211,252,.12)}#interactiveView .int-side-brand{grid-column:1/-1;padding:2px 4px 9px}#interactiveView .int-side-caption,#interactiveView .int-side-bottom,#interactiveView .int-vodafone{display:none}#interactiveView .int-side-link{justify-content:center;gap:4px;padding:7px 3px;font-size:9px}#interactiveView .int-side-link>span:first-child{width:20px;height:20px}#interactiveView .int-dashboard-main{padding:9px}#interactiveView .int-hero{flex-wrap:wrap;min-height:0;padding:12px}#interactiveView .int-hero-plane{font-size:34px}#interactiveView .int-chart-grid{grid-template-columns:1fr}#interactiveView .int-panel-ranking{grid-column:auto}}
+@media(max-width:1150px){#interactiveView .int-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}#interactiveView .int-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#interactiveView .int-panel-ranking{grid-column:span 2}}
+#interactiveView .int-dashboard-main{padding:9px}
+@media(max-width:760px){#interactiveView .int-hero{flex-wrap:wrap;min-height:0;padding:12px}#interactiveView .int-hero-plane{font-size:34px}#interactiveView .int-chart-grid{grid-template-columns:1fr}#interactiveView .int-panel-ranking{grid-column:auto}}
 @media(max-width:520px){#interactiveView .int-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#interactiveView .int-kpi{min-height:88px;padding:9px;grid-template-columns:28px 1fr;column-gap:6px}#interactiveView .int-kpi-icon{width:28px;height:28px;font-size:16px}#interactiveView .int-kpi strong{font-size:22px}#interactiveView .int-date-filter-fields{flex-wrap:wrap}#interactiveView .int-date-fields label{min-width:calc(50% - 5px)}#interactiveView .int-hero-brand{min-width:75px;padding-right:8px}#interactiveView .int-hero-brand strong{font-size:25px}#interactiveView .int-hero-plane{display:none}#interactiveView .int-refresh{margin-left:auto}}
 @media(max-width:390px){#interactiveView .int-kpis{grid-template-columns:1fr}#interactiveView .int-side-link{font-size:8px}}
 #interactiveView.is-en .int-dashboard-main{direction:ltr}
@@ -1187,17 +1188,6 @@ footer{color:#71849d}
 
   <section id="interactiveView" class="hidden">
   <div class="int-dashboard-shell">
-    <aside class="int-sidebar" aria-label="Dashboard navigation">
-      <div class="int-side-brand"><span class="int-side-logo">F16</span><div><b>F16</b><small>Digital Handover</small></div></div>
-      <div class="int-side-caption" data-ar="مساحة العمل" data-en="WORKSPACE">WORKSPACE</div>
-      <a class="int-side-link active" href="#intOverview"><span>⌂</span><span data-ar="لوحة القيادة" data-en="Dashboard">Dashboard</span></a>
-      <a class="int-side-link" href="#intTrendPanel"><span>⌁</span><span data-ar="حركة التقارير" data-en="Reports Trend">Reports Trend</span></a>
-      <a class="int-side-link" href="#intWorkersPanel"><span>♙</span><span data-ar="أداء الفريق" data-en="Staff Performance">Staff Performance</span></a>
-      <a class="int-side-link" href="#intRankingPanel"><span>🏆</span><span data-ar="ترتيب الموظفين" data-en="Staff Ranking">Staff Ranking</span></a>
-      <a class="int-side-link" href="#intShiftsPanel"><span>◷</span><span data-ar="توزيع الشيفتات" data-en="Shift Distribution">Shift Distribution</span></a>
-      <div class="int-side-bottom"><span class="int-live-dot"></span><div><b data-ar="النظام يعمل" data-en="System Online">System Online</b><small>F16 · ADMIN</small></div></div>
-      <div class="int-vodafone"><span class="int-vodafone-mark">◖</span><b>vodafone</b></div>
-    </aside>
     <div class="int-dashboard-main">
       <header id="intOverview" class="int-hero">
         <div class="int-hero-brand"><strong>F16</strong><span>Digital Handover</span></div>
