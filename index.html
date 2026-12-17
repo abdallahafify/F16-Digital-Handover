@@ -967,6 +967,8 @@ footer{color:#71849d}
 #interactiveView:not(.is-en) .int-date-filter-title{direction:rtl}
 #interactiveView:not(.is-en) .int-ranking-table th,#interactiveView:not(.is-en) .int-ranking-table td{text-align:right}
 
+#langBtn{position:fixed;top:14px;inset-inline-end:16px;z-index:10020;box-shadow:0 5px 18px rgba(2,6,23,.28);min-width:82px}
+@media(max-width:560px){#langBtn{top:10px;inset-inline-end:10px;padding:7px 10px;font-size:11px}}
 </style><style>
 /* Refined executive dashboard layout */
 #interactiveView{padding:22px;border:1px solid #26364d;border-radius:24px;background:radial-gradient(ellipse at 8% 0%,rgba(56,189,248,.13),transparent 34%),radial-gradient(ellipse at 92% 4%,rgba(225,29,72,.13),transparent 30%),linear-gradient(145deg,#080f1d,#0c1729 58%,#101d32);box-shadow:0 22px 55px rgba(0,0,0,.22)}
@@ -1494,7 +1496,39 @@ const UI_AR_LABELS = {
   'RECORDED TASKS':'الأعمال المسجلة','TOP CONTRIBUTOR':'الأكثر إنجازًا'
 };
 
+// Keep the source text/attributes so switching back to Arabic restores
+// the exact original wording instead of relying only on reverse dictionaries.
+const languageOriginalText = new WeakMap();
+const languageOriginalAttrs = new WeakMap();
+
 function translatePage() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+  if (lang === 'en') {
+    textNodes.forEach(node => {
+      if (!languageOriginalText.has(node)) languageOriginalText.set(node, node.nodeValue);
+    });
+    document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+      let saved = languageOriginalAttrs.get(el);
+      if (!saved) { saved = {}; languageOriginalAttrs.set(el, saved); }
+      ['placeholder','title','aria-label'].forEach(attr => {
+        if (el.hasAttribute(attr) && !(attr in saved)) saved[attr] = el.getAttribute(attr);
+      });
+    });
+  } else {
+    textNodes.forEach(node => {
+      if (languageOriginalText.has(node)) node.nodeValue = languageOriginalText.get(node);
+    });
+    document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+      const saved = languageOriginalAttrs.get(el);
+      if (saved) Object.entries(saved).forEach(([attr,value]) => {
+        if (value === null) el.removeAttribute(attr); else el.setAttribute(attr,value);
+      });
+    });
+  }
+
   document.querySelectorAll('[data-ar][data-en]').forEach(el => {
     const translated = el.dataset[lang] || el.dataset.ar;
     if (el.textContent !== translated) el.textContent = translated;
@@ -1510,10 +1544,6 @@ function translatePage() {
     const el = $(id);
     if (el && el.textContent !== values[lang]) el.textContent = values[lang];
   });
-
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const textNodes = [];
-  while (walker.nextNode()) textNodes.push(walker.currentNode);
 
   for (const node of textNodes) {
     const parent = node.parentElement;
