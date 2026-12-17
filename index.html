@@ -2079,7 +2079,7 @@ async function exportDashboardBundle(){
       return '<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="التقارير حسب التاريخ" class="trend-svg"><line x1="'+pad+'" y1="'+(height-pad)+'" x2="'+(width-pad)+'" y2="'+(height-pad)+'" stroke="#dbe5ec"/><polyline points="'+poly+'" fill="none" stroke="#0f8b82" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="5" fill="#0f8b82"/><text x="'+p.x+'" y="'+(p.y-12)+'" text-anchor="middle" font-size="11" fill="#17324d">'+p.v+'</text>').join('')+'</svg><div class="trend-labels">'+points.filter((p,i)=>i===0||i===points.length-1||i===Math.floor(points.length/2)).map(p=>'<span>'+esc(p.label)+'</span>').join('')+'</div>';
     })();
     const summaryRows=staff.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(e.name)+'</td><td><b>'+e.tasks+'</b></td><td>'+e.count+'</td><td>'+e.snags+'</td><td>'+e.pending+'</td></tr>').join('');
-    const shiftDisplay=value=>lang==='ar'?String(value).split(/\\s*\\+\\s*/).map(v=>({Morning:'صباحي',Between:'بيني',Night:'ليلي'}[v]||v)).join(' + '):value;
+    const shiftDisplay=value=>lang==='ar'?String(value).split(/\s*\+\s*/).map(v=>({Morning:'صباحي',Between:'بيني',Night:'ليلي'}[v]||v)).join(' + '):value;
     const shiftRows=shifts.map(x=>'<tr><td>'+esc(shiftDisplay(x[0]))+'</td><td>'+x[1]+'</td><td>'+Math.round(x[1]/rows.length*100)+'%</td></tr>').join('');
     const periodFrom=$('dashFrom').value||(lang==='ar'?'كل الفترات':'All periods'),periodTo=$('dashTo').value||(lang==='ar'?'حتى اليوم':'Today');
     const generated=new Date().toLocaleString(lang==='ar'?'ar-EG':'en-US');
