@@ -1238,10 +1238,6 @@ footer{color:#71849d}
           <div class="int-panel-head"><div><span class="int-panel-tag">ISSUES OVERVIEW</span><h3 data-ar="الأعطال حسب الأولوية" data-en="Issues by Priority">Issues by Priority</h3></div><span class="int-panel-symbol int-red-symbol">!</span></div>
           <div id="intIssues" class="int-chart-area"></div>
         </article>
-        <article id="intSummaryPanel" class="int-panel">
-          <div class="int-panel-head"><div><span class="int-panel-tag">OPERATIONAL SUMMARY</span><h3 data-ar="ملخص التشغيل" data-en="Summary">Summary</h3></div><span class="int-panel-symbol">▥</span></div>
-          <div id="intSummary" class="int-chart-area"></div>
-        </article>
       </div>
       <p id="intStatus" class="int-status" role="status">Loading dashboard data...</p>
     </div>
@@ -1924,7 +1920,6 @@ function renderInteractiveData(){
   $('intIssues').innerHTML='<div class="int-donut-layout"><div class="int-donut" style="background:conic-gradient('+issueStops+')"><div class="int-donut-center">'+snags+'<small>'+(ar?'أعطال':'Issues')+'</small></div></div><div class="int-legend"><div class="int-legend-row"><i class="int-legend-dot" style="background:#ef3340"></i><span>'+(ar?'عالية':'High')+'</span><b>'+priorities.high+'</b></div><div class="int-legend-row"><i class="int-legend-dot" style="background:#f59e0b"></i><span>'+(ar?'متوسطة':'Medium')+'</span><b>'+priorities.medium+'</b></div><div class="int-legend-row"><i class="int-legend-dot" style="background:#1687ee"></i><span>'+(ar?'منخفضة':'Low')+'</span><b>'+priorities.low+'</b></div></div></div>';
   const health=systems?Math.round(normalSystems/systems*100):0;
   const healthText=systems?health+'%':'—';
-  $('intSummary').innerHTML='<div class="int-summary-layout"><div class="int-health-wrap"><div class="int-health-ring" style="--health:'+(systems?health*3.6:0)+'deg"><b>'+healthText+'</b></div><small class="int-health-label">'+(ar?'سلامة الأنظمة':'System Health')+'</small></div><div class="int-summary-stats"><div><strong>'+systems+'</strong><small>'+(ar?'إجمالي فحوصات الأنظمة':'Total System Checks')+'</small></div><div><strong>'+pending+'</strong><small>'+(ar?'متابعات مفتوحة':'Open Follow-ups')+'</small></div><div><strong>'+completedFollowups+'/'+totalFollowups+'</strong><small>'+(ar?'متابعات مكتملة':'Completed Follow-ups')+'</small></div></div></div>';
   $('intStatus').textContent=(ar?'تم تحديث الداشبورد من ':'Dashboard updated from ')+rows.length+(ar?' تقرير محفوظ.':' saved reports.');
 }
 
