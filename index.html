@@ -2327,13 +2327,25 @@ async function editReport(id) {
   }
 }
 async function viewReport(id) {
+  // Open the tab synchronously during the click so the browser does not block it as a popup.
+  const w = window.open('', '_blank');
+  if (!w) {
+    alert(lang==='ar'?'اسمح بفتح النوافذ المنبثقة لعرض التقرير.':'Allow pop-ups to view the report.');
+    return;
+  }
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>F16</title></head><body style="font-family:Arial,sans-serif;padding:24px;text-align:center">جاري تحميل التقرير... / Loading report...</body></html>');
   try {
     const r = await fetchArchivedReport(decodeURIComponent(id));
     if (!r) throw new Error("Report data is empty.");
-    const w = window.open('', '_blank');
-    if (!w) throw new Error(lang==='ar'?'اسمح بفتح النوافذ المنبثقة لعرض التقرير.':'Allow pop-ups to view the report.');
-    w.document.write(reportHTML(r)); w.document.close();
-  } catch (error) { alert((lang==='ar'?'تعذر فتح التقرير: ':'Could not open report: ') + error.message); }
+    w.document.open();
+    w.document.write(reportHTML(r));
+    w.document.close();
+  } catch (error) {
+    try {
+      w.document.body.innerHTML = '<p style="font-family:Arial,sans-serif;padding:24px;color:#b91c1c">تعذر فتح التقرير / Could not open report: '+escapeHtml(error.message)+'</p>';
+    } catch (_) {}
+    alert((lang==='ar'?'تعذر فتح التقرير: ':'Could not open report: ') + error.message);
+  }
 }
 async function shareReport(id) {
   let frame;
