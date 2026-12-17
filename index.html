@@ -1819,9 +1819,17 @@ function applyDashboardFilters(){
   if(from&&to&&from>to){$('dashStatus').textContent=(lang==='ar'?'تاريخ البداية يجب أن يكون قبل تاريخ النهاية.':'The start date must be before the end date.');return}
   renderDashboardData();
 }
-function renderMonthlyPerformance(){
+async function renderMonthlyPerformance(){
   const month=$('monthlyMonth')?.value||'';
-  if(!dashboardLoaded){$('monthlyEmployeeRows').innerHTML='<tr><td colspan="5">'+(lang==='ar'?'جاري تحميل البيانات...':'Loading data...')+'</td></tr>';return}
+  if(!dashboardLoaded){
+    const body=$('monthlyEmployeeRows');
+    if(body)body.innerHTML='<tr><td colspan="5">'+(lang==='ar'?'جاري تحميل بيانات التقارير...':'Loading report data...')+'</td></tr>';
+    await renderAdminDashboard();
+    if(!dashboardLoaded){
+      if(body)body.innerHTML='<tr><td colspan="5">'+(lang==='ar'?'تعذر تحميل البيانات. تحقق من صلاحية المدير وحاول مرة أخرى.':'Could not load data. Check admin access and try again.')+'</td></tr>';
+      return;
+    }
+  }
   const rows=dashboardDetails.filter(x=>dashDate(x).slice(0,7)===month);
   const staff={};let tasks=0,snags=0,pending=0;
   rows.forEach(x=>{
