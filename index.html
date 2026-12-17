@@ -388,6 +388,9 @@ footer{max-width:1120px;margin:auto}
 @media(max-width:700px){.top{align-items:flex-start}.wrap{padding:13px 11px 42px}.card{padding:15px}.brand{font-size:20px}header{padding:14px 12px}}
 
 .dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}.dash-stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.dash-stat span{display:block;color:var(--muted);font-size:12px}.dash-stat strong{display:block;font-size:26px;margin-top:5px}.dash-table{width:100%;border-collapse:collapse}.dash-table td,.dash-table th{padding:10px;border-bottom:1px solid var(--line);text-align:right}@media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.dashboard-grid{grid-template-columns:1fr}}
+
+.monthly-performance-panel{margin-top:17px}.monthly-report-mark{padding:7px 11px;border:1px solid rgba(56,189,248,.3);border-radius:9px;color:#7dd3fc;background:rgba(14,165,233,.08);font-size:10px;font-weight:800;letter-spacing:1.4px}.monthly-controls{display:flex;align-items:end;gap:10px;max-width:440px;margin:16px 0}.monthly-controls label{min-width:55px;margin:0}.monthly-controls input{flex:1;min-width:130px}.monthly-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 20px}.monthly-kpis>div{padding:14px;border:1px solid #dce6ed;border-radius:12px;background:#f8fafc}.monthly-kpis span{display:block;color:#64748b;font-size:11px}.monthly-kpis strong{display:block;color:#10243b;font-size:25px;margin-top:4px}.monthly-performance-panel h3{margin:16px 0 9px}@media(max-width:650px){.monthly-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.monthly-controls{flex-wrap:wrap}.monthly-controls label{width:100%}}
+#analyticsView .monthly-kpis>div{background:#0a1628;border-color:#34445d}#analyticsView .monthly-kpis span{color:#91a4bd}#analyticsView .monthly-kpis strong{color:#f1f5f9}#analyticsView .monthly-controls label{color:#d5e0ee}
 #analyticsView{--dash-ink:#10243b;--dash-muted:#718096}
 .dash-welcome{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:26px 30px;margin:0 0 18px;border-radius:18px;background:radial-gradient(circle at 85% 15%,rgba(45,212,191,.22),transparent 28%),linear-gradient(115deg,#0b1729,#173b4a 72%,#0f766e);color:#fff;box-shadow:0 12px 28px rgba(15,23,42,.14)}
 .dash-welcome h1{font-size:25px;margin:7px 0;color:#fff}.dash-welcome p{margin:0;color:#d1e3e8;font-size:13px}.dash-eyebrow{font-size:10px;letter-spacing:1.8px;color:#5eead4;font-weight:800}.dash-welcome-mark{min-width:120px;text-align:center;padding:13px;border:1px solid rgba(94,234,212,.35);border-radius:13px;color:#5eead4;font-size:28px;font-weight:900;background:rgba(255,255,255,.06)}.dash-welcome-mark small{display:block;font-size:9px;letter-spacing:1.5px;color:#d1e3e8}
@@ -1198,6 +1201,19 @@ footer{color:#71849d}
     <div class="grid dash-charts"><div class="card dash-panel"><h3>الأعمال المنفذة حسب الموظف</h3><p class="dash-panel-sub">ترتيب تنازلي بعدد الأعمال المسجلة داخل تقارير كل موظف</p><div id="dashTaskChart"></div></div><div class="card dash-panel"><h3>نشاط الموظفين</h3><p class="dash-panel-sub">عدد التقارير المسجلة لكل موظف</p><div id="dashEmployeeChart"></div></div><div class="card dash-panel"><h3>تركيبات الشيفتات</h3><p class="dash-panel-sub">كل تركيبة تظهر كوحدة مستقلة</p><div id="dashShiftChart"></div></div></div>
     <div class="card dash-panel"><div class="dash-section-heading"><div><h2>ترتيب أداء الموظفين</h2><p>الترتيب الأساسي حسب عدد الأعمال المنفذة المسجلة، ثم عدد التقارير.</p></div></div><div style="overflow-x:auto"><table class="dash-table"><thead><tr><th>الترتيب</th><th>الموظف</th><th>الأعمال المنفذة</th><th>التقارير</th><th>الأعطال</th><th>المتابعات المفتوحة</th><th>آخر تقرير</th></tr></thead><tbody id="dashEmployeeRows"></tbody></table></div></div>
     <div class="card dash-panel"><div class="dash-section-heading"><div><h2>التقارير التفصيلية</h2><p>افتح أي تقرير أو صدّر ملف PDF إداري مجمع.</p></div><button type="button" id="dashExportBtn" onclick="exportDashboardBundle()">تصدير PDF مجمع</button></div><div id="dashReportList"></div></div>
+    <div class="card dash-panel monthly-performance-panel">
+      <div class="dash-section-heading"><div><h2 data-ar="تقرير الأداء الشهري" data-en="Monthly Performance Report">تقرير الأداء الشهري</h2><p data-ar="ملخص شهري للتقارير والأعمال المنفذة وأداء كل موظف." data-en="Monthly summary of reports, completed tasks and employee performance.">ملخص شهري للتقارير والأعمال المنفذة وأداء كل موظف.</p></div><span class="monthly-report-mark">MONTHLY</span></div>
+      <div class="monthly-controls"><label for="monthlyMonth" data-ar="الشهر" data-en="Month">الشهر</label><input type="month" id="monthlyMonth"><button type="button" onclick="renderMonthlyPerformance()" data-ar="عرض التقرير" data-en="Generate Report">عرض التقرير</button></div>
+      <div class="monthly-kpis">
+        <div><span data-ar="التقارير" data-en="Reports">التقارير</span><strong id="monthlyReports">—</strong></div>
+        <div><span data-ar="الأعمال المنفذة" data-en="Completed Tasks">الأعمال المنفذة</span><strong id="monthlyTasks">—</strong></div>
+        <div><span data-ar="الأعطال والملاحظات" data-en="Issues & Snags">الأعطال والملاحظات</span><strong id="monthlySnags">—</strong></div>
+        <div><span data-ar="المتابعات المفتوحة" data-en="Open Follow-ups">المتابعات المفتوحة</span><strong id="monthlyPending">—</strong></div>
+      </div>
+      <h3 data-ar="أداء الموظفين خلال الشهر" data-en="Employee Performance This Month">أداء الموظفين خلال الشهر</h3>
+      <div style="overflow-x:auto"><table class="dash-table"><thead><tr><th>#</th><th data-ar="الموظف" data-en="Employee">الموظف</th><th data-ar="الأعمال المنفذة" data-en="Tasks">الأعمال المنفذة</th><th data-ar="التقارير" data-en="Reports">التقارير</th><th data-ar="الأعطال" data-en="Issues">الأعطال</th></tr></thead><tbody id="monthlyEmployeeRows"><tr><td colspan="5">اختر الشهر لعرض التقرير</td></tr></tbody></table></div>
+      <p class="dash-panel-sub" id="monthlyReportNote">يتم احتساب الأعمال المنفذة للمسؤول المسلّم فقط.</p>
+    </div>
   </section>
 
   <section id="interactiveView" class="hidden">
@@ -1803,6 +1819,24 @@ function applyDashboardFilters(){
   if(from&&to&&from>to){$('dashStatus').textContent=(lang==='ar'?'تاريخ البداية يجب أن يكون قبل تاريخ النهاية.':'The start date must be before the end date.');return}
   renderDashboardData();
 }
+function renderMonthlyPerformance(){
+  const month=$('monthlyMonth')?.value||'';
+  if(!dashboardLoaded){$('monthlyEmployeeRows').innerHTML='<tr><td colspan="5">'+(lang==='ar'?'جاري تحميل البيانات...':'Loading data...')+'</td></tr>';return}
+  const rows=dashboardDetails.filter(x=>dashDate(x).slice(0,7)===month);
+  const staff={};let tasks=0,snags=0,pending=0;
+  rows.forEach(x=>{
+    const detail=x.detail||{},taskCount=dashTaskCount(detail),snagCount=dashSnagCount(detail),openCount=dashPendingCount(detail);
+    tasks+=taskCount;snags+=snagCount;pending+=openCount;
+    dashSenders(x).forEach(person=>{
+      staff[person.key]??={name:person.label,tasks:0,reports:0,snags:0};
+      staff[person.key].tasks+=taskCount;staff[person.key].reports++;staff[person.key].snags+=snagCount;
+    });
+  });
+  const ranked=Object.values(staff).sort((a,b)=>b.tasks-a.tasks||b.reports-a.reports||a.name.localeCompare(b.name));
+  $('monthlyReports').textContent=rows.length;$('monthlyTasks').textContent=tasks;$('monthlySnags').textContent=snags;$('monthlyPending').textContent=pending;
+  $('monthlyEmployeeRows').innerHTML=ranked.length?ranked.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(e.name)+'</td><td><strong>'+e.tasks+'</strong></td><td>'+e.reports+'</td><td>'+e.snags+'</td></tr>').join(''):'<tr><td colspan="5">'+(lang==='ar'?'لا توجد بيانات لهذا الشهر':'No data for this month')+'</td></tr>';
+  $('monthlyReportNote').textContent=lang==='ar'?'الشهر: '+(month||'—')+' · يتم احتساب الأعمال المنفذة للمسؤول المسلّم فقط.':'Month: '+(month||'—')+' · Completed tasks are attributed to the report sender only.';
+}
 function renderDashboardData(){
   if(!dashboardLoaded){$('dashStatus').textContent=lang==='ar'?'جاري تحميل بيانات التقارير...':'Loading report data...';return}
   const rows=dashboardFiltered(),selectedEmployees=selectedDashEmployees(),staff={};let snags=0,pending=0,totalTasks=0;const shifts={};
@@ -1830,6 +1864,7 @@ function renderDashboardData(){
   $('dashEmployeeRows').innerHTML=ranked.length?ranked.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(e.name)+'</td><td><strong>'+e.tasks+'</strong></td><td>'+e.count+'</td><td>'+e.snags+'</td><td>'+e.pending+'</td><td>'+escapeHtml(e.last||'—')+'</td></tr>').join(''):'<tr><td colspan="7">'+(lang==='ar'?'لا توجد بيانات مطابقة':'No matching reports')+'</td></tr>';
   $('dashStatus').textContent=(lang==='ar'?'عدد التقارير المطابقة للفلاتر: '+rows.length+' · إجمالي الأعمال المسجلة: '+totalTasks:'Reports matching filters: '+rows.length+' · Total recorded tasks: '+totalTasks);
   $('dashReportList').innerHTML=rows.length?rows.slice().sort((a,b)=>dashDate(b).localeCompare(dashDate(a))).map(x=>'<div class="dash-report-row"><div><strong>'+escapeHtml(dashDate(x)||'—')+' · '+escapeHtml(dashShift(x))+'</strong><div class="meta">'+escapeHtml(dashOwner(x))+' · '+dashTaskCount(x.detail)+(lang==='ar'?' أعمال منفذة':' completed tasks')+'</div></div><button type="button" class="small secondary dash-open-report" data-report-id="'+encodeURIComponent(String(x.summary.id))+'">'+(lang==='ar'?'عرض التقرير':'View report')+'</button></div>').join(''):'<p class="muted">'+(lang==='ar'?'لا توجد تقارير مطابقة للفلاتر':'No reports match the filters')+'</p>';
+  renderMonthlyPerformance();
 }
 $('dashReportList').addEventListener('click',e=>{const b=e.target.closest('.dash-open-report');if(b)viewReport(b.dataset.reportId)});
 
@@ -2417,7 +2452,7 @@ Received: ${r.receiver}
 Building: ${r.building}
 Open issues: ${r.snags.length}
 Follow-ups: ${r.followups.length}`;if(navigator.share){try{await navigator.share({title:'F16 Handover Report',text:textMsg})}catch(e){}}else{try{await navigator.clipboard.writeText(textMsg);alert(lang==='ar'?'تم نسخ ملخص التقرير. افتح WhatsApp والصقه.':'Report summary copied. Paste it into WhatsApp.')}catch{alert(textMsg)}}}
-$('date').value=new Date().toISOString().slice(0,10);buildStatic();addTask();addSnag();addFollowup();buildSteps();showStep(0);
+$('monthlyMonth').value=new Date().toISOString().slice(0,7);$('date').value=new Date().toISOString().slice(0,10);buildStatic();addTask();addSnag();addFollowup();buildSteps();showStep(0);
 
 /* F16 authentication: API session token is kept only in this tab session. */
 const F16_API = "https://f16-ho-api.abdallahafify2003.workers.dev";
