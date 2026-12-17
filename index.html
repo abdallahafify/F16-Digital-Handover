@@ -1015,7 +1015,7 @@ footer{color:#71849d}
 <div id="authScreen">
   <div class="auth-card">
     <h1>F16 <span style="color:#0d9488">|</span> HANDOVER</h1>
-    <div class="auth-sub">إدارة المرافق والخدمات المساندة · تسجيل الدخول</div>
+    <div class="auth-sub" data-ar="إدارة المرافق والخدمات المساندة · تسجيل الدخول" data-en="Facilities & Support Services Management · Sign in">إدارة المرافق والخدمات المساندة · تسجيل الدخول</div>
     <form id="authForm">
       <label for="authUsername">اسم المستخدم</label>
       <input id="authUsername" name="username" autocomplete="username" required>
@@ -1189,7 +1189,7 @@ footer{color:#71849d}
 
 <section id="analyticsView" class="hidden">
     <div class="card dash-filter-card"><div class="dash-section-heading"><div><h2>تصفية التقارير</h2><p>حدد الفترة والموظف وتركيبة الشيفت المطلوبة.</p></div><span class="dash-filter-icon">⌕</span></div>
-      <div class="grid"><div class="field"><label>من تاريخ</label><input type="date" id="dashFrom"></div><div class="field"><label>إلى تاريخ</label><input type="date" id="dashTo"></div><div class="field full"><label>الموظفون</label><div class="dash-employee-picker"><details class="dash-employee-details" id="dashEmployeeDetails"><summary><span class="dash-employee-summary-icon">♙</span><span id="dashEmployeeSummary">كل الموظفين</span><span class="dash-employee-chevron">⌄</span></summary><div class="dash-employee-menu"><div class="dash-employee-menu-head"><strong>اختيار الموظفين</strong><div><button type="button" class="dash-employee-text-btn" onclick="setDashEmployees(true)">تحديد الكل</button><button type="button" class="dash-employee-text-btn" onclick="setDashEmployees(false)">مسح الاختيار</button></div></div><div class="dash-employee-options" id="dashEmployeeOptions"><p class="muted">جاري تحميل المستخدمين...</p></div></div></details><div class="dash-employee-selected" id="dashEmployeeSelected"></div></div></div>
+      <div class="grid"><div class="field"><label>من تاريخ</label><input type="date" id="dashFrom"></div><div class="field"><label>إلى تاريخ</label><input type="date" id="dashTo"></div><div class="field full"><label data-ar="الموظفون" data-en="Employees">الموظفون</label><div class="dash-employee-picker"><details class="dash-employee-details" id="dashEmployeeDetails"><summary><span class="dash-employee-summary-icon">♙</span><span id="dashEmployeeSummary">كل الموظفين</span><span class="dash-employee-chevron">⌄</span></summary><div class="dash-employee-menu"><div class="dash-employee-menu-head"><strong data-ar="اختيار الموظفين" data-en="Select employees">اختيار الموظفين</strong><div><button type="button" class="dash-employee-text-btn" onclick="setDashEmployees(true)" data-ar="تحديد الكل" data-en="Select all">تحديد الكل</button><button type="button" class="dash-employee-text-btn" onclick="setDashEmployees(false)" data-ar="مسح الاختيار" data-en="Clear selection">مسح الاختيار</button></div></div><div class="dash-employee-options" id="dashEmployeeOptions"><p class="muted">جاري تحميل المستخدمين...</p></div></div></details><div class="dash-employee-selected" id="dashEmployeeSelected"></div></div></div>
       <div class="field full"><label>الشيفتات (اختار شيفت واحد أو أكثر)</label><div class="status dash-shift-options" id="dashShiftChoices">
         <label><input type="checkbox" name="dashShiftChoice" value="Morning"> <span>صباحي / Morning</span></label>
         <label><input type="checkbox" name="dashShiftChoice" value="Between"> <span>بيني / Between</span></label>
@@ -1211,7 +1211,7 @@ footer{color:#71849d}
         <div><span data-ar="المتابعات المفتوحة" data-en="Open Follow-ups">المتابعات المفتوحة</span><strong id="monthlyPending">—</strong></div>
       </div>
       <h3 data-ar="أداء الموظفين خلال الشهر" data-en="Employee Performance This Month">أداء الموظفين خلال الشهر</h3>
-      <div style="overflow-x:auto"><table class="dash-table"><thead><tr><th>#</th><th data-ar="الموظف" data-en="Employee">الموظف</th><th data-ar="الأعمال المنفذة" data-en="Tasks">الأعمال المنفذة</th><th data-ar="التقارير" data-en="Reports">التقارير</th><th data-ar="الأعطال" data-en="Issues">الأعطال</th></tr></thead><tbody id="monthlyEmployeeRows"><tr><td colspan="5">اختر الشهر لعرض التقرير</td></tr></tbody></table></div>
+      <div style="overflow-x:auto"><table class="dash-table"><thead><tr><th>#</th><th data-ar="الموظف" data-en="Employee">الموظف</th><th data-ar="الأعمال المنفذة" data-en="Tasks">الأعمال المنفذة</th><th data-ar="التقارير" data-en="Reports">التقارير</th><th data-ar="الأعطال" data-en="Issues">الأعطال</th></tr></thead><tbody id="monthlyEmployeeRows"><tr><td colspan="5" data-ar="اختر الشهر لعرض التقرير" data-en="Choose a month to view the report">اختر الشهر لعرض التقرير</td></tr></tbody></table></div>
       <p class="dash-panel-sub" id="monthlyReportNote">يتم احتساب الأعمال المنفذة للمسؤول المسلّم فقط.</p>
     </div>
   </section>
@@ -1285,7 +1285,7 @@ footer{color:#71849d}
         <div class="grid">
           <div class="field"><label for="newUsername">اسم المستخدم</label><input id="newUsername" minlength="3" maxlength="32" pattern="[a-zA-Z0-9._-]+" autocomplete="off" required></div>
           <div class="field"><label for="newPassword">كلمة المرور</label><input id="newPassword" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></div>
-          <div class="field"><label for="newUserRole">الصلاحية</label><select id="newUserRole" class="role-select" aria-describedby="newUserRoleHint"><option value="user" selected>مستخدم عادي</option><option value="admin">Admin</option></select><small class="role-hint" id="newUserRoleHint">المستخدم العادي يمكنه تسجيل الدخول وإنشاء التقارير، بينما صلاحية Admin مخصصة لإدارة النظام.</small></div>
+          <div class="field"><label for="newUserRole">الصلاحية</label><select id="newUserRole" class="role-select" aria-describedby="newUserRoleHint"><option value="user" selected>مستخدم عادي</option><option value="admin">Admin</option></select><small class="role-hint" id="newUserRoleHint" data-ar="المستخدم العادي يمكنه تسجيل الدخول وإنشاء التقارير، بينما صلاحية Admin مخصصة لإدارة النظام." data-en="Employees can sign in and create reports. Admin access is reserved for system management.">المستخدم العادي يمكنه تسجيل الدخول وإنشاء التقارير، بينما صلاحية Admin مخصصة لإدارة النظام.</small></div>
         </div>
         <div class="actions"><button type="submit" id="createUserBtn">إنشاء المستخدم</button></div>
         <p class="muted" id="userFormMessage" role="status"></p>
@@ -1451,7 +1451,30 @@ const UI_TRANSLATIONS = {
   "جاري تحميل بيانات التقارير...":"Loading report data...",
   "انتظر حتى يكتمل تحميل بيانات التقارير ثم اضغط تطبيق الفلاتر.":"Wait until report data finishes loading, then apply the filters.",
   "بيانات التقرير غير صالحة":"Invalid report data",
-  "لا توجد بيانات مطابقة":"No matching data"
+  "لا توجد بيانات مطابقة":"No matching data",
+  "إدارة المرافق والخدمات المساندة · تسجيل الدخول":"Facilities & Support Services Management · Sign in",
+  "الموظفون":"Employees",
+  "اختيار الموظفين":"Select employees",
+  "تحديد الكل":"Select all",
+  "مسح الاختيار":"Clear selection",
+  "اختر الشهر لعرض التقرير":"Choose a month to view the report",
+  "المستخدم العادي يمكنه تسجيل الدخول وإنشاء التقارير، بينما صلاحية Admin مخصصة لإدارة النظام.":"Employees can sign in and create reports. Admin access is reserved for system management.",
+  "عمل منفذ":"Completed task",
+  "وصف العطل":"Issue description",
+  "متابعة / Follow-up":"Follow-up",
+  "طبيعي / Normal":"Normal",
+  "طارئ / Emergency":"Emergency",
+  "قيد المتابعة / Pending":"Pending",
+  "قيد الإجراء / In progress":"In progress",
+  "مكتمل / Completed":"Completed",
+  "تم الإبلاغ / Reported":"Reported",
+  "لم يتم / Not reported":"Not reported",
+  "عالية / High":"High",
+  "متوسطة / Medium":"Medium",
+  "منخفضة / Low":"Low",
+  "صباحي / Morning":"Morning",
+  "بيني / Between":"Between",
+  "ليلي / Night":"Night"
 };
 
 function translatePage() {
