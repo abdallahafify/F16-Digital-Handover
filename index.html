@@ -940,6 +940,20 @@ footer{color:#71849d}
 #interactiveView .int-status:before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.12)}
 #interactiveView .int-empty{display:grid;place-items:center;min-height:140px;color:#91a6c0;font-size:10px;text-align:center}
 #interactiveView .int-empty p{margin:6px 0}
+#interactiveView .int-issue-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:13px 4px;border-bottom:1px solid rgba(100,126,160,.15)}
+#interactiveView .int-issue-row:last-child{border-bottom:0}
+#interactiveView .int-issue-main{min-width:0;flex:1}
+#interactiveView .int-issue-title{color:#f1f5f9;font-size:12px;font-weight:750;overflow-wrap:anywhere}
+#interactiveView .int-issue-meta,#interactiveView .int-issue-response{margin-top:4px;color:#91a6c0;font-size:10px;overflow-wrap:anywhere}
+#interactiveView .int-issue-response{color:#c2d1e3}
+#interactiveView .int-issue-tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:0 0 auto}
+#interactiveView .int-issue-tags span{padding:4px 8px;border-radius:999px;font-size:9px;font-weight:800;white-space:nowrap}
+#interactiveView .int-issue-priority.high{color:#fecaca;background:rgba(239,68,68,.14);border:1px solid rgba(248,113,113,.3)}
+#interactiveView .int-issue-priority.medium{color:#fde68a;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.28)}
+#interactiveView .int-issue-priority.low{color:#bfdbfe;background:rgba(59,130,246,.13);border:1px solid rgba(96,165,250,.28)}
+#interactiveView .int-issue-reported.done{color:#99f6e4;background:rgba(20,184,166,.12);border:1px solid rgba(45,212,191,.25)}
+#interactiveView .int-issue-reported.missing{color:#fecaca;background:rgba(239,68,68,.12);border:1px solid rgba(248,113,113,.25)}
+@media(max-width:520px){#interactiveView .int-issue-row{flex-direction:column;gap:8px}#interactiveView .int-issue-tags{justify-content:flex-start}}
 @media(max-width:1150px){#interactiveView .int-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}#interactiveView .int-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#interactiveView .int-panel-ranking{grid-column:span 2}}
 #interactiveView .int-dashboard-main{padding:9px}
 @media(max-width:760px){#interactiveView .int-hero{flex-wrap:wrap;min-height:0;padding:12px}#interactiveView .int-hero-plane{font-size:34px}#interactiveView .int-chart-grid{grid-template-columns:1fr}#interactiveView .int-panel-ranking{grid-column:auto}}
@@ -1237,6 +1251,10 @@ footer{color:#71849d}
         <article id="intIssuesPanel" class="int-panel">
           <div class="int-panel-head"><div><span class="int-panel-tag">ISSUES OVERVIEW</span><h3 data-ar="الأعطال حسب الأولوية" data-en="Issues by Priority">Issues by Priority</h3></div><span class="int-panel-symbol int-red-symbol">!</span></div>
           <div id="intIssues" class="int-chart-area"></div>
+        </article>
+        <article id="intRecentIssuesPanel" class="int-panel int-panel-wide">
+          <div class="int-panel-head"><div><span class="int-panel-tag">RECENT MAINTENANCE LOG</span><h3 data-ar="أحدث الأعطال والملاحظات" data-en="Recent Issues & Snags">Recent Issues & Snags</h3></div><span class="int-panel-symbol int-red-symbol">⚠</span></div>
+          <div id="intRecentIssues" class="int-chart-area"></div>
         </article>
       </div>
       <p id="intStatus" class="int-status" role="status">Loading dashboard data...</p>
@@ -1855,6 +1873,7 @@ function renderInteractiveData(){
   const rows=interactiveRows();
   $('intDateSummary').textContent=(from||to?(ar?'الفترة المحددة: ':'Selected period: ')+(from|| (ar?'من البداية':'Start'))+' — '+(to||(ar?'حتى الآن':'Present'))+' · '+(ar?'التقارير: ':'Reports: ')+rows.length:(ar?'كل الفترات · إجمالي التقارير: ':'All periods · Total reports: ')+rows.length);
   const workers={},shifts={},dates={},priorities={high:0,medium:0,low:0};
+  const issueItems=[];
   let tasks=0,snags=0,pending=0,systems=0,normalSystems=0,totalFollowups=0,completedFollowups=0;
   rows.forEach(x=>{
     const d=x.detail||{},date=dashDate(x),taskCount=dashTaskCount(d);
@@ -1882,6 +1901,15 @@ function renderInteractiveData(){
       if(/عالية|high/i.test(priority))priorities.high++;
       else if(/منخفضة|low/i.test(priority))priorities.low++;
       else priorities.medium++;
+      issueItems.push({
+        description:String(v.description||'').trim(),
+        priority,
+        ticket:String(v.ticket||'').trim(),
+        reported:String(v.reported||'').trim(),
+        response:String(v.response||'').trim(),
+        date,
+        sender:dashSenders(x).map(person=>person.label).join('، ')
+      });
     });
     dashShiftTokens(x).split(/\s*\+\s*/).filter(Boolean).forEach(sh=>shifts[sh]=(shifts[sh]||0)+1);
     if(date)dates[date]=(dates[date]||0)+1;
@@ -1918,8 +1946,15 @@ function renderInteractiveData(){
     '#1687ee '+((priorities.high+priorities.medium)/priorityTotal*360)+'deg 360deg'
   ].join(','):'#26364d 0deg 360deg';
   $('intIssues').innerHTML='<div class="int-donut-layout"><div class="int-donut" style="background:conic-gradient('+issueStops+')"><div class="int-donut-center">'+snags+'<small>'+(ar?'أعطال':'Issues')+'</small></div></div><div class="int-legend"><div class="int-legend-row"><i class="int-legend-dot" style="background:#ef3340"></i><span>'+(ar?'عالية':'High')+'</span><b>'+priorities.high+'</b></div><div class="int-legend-row"><i class="int-legend-dot" style="background:#f59e0b"></i><span>'+(ar?'متوسطة':'Medium')+'</span><b>'+priorities.medium+'</b></div><div class="int-legend-row"><i class="int-legend-dot" style="background:#1687ee"></i><span>'+(ar?'منخفضة':'Low')+'</span><b>'+priorities.low+'</b></div></div></div>';
-  const health=systems?Math.round(normalSystems/systems*100):0;
-  const healthText=systems?health+'%':'—';
+  const priorityRank=value=>/عالية|high/i.test(value)?0:(/متوسطة|medium/i.test(value)?1:2);
+  issueItems.sort((a,b)=>b.date.localeCompare(a.date)||priorityRank(a.priority)-priorityRank(b.priority));
+  const recentIssues=issueItems.slice(0,8);
+  $('intRecentIssues').innerHTML=recentIssues.length?recentIssues.map(item=>{
+    const high=/عالية|high/i.test(item.priority),low=/منخفضة|low/i.test(item.priority);
+    const priorityLabel=high?(ar?'عالية':'High'):low?(ar?'منخفضة':'Low'):(ar?'متوسطة':'Medium');
+    const reported=/تم الإبلاغ|reported/i.test(item.reported);
+    return '<div class="int-issue-row"><div class="int-issue-main"><div class="int-issue-title">'+escapeHtml(item.description)+'</div><div class="int-issue-meta">'+(item.date?escapeHtml(item.date):'—')+(item.sender?' · '+escapeHtml(item.sender):'')+(item.ticket?' · '+(ar?'بلاغ: ':'Ticket: ')+escapeHtml(item.ticket):'')+'</div>'+(item.response?'<div class="int-issue-response">'+(ar?'الإجراء: ':'Response: ')+escapeHtml(item.response)+'</div>':'')+'</div><div class="int-issue-tags"><span class="int-issue-priority '+(high?'high':low?'low':'medium')+'">'+priorityLabel+'</span><span class="int-issue-reported '+(reported?'done':'missing')+'">'+(reported?(ar?'تم الإبلاغ':'Reported'):(ar?'لم يتم الإبلاغ':'Not reported'))+'</span></div></div>';
+  }).join(''):'<div class="int-empty"><p>'+(ar?'لا توجد أعطال أو ملاحظات في الفترة المحددة':'No issues or snags in the selected period')+'</p></div>';
   $('intStatus').textContent=(ar?'تم تحديث الداشبورد من ':'Dashboard updated from ')+rows.length+(ar?' تقرير محفوظ.':' saved reports.');
 }
 
