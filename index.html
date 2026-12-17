@@ -2337,41 +2337,33 @@ async function editReport(id) {
 async function viewReport(id) {
   let reportId = String(id || '');
   try { reportId = decodeURIComponent(reportId); } catch (_) {}
-  const existing = document.getElementById('f16ReportViewer');
-  if (existing) existing.remove();
 
-  const modal = document.createElement('div');
-  modal.id = 'f16ReportViewer';
-  modal.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(2,8,23,.82);display:flex;flex-direction:column;padding:12px;backdrop-filter:blur(5px)';
-  const bar = document.createElement('div');
-  bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1100px;width:100%;margin:0 auto 10px;padding:10px 14px;background:#111e31;color:#f8fafc;border:1px solid #334155;border-radius:12px;font:700 14px Tahoma,Arial,sans-serif';
-  const heading = document.createElement('span');
-  heading.textContent = lang==='ar' ? 'عرض تقرير F16' : 'F16 Report Viewer';
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.textContent = lang==='ar' ? 'إغلاق ✕' : 'Close ✕';
-  close.style.cssText = 'border:0;border-radius:8px;padding:9px 15px;background:#dc2626;color:white;font-weight:700;cursor:pointer';
-  close.onclick = () => modal.remove();
-  bar.append(heading, close);
-  const frame = document.createElement('iframe');
-  frame.title = 'F16 Handover Report';
-  frame.style.cssText = 'display:block;flex:1;min-height:0;width:100%;max-width:1100px;margin:0 auto;border:0;border-radius:12px;background:white';
-  modal.append(bar, frame);
-  document.body.appendChild(modal);
-  document.addEventListener('keydown', function closeReportViewer(e) {
-    if (e.key === 'Escape' && document.getElementById('f16ReportViewer') === modal) {
-      modal.remove();
-      document.removeEventListener('keydown', closeReportViewer);
-    }
-  });
-  frame.srcdoc = '<!doctype html><html lang="ar"><meta charset="utf-8"><body style="font:16px Tahoma,Arial;padding:28px;text-align:center;color:#334155">جاري تحميل التقرير... / Loading report...</body></html>';
+  // Open the new tab immediately within the click event to avoid popup blocking.
+  const reportTab = window.open('about:blank', '_blank');
+  if (!reportTab) {
+    alert(lang === 'ar'
+      ? 'اسمح بفتح النوافذ المنبثقة من المتصفح لعرض التقرير.'
+      : 'Please allow pop-ups for this site to view the report.');
+    return;
+  }
+
+  reportTab.document.open();
+  reportTab.document.write('<!doctype html><html><head><meta charset="utf-8"><title>F16 Report</title></head><body style="font:16px Tahoma,Arial,sans-serif;padding:32px;text-align:center;color:#334155">جاري تحميل التقرير... / Loading report...</body></html>');
+  reportTab.document.close();
+
   try {
     const report = await fetchArchivedReport(reportId);
     if (!report) throw new Error('Report data is empty.');
-    if (!modal.isConnected) return;
-    frame.srcdoc = reportHTML(report);
+    if (reportTab.closed) return;
+    reportTab.document.open();
+    reportTab.document.write(reportHTML(report));
+    reportTab.document.close();
   } catch (error) {
-    if (modal.isConnected) frame.srcdoc = '<!doctype html><html lang="ar"><meta charset="utf-8"><body style="font:16px Tahoma,Arial;padding:28px;color:#b91c1c">تعذر فتح التقرير / Could not open report: '+escapeHtml(error.message)+'</body></html>';
+    if (!reportTab.closed) {
+      reportTab.document.open();
+      reportTab.document.write('<!doctype html><html><head><meta charset="utf-8"><title>F16 Report Error</title></head><body style="font:16px Tahoma,Arial,sans-serif;padding:32px;color:#b91c1c">تعذر فتح التقرير / Could not open report: ' + escapeHtml(error.message) + '</body></html>');
+      reportTab.document.close();
+    }
   }
 }
 async function shareReport(id) {
