@@ -1118,7 +1118,7 @@ footer{color:#71849d}
             </div>
             <textarea id="opsDetails" placeholder="التفاصيل / Details"></textarea>
           </div>
-          <h3>MEP & Safety Check</h3>
+          <h3 data-ar="فحص أنظمة MEP" data-en="MEP & Safety Check">MEP & Safety Check</h3>
           <div id="systems"></div>
         </div>
         <div class="card">
@@ -1474,7 +1474,37 @@ const UI_TRANSLATIONS = {
   "منخفضة / Low":"Low",
   "صباحي / Morning":"Morning",
   "بيني / Between":"Between",
-  "ليلي / Night":"Night"
+  "ليلي / Night":"Night",
+  "الكهرباء / Electrical":"Electrical",
+  "التكييف / HVAC":"HVAC",
+  "الحريق والإنذار / Fire & Alarm":"Fire & Alarm",
+  "المصاعد / Elevators":"Elevators",
+  "النظافة / Cleaning":"Cleaning",
+  "الصيانة / Maintenance":"Maintenance",
+  "الأمن والسلامة / Security & Safety":"Security & Safety",
+  "فحص أنظمة MEP":"MEP & Safety Check",
+  "أمر العمل / رقم البلاغ":"Work Order / Ticket #",
+  "الأعمال المسجلة":"RECORDED TASKS",
+  "المساهم الأكثر إنجازًا":"TOP CONTRIBUTOR",
+  "PDF / طباعة":"PDF / Print"
+};
+
+
+const UI_AR_LABELS = {
+  'Morning':'صباحي','Between':'بيني','Night':'ليلي',
+  'صباحي / Morning':'صباحي','بيني / Between':'بيني','ليلي / Night':'ليلي',
+  'Electrical':'الكهرباء','HVAC':'التكييف','Fire & Alarm':'الحريق والإنذار','Elevators':'المصاعد',
+  'الكهرباء / Electrical':'الكهرباء','التكييف / HVAC':'التكييف','الحريق والإنذار / Fire & Alarm':'الحريق والإنذار','المصاعد / Elevators':'المصاعد',
+  'Cleaning':'النظافة','Maintenance':'الصيانة','Security & Safety':'الأمن والسلامة',
+  'النظافة / Cleaning':'النظافة','الصيانة / Maintenance':'الصيانة','الأمن والسلامة / Security & Safety':'الأمن والسلامة',
+  'Normal':'طبيعي','Needs follow-up':'يحتاج متابعة','Emergency':'طارئ','Follow-up':'متابعة',
+  'طبيعي / Normal':'طبيعي','متابعة / Follow-up':'متابعة','طارئ / Emergency':'طارئ',
+  'High':'عالية','Medium':'متوسطة','Low':'منخفضة','عالية / High':'عالية','متوسطة / Medium':'متوسطة','منخفضة / Low':'منخفضة',
+  'Reported':'تم الإبلاغ','Not reported':'لم يتم الإبلاغ','تم الإبلاغ / Reported':'تم الإبلاغ','لم يتم / Not reported':'لم يتم الإبلاغ',
+  'Pending':'قيد المتابعة','In progress':'قيد الإجراء','Completed':'مكتمل',
+  'قيد المتابعة / Pending':'قيد المتابعة','قيد الإجراء / In progress':'قيد الإجراء','مكتمل / Completed':'مكتمل',
+  'Work Order / Ticket #':'أمر العمل / رقم البلاغ','PDF / Print':'PDF / طباعة',
+  'RECORDED TASKS':'الأعمال المسجلة','TOP CONTRIBUTOR':'الأكثر إنجازًا'
 };
 
 function translatePage() {
@@ -1509,7 +1539,7 @@ function translatePage() {
     if (lang === 'en' && Object.prototype.hasOwnProperty.call(UI_TRANSLATIONS, trimmed)) {
       translated = UI_TRANSLATIONS[trimmed];
     } else if (lang === 'ar') {
-      const reverse = UI_TRANSLATIONS[trimmed];
+      const reverse = UI_AR_LABELS[trimmed] || UI_TRANSLATIONS[trimmed];
       if (reverse) translated = reverse;
       else {
         const match = Object.entries(UI_TRANSLATIONS).find(([, en]) => en === trimmed);
