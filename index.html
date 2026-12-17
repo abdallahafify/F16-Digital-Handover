@@ -1056,7 +1056,7 @@ footer{color:#71849d}
     <button onclick="showTab('history')" id="tabHistory">📂 سجل التقارير</button>
     <button onclick="showTab('users')" id="tabUsers" class="hidden">👥 إدارة المستخدمين</button>
     <button onclick="showTab('analytics')" id="tabAnalytics" class="hidden">📈 تحليلات الأداء</button>
-    <button class="hidden" onclick="showTab('interactive')" id="tabInteractive">📊 DASHBOARD</button>
+    <button class="hidden" onclick="showTab('interactive')" id="tabInteractive" data-ar="📊 لوحة الإدارة" data-en="📊 DASHBOARD">📊 DASHBOARD</button>
   </div>
 
   <section id="formView">
@@ -1202,7 +1202,7 @@ footer{color:#71849d}
     <div class="card dash-panel"><div class="dash-section-heading"><div><h2>ترتيب أداء الموظفين</h2><p>الترتيب الأساسي حسب عدد الأعمال المنفذة المسجلة، ثم عدد التقارير.</p></div></div><div style="overflow-x:auto"><table class="dash-table"><thead><tr><th>الترتيب</th><th>الموظف</th><th>الأعمال المنفذة</th><th>التقارير</th><th>الأعطال</th><th>المتابعات المفتوحة</th><th>آخر تقرير</th></tr></thead><tbody id="dashEmployeeRows"></tbody></table></div></div>
     <div class="card dash-panel"><div class="dash-section-heading"><div><h2>التقارير التفصيلية</h2><p>افتح أي تقرير أو صدّر ملف PDF إداري مجمع.</p></div><button type="button" id="dashExportBtn" onclick="exportDashboardBundle()">تصدير PDF مجمع</button></div><div id="dashReportList"></div></div>
     <div class="card dash-panel monthly-performance-panel">
-      <div class="dash-section-heading"><div><h2 data-ar="تقرير الأداء الشهري" data-en="Monthly Performance Report">تقرير الأداء الشهري</h2><p data-ar="ملخص شهري للتقارير والأعمال المنفذة وأداء كل موظف." data-en="Monthly summary of reports, completed tasks and employee performance.">ملخص شهري للتقارير والأعمال المنفذة وأداء كل موظف.</p></div><span class="monthly-report-mark">MONTHLY</span></div>
+      <div class="dash-section-heading"><div><h2 data-ar="تقرير الأداء الشهري" data-en="Monthly Performance Report">تقرير الأداء الشهري</h2><p data-ar="ملخص شهري للتقارير والأعمال المنفذة وأداء كل موظف." data-en="Monthly summary of reports, completed tasks and employee performance.">ملخص شهري للتقارير والأعمال المنفذة وأداء كل موظف.</p></div><span class="monthly-report-mark" data-ar="شهري" data-en="MONTHLY">MONTHLY</span></div>
       <div class="monthly-controls"><label for="monthlyMonth" data-ar="الشهر" data-en="Month">الشهر</label><input type="month" id="monthlyMonth"><button type="button" onclick="renderMonthlyPerformance()" data-ar="عرض التقرير" data-en="Generate Report">عرض التقرير</button></div>
       <div class="monthly-kpis">
         <div><span data-ar="التقارير" data-en="Reports">التقارير</span><strong id="monthlyReports">—</strong></div>
@@ -1238,42 +1238,42 @@ footer{color:#71849d}
           <button type="button" class="int-date-reset" onclick="resetInteractiveFilters()" data-ar="إظهار الكل" data-en="Reset">Reset</button>
         </div>
         <p id="intDateError" class="int-date-error" role="alert"></p>
-        <p id="intDateSummary" class="int-date-summary" aria-live="polite">All periods</p>
+        <p id="intDateSummary" class="int-date-summary" aria-live="polite" data-ar="كل الفترات" data-en="All periods">All periods</p>
       </div>
       <div class="int-kpis">
-        <article class="int-kpi int-kpi-blue"><span class="int-kpi-icon">▤</span><small data-ar="إجمالي التقارير" data-en="Total Reports">Total Reports</small><strong id="intReports">—</strong><em>REPORTS</em></article>
-        <article class="int-kpi int-kpi-green"><span class="int-kpi-icon">♙</span><small data-ar="إجمالي الموظفين" data-en="Total Staff">Total Staff</small><strong id="intStaff">—</strong><em>EMPLOYEES</em></article>
-        <article class="int-kpi int-kpi-purple"><span class="int-kpi-icon">✓</span><small data-ar="الأعمال المنفذة" data-en="Completed Tasks">Completed Tasks</small><strong id="intTasks">—</strong><em>RECORDED TASKS</em></article>
-        <article class="int-kpi int-kpi-orange"><span class="int-kpi-icon">⚠</span><small data-ar="الأعطال والملاحظات" data-en="Issues & Snags">Issues & Snags</small><strong id="intSnags">—</strong><em>ISSUES & SNAGS</em></article>
-        <article class="int-kpi int-kpi-indigo"><span class="int-kpi-icon">◷</span><small data-ar="المتابعات المفتوحة" data-en="Follow-ups">Follow-ups</small><strong id="intPending">—</strong><em>OPEN FOLLOW-UPS</em></article>
+        <article class="int-kpi int-kpi-blue"><span class="int-kpi-icon">▤</span><small data-ar="إجمالي التقارير" data-en="Total Reports">Total Reports</small><strong id="intReports">—</strong><em data-ar="التقارير" data-en="REPORTS">REPORTS</em></article>
+        <article class="int-kpi int-kpi-green"><span class="int-kpi-icon">♙</span><small data-ar="إجمالي الموظفين" data-en="Total Staff">Total Staff</small><strong id="intStaff">—</strong><em data-ar="الموظفون" data-en="EMPLOYEES">EMPLOYEES</em></article>
+        <article class="int-kpi int-kpi-purple"><span class="int-kpi-icon">✓</span><small data-ar="الأعمال المنفذة" data-en="Completed Tasks">Completed Tasks</small><strong id="intTasks">—</strong><em data-ar="الأعمال المسجلة" data-en="RECORDED TASKS">RECORDED TASKS</em></article>
+        <article class="int-kpi int-kpi-orange"><span class="int-kpi-icon">⚠</span><small data-ar="الأعطال والملاحظات" data-en="Issues & Snags">Issues & Snags</small><strong id="intSnags">—</strong><em data-ar="الأعطال والملاحظات" data-en="ISSUES & SNAGS">ISSUES & SNAGS</em></article>
+        <article class="int-kpi int-kpi-indigo"><span class="int-kpi-icon">◷</span><small data-ar="المتابعات المفتوحة" data-en="Follow-ups">Follow-ups</small><strong id="intPending">—</strong><em data-ar="المتابعات المفتوحة" data-en="OPEN FOLLOW-UPS">OPEN FOLLOW-UPS</em></article>
       </div>
       <div class="int-chart-grid">
         <article id="intWorkersPanel" class="int-panel int-panel-performance">
-          <div class="int-panel-head"><div><span class="int-panel-tag">TEAM PERFORMANCE</span><h3 data-ar="أداء الموظفين" data-en="Staff Performance">Staff Performance</h3></div><span id="intTopPerformer" class="int-top-performer">🏆 Top Performer</span></div>
+          <div class="int-panel-head"><div><span class="int-panel-tag" data-ar="أداء الفريق" data-en="TEAM PERFORMANCE">TEAM PERFORMANCE</span><h3 data-ar="أداء الموظفين" data-en="Staff Performance">Staff Performance</h3></div><span id="intTopPerformer" class="int-top-performer">🏆 Top Performer</span></div>
           <div id="intWorkers" class="int-chart-area"></div>
         </article>
         <article id="intShiftsPanel" class="int-panel">
-          <div class="int-panel-head"><div><span class="int-panel-tag">SHIFT OVERVIEW</span><h3 data-ar="توزيع الشيفتات" data-en="Shift Distribution">Shift Distribution</h3></div><span class="int-panel-symbol">◉</span></div>
+          <div class="int-panel-head"><div><span class="int-panel-tag" data-ar="نظرة عامة على الشيفتات" data-en="SHIFT OVERVIEW">SHIFT OVERVIEW</span><h3 data-ar="توزيع الشيفتات" data-en="Shift Distribution">Shift Distribution</h3></div><span class="int-panel-symbol">◉</span></div>
           <div id="intShifts" class="int-chart-area"></div>
         </article>
         <article id="intTrendPanel" class="int-panel">
-          <div class="int-panel-head"><div><span class="int-panel-tag">ACTIVITY OVERVIEW</span><h3 data-ar="حركة التقارير" data-en="Reports Trend">Reports Trend</h3></div><span class="int-panel-symbol int-red-symbol">↗</span></div>
+          <div class="int-panel-head"><div><span class="int-panel-tag" data-ar="نظرة عامة على النشاط" data-en="ACTIVITY OVERVIEW">ACTIVITY OVERVIEW</span><h3 data-ar="حركة التقارير" data-en="Reports Trend">Reports Trend</h3></div><span class="int-panel-symbol int-red-symbol">↗</span></div>
           <div id="intTrend" class="int-chart-area"></div>
         </article>
         <article id="intRankingPanel" class="int-panel int-panel-ranking">
-          <div class="int-panel-head"><div><span class="int-panel-tag">TEAM LEADERBOARD</span><h3 data-ar="ترتيب الموظفين" data-en="Staff Ranking">Staff Ranking</h3></div><span class="int-panel-symbol int-gold-symbol">🏆</span></div>
+          <div class="int-panel-head"><div><span class="int-panel-tag" data-ar="ترتيب الفريق" data-en="TEAM LEADERBOARD">TEAM LEADERBOARD</span><h3 data-ar="ترتيب الموظفين" data-en="Staff Ranking">Staff Ranking</h3></div><span class="int-panel-symbol int-gold-symbol">🏆</span></div>
           <div class="int-table-wrap"><table class="int-ranking-table"><thead><tr><th>#</th><th data-ar="الموظف" data-en="Employee">Employee</th><th data-ar="الأعمال" data-en="Tasks Done">Tasks Done</th><th data-ar="التقارير" data-en="Reports">Reports</th><th data-ar="الأعطال" data-en="Issues">Issues</th><th data-ar="المتابعات" data-en="Follow-ups">Follow-ups</th></tr></thead><tbody id="intRanking"></tbody></table></div>
         </article>
         <article id="intIssuesPanel" class="int-panel">
-          <div class="int-panel-head"><div><span class="int-panel-tag">ISSUES OVERVIEW</span><h3 data-ar="الأعطال حسب الأولوية" data-en="Issues by Priority">Issues by Priority</h3></div><span class="int-panel-symbol int-red-symbol">!</span></div>
+          <div class="int-panel-head"><div><span class="int-panel-tag" data-ar="نظرة عامة على الأعطال" data-en="ISSUES OVERVIEW">ISSUES OVERVIEW</span><h3 data-ar="الأعطال حسب الأولوية" data-en="Issues by Priority">Issues by Priority</h3></div><span class="int-panel-symbol int-red-symbol">!</span></div>
           <div id="intIssues" class="int-chart-area"></div>
         </article>
         <article id="intRecentIssuesPanel" class="int-panel int-panel-wide">
-          <div class="int-panel-head"><div><span class="int-panel-tag">RECENT MAINTENANCE LOG</span><h3 data-ar="أحدث الأعطال والملاحظات" data-en="Recent Issues & Snags">Recent Issues & Snags</h3></div><span class="int-panel-symbol int-red-symbol">⚠</span></div>
+          <div class="int-panel-head"><div><span class="int-panel-tag" data-ar="سجل الصيانة الأخير" data-en="RECENT MAINTENANCE LOG">RECENT MAINTENANCE LOG</span><h3 data-ar="أحدث الأعطال والملاحظات" data-en="Recent Issues & Snags">Recent Issues & Snags</h3></div><span class="int-panel-symbol int-red-symbol">⚠</span></div>
           <div id="intRecentIssues" class="int-chart-area"></div>
         </article>
       </div>
-      <p id="intStatus" class="int-status" role="status">Loading dashboard data...</p>
+      <p id="intStatus" class="int-status" role="status" data-ar="جاري تحميل بيانات لوحة الإدارة..." data-en="Loading dashboard data...">Loading dashboard data...</p>
     </div>
   </div>
 </section>
@@ -1298,7 +1298,7 @@ footer{color:#71849d}
     </div>
   </section>
 
-  <footer>F16 Facility Management · Prototype v2</footer>
+  <footer data-ar="F16 إدارة المرافق · الإصدار 2" data-en="F16 Facility Management · Prototype v2">F16 Facility Management · Prototype v2</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
@@ -1317,7 +1317,7 @@ if (authFormEarly) authFormEarly.addEventListener("submit", async function(event
   const password = document.getElementById("authPassword").value;
   if (!button) return;
   button.disabled = true;
-  button.textContent = "جارٍ التحقق...";
+  button.textContent = lang === "ar" ? "جارٍ التحقق..." : "Verifying...";
   setAuthMessage("");
   try {
     const response = await f16Fetch(F16_API + "/api/login", {
@@ -1336,10 +1336,10 @@ if (authFormEarly) authFormEarly.addEventListener("submit", async function(event
     document.getElementById("authPassword").value = "";
     showAuthenticated(data.user);
   } catch (error) {
-    setAuthMessage(error.name === "AbortError" ? "انتهت مهلة الاتصال بالخادم. حاول تسجيل الدخول مرة أخرى." : "تعذر الاتصال بالخادم. حاول مرة أخرى.");
+    setAuthMessage(error.name === "AbortError" ? (lang === "ar" ? "انتهت مهلة الاتصال بالخادم. حاول تسجيل الدخول مرة أخرى." : "Connection timed out. Please try signing in again.") : (lang === "ar" ? "تعذر الاتصال بالخادم. حاول مرة أخرى." : "Could not connect to the server. Please try again."));
   } finally {
     button.disabled = false;
-    button.textContent = "تسجيل الدخول";
+    button.textContent = lang === "ar" ? "تسجيل الدخول" : "Sign in";
   }
 });
 const names=['بيانات الشيفت','الأعمال المنفذة','حالة المبنى','أعطال الصيانة','المتابعة','المخاطر','التسليم'];
@@ -1538,7 +1538,8 @@ function translatePage() {
     tabForm: lang === 'en' ? '📝 New Report' : '📝 تقرير جديد',
     tabHistory: lang === 'en' ? '📂 Report History' : '📂 سجل التقارير',
     tabUsers: lang === 'en' ? '👥 User Management' : '👥 إدارة المستخدمين',
-    tabAnalytics: lang === 'en' ? '📈 Performance Analytics' : '📈 تحليلات الأداء'
+    tabAnalytics: lang === 'en' ? '📈 Performance Analytics' : '📈 تحليلات الأداء',
+    tabInteractive: lang === 'en' ? '📊 DASHBOARD' : '📊 لوحة الإدارة'
   };
   Object.entries(tabLabels).forEach(([id, label]) => {
     const tab = $(id);
@@ -2474,7 +2475,10 @@ function reportHTML(r,print=false){
   const esc = value => {
     let raw = String(value == null || value === '' ? '—' : value);
     if (lang === 'en') {
-      const values = {'طبيعي':'Normal','يحتاج متابعة':'Needs follow-up','طارئ':'Emergency','طبيعي / Normal':'Normal','متابعة / Follow-up':'Follow-up','طارئ / Emergency':'Emergency','عالية / High':'High','متوسطة / Medium':'Medium','منخفضة / Low':'Low','تم الإبلاغ / Reported':'Reported','لم يتم / Not reported':'Not reported','قيد المتابعة / Pending':'Pending','قيد الإجراء / In progress':'In progress','مكتمل / Completed':'Completed'};
+      const values = {'طبيعي':'Normal','يحتاج متابعة':'Needs follow-up','طارئ':'Emergency','طبيعي / Normal':'Normal','متابعة / Follow-up':'Follow-up','طارئ / Emergency':'Emergency','عالية / High':'High','متوسطة / Medium':'Medium','منخفضة / Low':'Low','تم الإبلاغ / Reported':'Reported','لم يتم / Not reported':'Not reported','قيد المتابعة / Pending':'Pending','قيد الإجراء / In progress':'In progress','مكتمل / Completed':'Completed','صباحي':'Morning','بيني':'Between','ليلي':'Night'};
+      raw = values[raw] || raw;
+    } else {
+      const values = {'Normal':'طبيعي','Needs follow-up':'يحتاج متابعة','Emergency':'طارئ','Follow-up':'متابعة','High':'عالية','Medium':'متوسطة','Low':'منخفضة','Reported':'تم الإبلاغ','Not reported':'لم يتم','Pending':'قيد المتابعة','In progress':'قيد الإجراء','Completed':'مكتمل','Morning':'صباحي','Between':'بيني','Night':'ليلي'};
       raw = values[raw] || raw;
     }
     return raw.replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -2509,6 +2513,9 @@ function reportHTML(r,print=false){
     translations.forEach(([arText,enText]) => { reportHtml = reportHtml.replaceAll(arText,enText); });
     reportHtml = reportHtml.replace('<html lang="ar" dir="rtl">','<html lang="en" dir="ltr">');
     reportHtml = reportHtml.replace('</style>','body{direction:ltr}.clean-list{direction:ltr}.clean-list li{padding:4px 0 4px 18px}.clean-list li::before{left:0;right:auto}td,th{text-align:left}.doc-label{text-align:right}</style>');
+  } else {
+    const translations = [['INTERNAL DOCUMENT','مستند داخلي'],['SHIFT HANDOVER RECORD','سجل تسليم واستلام الشيفت'],['FACILITY MANAGEMENT','إدارة المرافق'],['Shift Handover Report','تقرير تسليم واستلام الشيفت'],['Date','التاريخ'],['Shift','الشيفت'],['Building status','حالة المبنى'],['Handed over by','المسؤول المسلّم'],['Received by','المسؤول المستلم'],['Job title','المسمى الوظيفي'],['Completed Tasks','الأعمال المنفذة'],['System checks','فحوصات الأنظمة'],['Recorded issues','الأعطال المسجلة'],['Follow-ups','مهام المتابعة'],['Building & Operations','حالة المبنى والتشغيل'],['Customer requests & complaints:','طلبات العميل والشكاوى:'],['Operational issues:','أعطال التشغيل:'],['MEP & Safety Systems','أنظمة MEP والسلامة'],['System','النظام'],['Status','الحالة'],['Remarks','ملاحظات'],['Workforce','القوى العاملة'],['Sector','القطاع'],['Headcount & details','العدد والملاحظات'],['Maintenance Snags','أعطال وملاحظات الصيانة'],['Description','الوصف'],['Priority','الأولوية'],['Ticket','رقم البلاغ'],['Reported','الإبلاغ'],['Response','الإجراء'],['Next Shift Follow-ups','مهام الشيفت التالي'],['Action','المهمة'],['Risks & Escalation','المخاطر والتصعيد'],['Escalation status:','حالة التصعيد:'],['Handover Sign-off','تأكيد التسليم والاستلام'],['Print / Save as PDF','طباعة / حفظ كملف PDF'],['Confidential / Internal Use','سري / للاستخدام الداخلي'],['Submitted:','وقت الإرسال:']];
+    translations.forEach(([enText,arText]) => { reportHtml = reportHtml.replaceAll(enText,arText); });
   }
   return reportHtml;
 }
