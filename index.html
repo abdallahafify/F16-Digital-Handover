@@ -815,6 +815,139 @@ footer{color:#71849d}
 @media(max-width:760px){#usersView #createUserForm .grid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){#usersView #createUserForm .grid{grid-template-columns:1fr}#usersView #usersList .row>*{flex:1 1 100%}#usersView #usersList select{width:100%}}
 
+
+/* Approved F16 dashboard mockup — all rules are scoped to #interactiveView. */
+#interactiveView{display:block!important;padding:0!important;overflow:hidden!important;border:1px solid #26364d!important;border-radius:22px!important;background:#07101f!important;color:#edf5ff!important;box-shadow:0 22px 55px rgba(0,0,0,.24)!important}
+#interactiveView .int-dashboard-shell{display:grid;grid-template-columns:156px minmax(0,1fr);min-height:850px;direction:ltr}
+#interactiveView .int-sidebar{display:flex;flex-direction:column;gap:8px;padding:22px 12px;background:linear-gradient(180deg,#0e1b31,#091426 76%,#101a2e);border-right:1px solid rgba(125,211,252,.16);border-left:0}
+#interactiveView .int-side-brand{display:flex;align-items:center;gap:8px;padding:2px 2px 22px;border-bottom:1px solid rgba(148,163,184,.16)}
+#interactiveView .int-side-logo{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:11px;background:linear-gradient(145deg,#fff,#dbeafe);color:#0b1830;font-size:16px;font-weight:1000;box-shadow:0 5px 16px rgba(255,255,255,.12)}
+#interactiveView .int-side-brand b,#interactiveView .int-side-brand small{display:block}
+#interactiveView .int-side-brand b{font-size:15px;letter-spacing:1.4px;color:#fff}
+#interactiveView .int-side-brand small{font-size:9px;color:#93a8c3;white-space:nowrap}
+#interactiveView .int-side-caption{margin:16px 7px 5px;color:#637d9e;font-size:9px;font-weight:900;letter-spacing:1.6px}
+#interactiveView .int-side-link{display:flex;align-items:center;gap:8px;padding:10px 9px;border:1px solid transparent;border-radius:10px;color:#a9bad0;text-decoration:none;font-size:10px;font-weight:750;white-space:nowrap}
+#interactiveView .int-side-link>span:first-child{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:7px;background:rgba(148,163,184,.09);font-size:15px}
+#interactiveView .int-side-link:hover,#interactiveView .int-side-link.active{color:#fff;background:linear-gradient(100deg,rgba(225,29,72,.28),rgba(225,29,72,.07));border-color:rgba(244,63,94,.25)}
+#interactiveView .int-side-link.active>span:first-child{background:#e11d48;color:#fff}
+#interactiveView .int-side-bottom{display:flex;align-items:center;gap:8px;margin-top:auto;padding:12px 5px 15px;border-top:1px solid rgba(148,163,184,.14)}
+#interactiveView .int-side-bottom b,#interactiveView .int-side-bottom small{display:block}
+#interactiveView .int-side-bottom b{font-size:10px;color:#dce8f6}
+#interactiveView .int-side-bottom small{font-size:8px;color:#8196b1}
+#interactiveView .int-live-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.12)}
+#interactiveView .int-vodafone{display:flex;align-items:center;gap:7px;padding:9px 4px 2px;color:#fff;font-size:13px;font-weight:850}
+#interactiveView .int-vodafone-mark{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#e11d48;color:#fff;font-size:22px;transform:rotate(180deg)}
+#interactiveView .int-dashboard-main{min-width:0;padding:13px 15px 18px;direction:inherit;background:radial-gradient(ellipse at 94% 0%,rgba(37,99,235,.10),transparent 29%),#081321}
+#interactiveView .int-hero{position:relative;display:flex;align-items:center;gap:16px;min-height:116px;margin:0 0 11px;padding:15px 18px;overflow:hidden;border:1px solid rgba(125,153,191,.22);border-radius:15px;background:radial-gradient(ellipse at 76% 20%,rgba(59,130,246,.22),transparent 35%),linear-gradient(105deg,#102541 0%,#0d1b30 65%,#1a2338 100%);box-shadow:inset 0 1px rgba(255,255,255,.06),0 12px 28px rgba(0,0,0,.18)}
+#interactiveView .int-hero:after{content:"";position:absolute;inset:auto -5% -68px 42%;height:95px;border-top:2px solid rgba(225,29,72,.55);border-radius:50%;transform:rotate(-4deg);pointer-events:none}
+#interactiveView .int-hero-brand{display:grid;justify-items:center;gap:0;min-width:104px;padding-right:14px;border-right:2px solid #e11d48}
+#interactiveView .int-hero-brand strong{font-size:32px;line-height:1;font-weight:1000;letter-spacing:-2px;color:#fff;text-shadow:0 0 18px rgba(125,211,252,.25)}
+#interactiveView .int-hero-brand span{font-size:9px;font-weight:750;color:#d9e6f6;white-space:nowrap}
+#interactiveView .int-hero-copy{position:relative;z-index:1;min-width:0}
+#interactiveView .int-eyebrow{display:block;color:#93c5fd;font-size:8px;font-weight:900;letter-spacing:1.7px}
+#interactiveView .int-hero h2{margin:5px 0 2px;color:#fff;font-size:clamp(18px,2vw,27px);font-weight:950;letter-spacing:.2px}
+#interactiveView .int-hero h2:before{display:none}
+#interactiveView .int-hero p{margin:0;color:#c1d0e2;font-size:11px}
+#interactiveView .int-hero-plane{margin-left:auto;position:relative;z-index:1;color:rgba(191,219,254,.78);font-size:58px;line-height:1;transform:rotate(-12deg);text-shadow:0 8px 18px rgba(59,130,246,.35)}
+#interactiveView .int-refresh{position:relative;z-index:2;align-self:flex-start;margin-left:0;padding:7px 10px;border:1px solid rgba(125,211,252,.25);border-radius:8px;background:rgba(8,20,36,.72);color:#dbeafe;font-size:9px;white-space:nowrap}
+#interactiveView .int-refresh:hover{background:#183552;border-color:#7dd3fc;transform:translateY(-1px)}
+#interactiveView .int-date-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px;border:1px solid #263a55;border-radius:12px;background:linear-gradient(110deg,#14243b,#0e1b2e);box-shadow:0 8px 20px rgba(0,0,0,.14)}
+#interactiveView .int-date-filter-title{display:flex;align-items:center;gap:8px;min-width:125px}
+#interactiveView .int-date-filter-title>span{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:rgba(59,130,246,.15);color:#93c5fd;font-size:17px}
+#interactiveView .int-date-filter-title strong,#interactiveView .int-date-filter-title small{display:block}
+#interactiveView .int-date-filter-title strong{font-size:10px;color:#f1f5f9}
+#interactiveView .int-date-filter-title small{font-size:8px;color:#91a4bd}
+#interactiveView .int-date-fields{display:flex;align-items:end;gap:7px;flex:1;justify-content:flex-end}
+#interactiveView .int-date-fields label{display:block;min-width:105px;margin:0;color:#cbd5e1;font-size:9px}
+#interactiveView .int-date-fields input{display:block;width:100%;min-height:30px;margin-top:3px;padding:4px 7px;border:1px solid #354b68;border-radius:7px;background:#0b1729;color:#e8f1fc;font-size:10px;color-scheme:dark}
+#interactiveView .int-date-apply,#interactiveView .int-date-reset{min-height:30px;padding:5px 10px!important;border-radius:7px!important;font-size:9px!important;white-space:nowrap}
+#interactiveView .int-date-apply{background:linear-gradient(135deg,#e11d48,#be123c)!important;color:#fff!important}
+#interactiveView .int-date-reset{background:#1c304a!important;color:#dbeafe!important;border:1px solid #344a67!important}
+#interactiveView .int-date-summary,#interactiveView .int-date-error{flex-basis:100%;margin:0;color:#8db4dc;font-size:9px}
+#interactiveView .int-date-error{color:#fda4af}
+#interactiveView .int-date-error:empty{display:none}
+#interactiveView .int-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:0 0 12px}
+#interactiveView .int-kpi{position:relative;display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto auto;column-gap:8px;align-content:center;min-width:0;min-height:104px;padding:12px;border:1px solid rgba(125,153,191,.22);border-radius:13px;overflow:hidden;box-shadow:0 9px 20px rgba(0,0,0,.17);transition:transform .18s,border-color .18s}
+#interactiveView .int-kpi:after{content:"";position:absolute;inset:auto -25px -43px auto;width:95px;height:95px;border-radius:50%;background:rgba(255,255,255,.055)}
+#interactiveView .int-kpi:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.45)}
+#interactiveView .int-kpi-icon{grid-row:1/4;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:20px}
+#interactiveView .int-kpi small{position:relative;z-index:1;display:block;margin:0;color:rgba(255,255,255,.88);font-size:9px;font-weight:750}
+#interactiveView .int-kpi strong{position:relative;z-index:1;display:block;margin-top:1px;color:#fff;font-size:27px;font-weight:950;line-height:1.1}
+#interactiveView .int-kpi em{position:relative;z-index:1;display:block;margin-top:4px;color:rgba(255,255,255,.7);font-size:7px;font-style:normal;letter-spacing:1px}
+#interactiveView .int-kpi-blue{background:linear-gradient(140deg,#0875d1,#073b82)}
+#interactiveView .int-kpi-green{background:linear-gradient(140deg,#0ca66a,#075b45)}
+#interactiveView .int-kpi-purple{background:linear-gradient(140deg,#8737d5,#47217f)}
+#interactiveView .int-kpi-orange{background:linear-gradient(140deg,#ed8512,#9b3d05)}
+#interactiveView .int-kpi-cyan{background:linear-gradient(140deg,#06a6c6,#07577a)}
+#interactiveView .int-kpi-indigo{background:linear-gradient(140deg,#5b4acb,#272d78)}
+#interactiveView .int-chart-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.95fr) minmax(0,1.15fr);gap:11px}
+#interactiveView .int-panel{position:relative;min-width:0;overflow:hidden;padding:13px;border:1px solid #263b59;border-radius:14px;background:linear-gradient(145deg,#101f35,#0b1729);box-shadow:0 10px 22px rgba(0,0,0,.15)}
+#interactiveView .int-panel:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,rgba(96,165,250,.45),transparent);pointer-events:none}
+#interactiveView .int-panel-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(100,126,160,.18)}
+#interactiveView .int-panel-tag{display:block;color:#7da7d3;font-size:7px;font-weight:900;letter-spacing:1.2px}
+#interactiveView .int-panel-head h3{margin:3px 0 0;color:#f1f5f9;font-size:13px;font-weight:900}
+#interactiveView .int-panel-head h3:before{display:none}
+#interactiveView .int-panel-symbol{display:grid;place-items:center;width:29px;height:29px;flex:none;border:1px solid rgba(56,189,248,.18);border-radius:9px;color:#7dd3fc;background:rgba(14,165,233,.1);font-size:16px}
+#interactiveView .int-red-symbol{color:#fb7185;background:rgba(225,29,72,.12);border-color:rgba(244,63,94,.2)}
+#interactiveView .int-gold-symbol{color:#fbbf24;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.25)}
+#interactiveView .int-top-performer{padding:5px 8px;border:1px solid rgba(245,158,11,.45);border-radius:99px;background:rgba(146,64,14,.18);color:#fcd34d;font-size:8px;font-weight:850;white-space:nowrap}
+#interactiveView .int-chart-area{min-height:175px;padding:4px 0}
+#interactiveView .int-panel-performance{grid-column:span 1}
+#interactiveView .int-panel-ranking{grid-column:span 2}
+#interactiveView .int-bars{display:flex;align-items:flex-end;justify-content:space-around;gap:8px;height:205px;padding:12px 5px 0;border-bottom:1px solid rgba(148,163,184,.24);background:repeating-linear-gradient(to top,transparent 0,transparent 39px,rgba(148,163,184,.09) 40px)}
+#interactiveView .int-bar-col{display:flex;flex:1;min-width:0;height:100%;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+#interactiveView .int-bar-value{color:#eaf2fc;font-size:10px;font-weight:900}
+#interactiveView .int-bar-track{display:flex;align-items:flex-end;justify-content:center;width:min(70%,42px);height:calc(100% - 42px);min-height:8px;border-radius:6px 6px 0 0;background:rgba(148,163,184,.08);overflow:hidden}
+#interactiveView .int-bar-track i{display:block;width:100%;min-height:2px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#38bdf8,#1d4ed8);box-shadow:0 0 12px rgba(56,189,248,.25)}
+#interactiveView .int-bar-col:nth-child(2) .int-bar-track i{background:linear-gradient(180deg,#22c55e,#15803d)}
+#interactiveView .int-bar-col:nth-child(3) .int-bar-track i{background:linear-gradient(180deg,#a78bfa,#7e22ce)}
+#interactiveView .int-bar-col:nth-child(4) .int-bar-track i{background:linear-gradient(180deg,#f59e0b,#c2410c)}
+#interactiveView .int-bar-col:nth-child(5) .int-bar-track i{background:linear-gradient(180deg,#2dd4bf,#0e7490)}
+#interactiveView .int-bar-name{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:#a9bad0;font-size:8px}
+#interactiveView .int-donut-layout{display:flex;align-items:center;justify-content:center;gap:10px;min-height:190px;flex-wrap:wrap}
+#interactiveView .int-donut{display:grid;place-items:center;width:142px;height:142px;flex:none;border-radius:50%;position:relative;background:conic-gradient(#2563eb 0deg 120deg,#7c3aed 120deg 240deg,#f59e0b 240deg 360deg)}
+#interactiveView .int-donut:after{content:"";position:absolute;inset:20px;border-radius:50%;background:#101f35}
+#interactiveView .int-donut-center{position:relative;z-index:1;display:grid;justify-items:center;color:#fff;font-size:23px;font-weight:950;line-height:1.05}
+#interactiveView .int-donut-center small{color:#94a9c3;font-size:9px;font-weight:700}
+#interactiveView .int-legend{display:grid;gap:9px;min-width:110px;max-width:155px}
+#interactiveView .int-legend-row{display:flex;align-items:center;gap:7px;color:#d7e4f4;font-size:9px}
+#interactiveView .int-legend-dot{width:8px;height:8px;flex:none;border-radius:50%}
+#interactiveView .int-legend-row b{margin-left:auto;color:#fff;font-size:9px}
+#interactiveView .int-trend-svg{display:block;width:100%;height:auto;min-width:240px;overflow:visible}
+#interactiveView .int-trend-grid{stroke:rgba(148,163,184,.16);stroke-dasharray:4 4}
+#interactiveView .int-trend-area{fill:rgba(225,29,72,.17)}
+#interactiveView .int-trend-line{fill:none;stroke:#fb4569;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+#interactiveView .int-trend-point{fill:#fb4569;stroke:#fecdd3;stroke-width:2}
+#interactiveView .int-trend-label{fill:#91a6c0;font-size:9px}
+#interactiveView .int-trend-value{fill:#f8fafc;font-size:10px;font-weight:900}
+#interactiveView .int-table-wrap{width:100%;overflow:auto}
+#interactiveView .int-ranking-table{width:100%;border-collapse:collapse;min-width:480px;color:#dce8f6;font-size:9px}
+#interactiveView .int-ranking-table th{padding:8px 7px;background:#142a47;color:#dceafe;text-align:left;font-weight:850;white-space:nowrap}
+#interactiveView .int-ranking-table td{padding:8px 7px;border-bottom:1px solid rgba(100,126,160,.14);white-space:nowrap}
+#interactiveView .int-ranking-table tbody tr:nth-child(odd){background:rgba(255,255,255,.025)}
+#interactiveView .int-ranking-table tbody tr:first-child td:nth-child(2){color:#fcd34d;font-weight:850}
+#interactiveView .int-rank-medal{color:#fbbf24;font-size:12px}
+#interactiveView .int-summary-layout{display:flex;align-items:center;gap:12px;min-height:170px}
+#interactiveView .int-health-ring{display:grid;place-items:center;width:112px;height:112px;flex:none;border-radius:50%;background:conic-gradient(#22c55e var(--health),#26364d 0)}
+#interactiveView .int-health-ring:before{content:"";position:absolute;width:86px;height:86px;border-radius:50%;background:#101f35}
+#interactiveView .int-health-ring b{position:relative;z-index:1;color:#fff;font-size:20px}
+#interactiveView .int-summary-stats{display:grid;gap:15px;min-width:0}
+#interactiveView .int-summary-stats strong{display:block;color:#f8fafc;font-size:19px;line-height:1.1}
+#interactiveView .int-summary-stats small{display:block;margin-top:3px;color:#91a6c0;font-size:9px}
+#interactiveView .int-status{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 10px;border:1px solid rgba(100,126,160,.18);border-radius:9px;color:#8fa6c1;background:rgba(7,19,35,.5);font-size:9px}
+#interactiveView .int-status:before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.12)}
+#interactiveView .int-empty{display:grid;place-items:center;min-height:140px;color:#91a6c0;font-size:10px;text-align:center}
+#interactiveView .int-empty p{margin:6px 0}
+@media(max-width:1150px){#interactiveView .int-dashboard-shell{grid-template-columns:135px minmax(0,1fr)}#interactiveView .int-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}#interactiveView .int-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#interactiveView .int-panel-ranking{grid-column:span 2}}
+@media(max-width:760px){#interactiveView .int-dashboard-shell{grid-template-columns:1fr}#interactiveView .int-sidebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:9px;border-right:0;border-bottom:1px solid rgba(125,211,252,.12)}#interactiveView .int-side-brand{grid-column:1/-1;padding:2px 4px 9px}#interactiveView .int-side-caption,#interactiveView .int-side-bottom,#interactiveView .int-vodafone{display:none}#interactiveView .int-side-link{justify-content:center;gap:4px;padding:7px 3px;font-size:9px}#interactiveView .int-side-link>span:first-child{width:20px;height:20px}#interactiveView .int-dashboard-main{padding:9px}#interactiveView .int-hero{flex-wrap:wrap;min-height:0;padding:12px}#interactiveView .int-hero-plane{font-size:34px}#interactiveView .int-chart-grid{grid-template-columns:1fr}#interactiveView .int-panel-ranking{grid-column:auto}}
+@media(max-width:520px){#interactiveView .int-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#interactiveView .int-kpi{min-height:88px;padding:9px;grid-template-columns:28px 1fr;column-gap:6px}#interactiveView .int-kpi-icon{width:28px;height:28px;font-size:16px}#interactiveView .int-kpi strong{font-size:22px}#interactiveView .int-date-filter-fields{flex-wrap:wrap}#interactiveView .int-date-fields label{min-width:calc(50% - 5px)}#interactiveView .int-hero-brand{min-width:75px;padding-right:8px}#interactiveView .int-hero-brand strong{font-size:25px}#interactiveView .int-hero-plane{display:none}#interactiveView .int-refresh{margin-left:auto}}
+@media(max-width:390px){#interactiveView .int-kpis{grid-template-columns:1fr}#interactiveView .int-side-link{font-size:8px}}
+#interactiveView.is-en .int-dashboard-main{direction:ltr}
+#interactiveView:not(.is-en) .int-dashboard-main{direction:rtl}
+#interactiveView:not(.is-en) .int-hero-brand{border-right:0;border-left:2px solid #e11d48;padding-right:0;padding-left:14px}
+#interactiveView:not(.is-en) .int-date-filter-title{direction:rtl}
+#interactiveView:not(.is-en) .int-ranking-table th,#interactiveView:not(.is-en) .int-ranking-table td{text-align:right}
+
 </style><style>
 /* Refined executive dashboard layout */
 #interactiveView{padding:22px;border:1px solid #26364d;border-radius:24px;background:radial-gradient(ellipse at 8% 0%,rgba(56,189,248,.13),transparent 34%),radial-gradient(ellipse at 92% 4%,rgba(225,29,72,.13),transparent 30%),linear-gradient(145deg,#080f1d,#0c1729 58%,#101d32);box-shadow:0 22px 55px rgba(0,0,0,.22)}
@@ -1051,50 +1184,78 @@ footer{color:#71849d}
   </section>
 
   <section id="interactiveView" class="hidden">
-    <div class="int-dashboard-shell">
-      <aside class="int-sidebar" aria-label="التنقل داخل الداشبورد">
-        <div class="int-side-brand"><span class="int-side-logo">F16</span><div><b>F16 CONTROL</b><small>FACILITY MANAGEMENT</small></div></div>
-        <div class="int-side-caption">WORKSPACE</div>
-        <a class="int-side-link active" href="#intOverview"><span>▦</span> نظرة عامة</a>
-        <a class="int-side-link" href="#intTrendPanel"><span>⌁</span> حركة التقارير</a>
-        <a class="int-side-link" href="#intWorkersPanel"><span>♙</span> أداء الفريق</a>
-        <a class="int-side-link" href="#intShiftsPanel"><span>◷</span> توزيع الشيفتات</a>
-        <div class="int-side-bottom"><span class="int-live-dot"></span><div><b>النظام يعمل</b><small>بيانات الأرشيف</small></div></div>
-      </aside>
-      <div class="int-dashboard-main">
-        <div id="intOverview" class="int-hero">
-          <div><span class="int-eyebrow">F16 · FACILITY PERFORMANCE</span><h2>لوحة القيادة التشغيلية</h2><p>نظرة تنفيذية على أداء الموقع، إنجازات الفريق، وحركة التقارير المسجلة.</p><span class="int-hero-caption">ADMIN OVERVIEW · ARCHIVE ANALYTICS</span></div>
-          <div class="int-hero-mark" aria-hidden="true"><span>F16</span><small>LIVE OVERVIEW</small></div>
-          <button type="button" class="int-refresh" onclick="refreshInteractiveDashboard()">↻ تحديث البيانات</button>
+  <div class="int-dashboard-shell">
+    <aside class="int-sidebar" aria-label="Dashboard navigation">
+      <div class="int-side-brand"><span class="int-side-logo">F16</span><div><b>F16</b><small>Digital Handover</small></div></div>
+      <div class="int-side-caption" data-ar="مساحة العمل" data-en="WORKSPACE">WORKSPACE</div>
+      <a class="int-side-link active" href="#intOverview"><span>⌂</span><span data-ar="لوحة القيادة" data-en="Dashboard">Dashboard</span></a>
+      <a class="int-side-link" href="#intTrendPanel"><span>⌁</span><span data-ar="حركة التقارير" data-en="Reports Trend">Reports Trend</span></a>
+      <a class="int-side-link" href="#intWorkersPanel"><span>♙</span><span data-ar="أداء الفريق" data-en="Staff Performance">Staff Performance</span></a>
+      <a class="int-side-link" href="#intRankingPanel"><span>🏆</span><span data-ar="ترتيب الموظفين" data-en="Staff Ranking">Staff Ranking</span></a>
+      <a class="int-side-link" href="#intShiftsPanel"><span>◷</span><span data-ar="توزيع الشيفتات" data-en="Shift Distribution">Shift Distribution</span></a>
+      <div class="int-side-bottom"><span class="int-live-dot"></span><div><b data-ar="النظام يعمل" data-en="System Online">System Online</b><small>F16 · ADMIN</small></div></div>
+      <div class="int-vodafone"><span class="int-vodafone-mark">◖</span><b>vodafone</b></div>
+    </aside>
+    <div class="int-dashboard-main">
+      <header id="intOverview" class="int-hero">
+        <div class="int-hero-brand"><strong>F16</strong><span>Digital Handover</span></div>
+        <div class="int-hero-copy">
+          <span class="int-eyebrow">F16 · FACILITY MANAGEMENT</span>
+          <h2 data-ar="لوحة تسليم واستلام الشيفت" data-en="Facility Shift Handover Dashboard">Facility Shift Handover Dashboard</h2>
+          <p data-ar="نظرة عامة على العمليات وأداء الفريق" data-en="Operations Overview & Performance Report">Operations Overview & Performance Report</p>
         </div>
-        <div class="int-date-filter" aria-label="فلتر الفترة الزمنية">
-          <div class="int-date-filter-title"><span>⌁</span><div><strong>تحديد الفترة الزمنية</strong><small>اعرض إحصائيات الداشبورد من تاريخ إلى تاريخ</small></div></div>
-          <div class="int-date-fields">
-            <label>من تاريخ<input type="date" id="intFrom" onchange="renderInteractiveData()"></label>
-            <label>إلى تاريخ<input type="date" id="intTo" onchange="renderInteractiveData()"></label>
-            <button type="button" class="int-date-apply" onclick="renderInteractiveData()">تطبيق الفترة</button>
-            <button type="button" class="int-date-reset" onclick="resetInteractiveFilters()">إظهار الكل</button>
-          </div>
-          <p id="intDateError" class="int-date-error" role="alert"></p>
-          <p id="intDateSummary" class="int-date-summary" aria-live="polite">يتم عرض كل الفترات</p>
+        <div class="int-hero-plane" aria-hidden="true">✈</div>
+        <button type="button" class="int-refresh" onclick="refreshInteractiveDashboard()">↻ <span data-ar="تحديث البيانات" data-en="Refresh Data">Refresh Data</span></button>
+      </header>
+      <div class="int-date-filter" aria-label="Dashboard date filter">
+        <div class="int-date-filter-title"><span>▦</span><div><strong data-ar="الفترة الزمنية" data-en="Date Range">Date Range</strong><small data-ar="حدد الفترة المطلوب تحليلها" data-en="Select the reporting period">Select the reporting period</small></div></div>
+        <div class="int-date-fields">
+          <label><span data-ar="من" data-en="From">From</span><input type="date" id="intFrom" onchange="renderInteractiveData()"></label>
+          <label><span data-ar="إلى" data-en="To">To</span><input type="date" id="intTo" onchange="renderInteractiveData()"></label>
+          <button type="button" class="int-date-apply" onclick="renderInteractiveData()" data-ar="تطبيق الفلتر" data-en="Apply Filters">Apply Filters</button>
+          <button type="button" class="int-date-reset" onclick="resetInteractiveFilters()" data-ar="إظهار الكل" data-en="Reset">Reset</button>
         </div>
-        <div class="int-kpis">
-          <article class="int-kpi"><span class="int-kpi-icon">▤</span><small>إجمالي التقارير</small><strong id="intReports">—</strong><em>REPORTS</em></article>
-          <article class="int-kpi"><span class="int-kpi-icon">✓</span><small>الأعمال المسجلة</small><strong id="intTasks">—</strong><em>RECORDED TASKS</em></article>
-          <article class="int-kpi"><span class="int-kpi-icon">⌁</span><small>الأعطال والملاحظات</small><strong id="intSnags">—</strong><em>ISSUES & SNAGS</em></article>
-          <article class="int-kpi"><span class="int-kpi-icon">◷</span><small>المتابعات المفتوحة</small><strong id="intPending">—</strong><em>OPEN FOLLOW-UPS</em></article>
-          <article class="int-kpi int-kpi-accent"><span class="int-kpi-icon">▦</span><small>أيام بها تقارير</small><strong id="intActiveDays">—</strong><em>ACTIVE REPORTING DAYS</em></article>
-        </div>
-        <div class="int-chart-grid">
-          <article id="intTrendPanel" class="int-panel int-panel-wide"><div class="int-panel-head"><div><span class="int-panel-tag">ACTIVITY OVERVIEW</span><h3>حركة التقارير اليومية</h3><p>عدد التقارير المسجلة بمرور الوقت</p></div><span class="int-panel-symbol">↗</span></div><div id="intTrend" class="int-chart-area"></div></article>
-          <article id="intWorkersPanel" class="int-panel"><div class="int-panel-head"><div><span class="int-panel-tag">TEAM LEADERBOARD</span><h3>ترتيب أداء الموظفين</h3><p>الأعمال المنفذة حسب المسؤول المُسلِّم</p></div><span class="int-panel-symbol">♙</span></div><div id="intWorkers" class="int-chart-area"></div></article>
-          <article id="intShiftsPanel" class="int-panel"><div class="int-panel-head"><div><span class="int-panel-tag">SHIFT DISTRIBUTION</span><h3>توزيع الشيفتات</h3><p>نسبة التقارير لكل شيفت</p></div><span class="int-panel-symbol">◉</span></div><div id="intShifts" class="int-chart-area"></div></article>
-        </div>
-        <article class="int-panel int-highlights-panel"><div class="int-panel-head"><div><span class="int-panel-tag">KEY INSIGHTS</span><h3>ملخص الأداء</h3><p>أهم المؤشرات المستخلصة من التقارير</p></div><span class="int-panel-symbol">✦</span></div><div id="intHighlights" class="int-highlights"></div></article>
-        <p id="intStatus" class="int-status" role="status">جاري تحميل بيانات الداشبورد...</p>
+        <p id="intDateError" class="int-date-error" role="alert"></p>
+        <p id="intDateSummary" class="int-date-summary" aria-live="polite">All periods</p>
       </div>
+      <div class="int-kpis">
+        <article class="int-kpi int-kpi-blue"><span class="int-kpi-icon">▤</span><small data-ar="إجمالي التقارير" data-en="Total Reports">Total Reports</small><strong id="intReports">—</strong><em>REPORTS</em></article>
+        <article class="int-kpi int-kpi-green"><span class="int-kpi-icon">♙</span><small data-ar="إجمالي الموظفين" data-en="Total Staff">Total Staff</small><strong id="intStaff">—</strong><em>EMPLOYEES</em></article>
+        <article class="int-kpi int-kpi-purple"><span class="int-kpi-icon">✓</span><small data-ar="الأعمال المنفذة" data-en="Completed Tasks">Completed Tasks</small><strong id="intTasks">—</strong><em>RECORDED TASKS</em></article>
+        <article class="int-kpi int-kpi-orange"><span class="int-kpi-icon">⚠</span><small data-ar="الأعطال والملاحظات" data-en="Open Issues">Open Issues</small><strong id="intSnags">—</strong><em>ISSUES & SNAGS</em></article>
+        <article class="int-kpi int-kpi-cyan"><span class="int-kpi-icon">⚙</span><small data-ar="فحوصات الأنظمة" data-en="System Checks">System Checks</small><strong id="intSystems">—</strong><em>MEP & SAFETY</em></article>
+        <article class="int-kpi int-kpi-indigo"><span class="int-kpi-icon">◷</span><small data-ar="المتابعات المفتوحة" data-en="Follow-ups">Follow-ups</small><strong id="intPending">—</strong><em>OPEN FOLLOW-UPS</em></article>
+      </div>
+      <div class="int-chart-grid">
+        <article id="intWorkersPanel" class="int-panel int-panel-performance">
+          <div class="int-panel-head"><div><span class="int-panel-tag">TEAM PERFORMANCE</span><h3 data-ar="أداء الموظفين" data-en="Staff Performance">Staff Performance</h3></div><span id="intTopPerformer" class="int-top-performer">🏆 Top Performer</span></div>
+          <div id="intWorkers" class="int-chart-area"></div>
+        </article>
+        <article id="intShiftsPanel" class="int-panel">
+          <div class="int-panel-head"><div><span class="int-panel-tag">SHIFT OVERVIEW</span><h3 data-ar="توزيع الشيفتات" data-en="Shift Distribution">Shift Distribution</h3></div><span class="int-panel-symbol">◉</span></div>
+          <div id="intShifts" class="int-chart-area"></div>
+        </article>
+        <article id="intTrendPanel" class="int-panel">
+          <div class="int-panel-head"><div><span class="int-panel-tag">ACTIVITY OVERVIEW</span><h3 data-ar="حركة التقارير" data-en="Reports Trend">Reports Trend</h3></div><span class="int-panel-symbol int-red-symbol">↗</span></div>
+          <div id="intTrend" class="int-chart-area"></div>
+        </article>
+        <article id="intRankingPanel" class="int-panel int-panel-ranking">
+          <div class="int-panel-head"><div><span class="int-panel-tag">TEAM LEADERBOARD</span><h3 data-ar="ترتيب الموظفين" data-en="Staff Ranking">Staff Ranking</h3></div><span class="int-panel-symbol int-gold-symbol">🏆</span></div>
+          <div class="int-table-wrap"><table class="int-ranking-table"><thead><tr><th>#</th><th data-ar="الموظف" data-en="Employee">Employee</th><th data-ar="الأعمال" data-en="Tasks Done">Tasks Done</th><th data-ar="التقارير" data-en="Reports">Reports</th><th data-ar="الأعطال" data-en="Issues">Issues</th><th data-ar="المتابعات" data-en="Follow-ups">Follow-ups</th></tr></thead><tbody id="intRanking"></tbody></table></div>
+        </article>
+        <article id="intIssuesPanel" class="int-panel">
+          <div class="int-panel-head"><div><span class="int-panel-tag">ISSUES OVERVIEW</span><h3 data-ar="الأعطال حسب الأولوية" data-en="Issues by Priority">Issues by Priority</h3></div><span class="int-panel-symbol int-red-symbol">!</span></div>
+          <div id="intIssues" class="int-chart-area"></div>
+        </article>
+        <article id="intSummaryPanel" class="int-panel">
+          <div class="int-panel-head"><div><span class="int-panel-tag">OPERATIONAL SUMMARY</span><h3 data-ar="ملخص التشغيل" data-en="Summary">Summary</h3></div><span class="int-panel-symbol">▥</span></div>
+          <div id="intSummary" class="int-chart-area"></div>
+        </article>
+      </div>
+      <p id="intStatus" class="int-status" role="status">Loading dashboard data...</p>
     </div>
-  </section>
+  </div>
+</section>
 <section id="usersView" class="hidden">
     <div class="card">
       <h2>إدارة المستخدمين</h2>
@@ -1695,40 +1856,87 @@ function resetInteractiveFilters(){
   renderInteractiveData();
 }
 function renderInteractiveData(){
-  if(!dashboardLoaded){$('intStatus').textContent=(lang==='ar'?'جاري تحميل بيانات الرسومات...':'Loading chart data...');return}
-  const from=$('intFrom').value,to=$('intTo').value;
+  if(!dashboardLoaded){$('intStatus').textContent=(lang==='ar'?'جاري تحميل بيانات الداشبورد...':'Loading dashboard data...');return}
+  const from=$('intFrom').value,to=$('intTo').value,ar=lang==='ar';
+  $('interactiveView').classList.toggle('is-en',!ar);
   if(from&&to&&from>to){
-    $('intDateError').textContent=(lang==='ar'?'تاريخ البداية يجب أن يكون قبل تاريخ النهاية.':'The start date must be before the end date.');
-    $('intStatus').textContent=(lang==='ar'?'راجع نطاق التاريخ المحدد.':'Check the selected date range.');
+    $('intDateError').textContent=ar?'تاريخ البداية يجب أن يكون قبل تاريخ النهاية.':'The start date must be before the end date.';
+    $('intStatus').textContent=ar?'راجع نطاق التاريخ المحدد.':'Check the selected date range.';
     return;
   }
   $('intDateError').textContent='';
   const rows=interactiveRows();
-  $('intDateSummary').textContent=(from||to?(lang==='ar'?'الفترة المحددة: '+(from||'من البداية')+' إلى '+(to||'حتى الآن')+' · التقارير المطابقة: '+rows.length:'Selected period: '+(from||'Start')+' to '+(to||'Present')+' · Matching reports: '+rows.length):(lang==='ar'?(lang==='ar'?'يتم عرض كل الفترات · إجمالي التقارير: '+rows.length:'All periods · Total reports: '+rows.length):'All periods · Total reports: '+rows.length));
-  let tasks=0,snags=0,pending=0;const workers={},shifts={},dates={};
+  $('intDateSummary').textContent=(from||to?(ar?'الفترة المحددة: ':'Selected period: ')+(from|| (ar?'من البداية':'Start'))+' — '+(to||(ar?'حتى الآن':'Present'))+' · '+(ar?'التقارير: ':'Reports: ')+rows.length:(ar?'كل الفترات · إجمالي التقارير: ':'All periods · Total reports: ')+rows.length);
+  const workers={},shifts={},dates={},priorities={high:0,medium:0,low:0};
+  let tasks=0,snags=0,pending=0,systems=0,normalSystems=0,totalFollowups=0,completedFollowups=0;
   rows.forEach(x=>{
-    const d=x.detail,names=dashOwners(x),date=dashDate(x);
-    const taskCount=dashTaskCount(d),snagCount=dashSnagCount(d),open=dashPendingCount(d);
-    tasks+=taskCount;snags+=snagCount;pending+=open;dashSenders(x).forEach(person=>{workers[person.key]??={name:person.label,tasks:0};workers[person.key].tasks+=taskCount;});
+    const d=x.detail||{},date=dashDate(x),taskCount=dashTaskCount(d);
+    const owners=dashOwners(x),senders=dashSenders(x);
+    const snagRows=(Array.isArray(d.snags)?d.snags:[]).filter(v=>String(v?.description||'').trim());
+    const followRows=(Array.isArray(d.followups)?d.followups:[]).filter(v=>String(v?.description||'').trim());
+    const systemRows=Array.isArray(d.systems)?d.systems:[];
+    const openRows=followRows.filter(v=>!/completed|مكتمل/i.test(String(v.status||'')));
+    tasks+=taskCount;snags+=snagRows.length;pending+=openRows.length;totalFollowups+=followRows.length;completedFollowups+=followRows.length-openRows.length;
+    systems+=systemRows.length;
+    normalSystems+=systemRows.filter(v=>/طبيعي|normal/i.test(String(v.status||''))).length;
+    owners.forEach(person=>{
+      workers[person.key]??={name:person.label,tasks:0,reports:0,issues:0,followups:0,last:''};
+      workers[person.key].reports++;
+      workers[person.key].issues+=snagRows.length;
+      workers[person.key].followups+=openRows.length;
+      if(date>workers[person.key].last)workers[person.key].last=date;
+    });
+    senders.forEach(person=>{
+      workers[person.key]??={name:person.label,tasks:0,reports:0,issues:0,followups:0,last:''};
+      workers[person.key].tasks+=taskCount;
+    });
+    snagRows.forEach(v=>{
+      const priority=String(v.priority||'');
+      if(/عالية|high/i.test(priority))priorities.high++;
+      else if(/منخفضة|low/i.test(priority))priorities.low++;
+      else priorities.medium++;
+    });
     dashShiftTokens(x).split(/\s*\+\s*/).filter(Boolean).forEach(sh=>shifts[sh]=(shifts[sh]||0)+1);
     if(date)dates[date]=(dates[date]||0)+1;
   });
-  $('intReports').textContent=rows.length;$('intTasks').textContent=tasks;$('intSnags').textContent=snags;$('intPending').textContent=pending;$('intActiveDays').textContent=Object.keys(dates).length;
-  const palette=['#38bdf8','#22c55e','#f59e0b','#a78bfa','#fb7185','#2dd4bf'];
-  const esc=escapeHtml;
-  const workerRows=Object.entries(workers).map(([key,value])=>({key,name:value.name,tasks:value.tasks})).sort((a,b)=>b.tasks-a.tasks).slice(0,10);
-  const workerMax=Math.max(1,...workerRows.map(x=>x.tasks));
-  $('intWorkers').innerHTML=workerRows.length?'<div class="int-leaderboard">'+workerRows.map((person,i)=>'<div class="int-leader-row"><span class="int-leader-rank">'+String(i+1).padStart(2,'0')+'</span><div class="int-leader-person"><b>'+esc(person.name)+'</b><div class="int-leader-track"><i style="width:'+Math.max(2,person.tasks/workerMax*100)+'%"></i></div></div><strong class="int-leader-score">'+person.tasks+' <small>عمل</small></strong></div>').join('')+'</div>':'<div class="int-empty"><span>♙</span><p>لا توجد بيانات موظفين في الفترة المحددة</p></div>';
-  const shiftRows=Object.entries(shifts).sort((a,b)=>b[1]-a[1]),totalShifts=shiftRows.reduce((a,x)=>a+x[1],0),radius=66,cx=105,cy=105,circ=2*Math.PI*radius;
-  let shiftOffset=0;
-  const shiftSegments=shiftRows.map(([name,value],i)=>{const len=totalShifts?value/totalShifts*circ:0,seg='<circle class="int-donut-segment" data-filter-value="'+esc(name)+'" cx="'+cx+'" cy="'+cy+'" r="'+radius+'" fill="none" stroke="'+palette[i%palette.length]+'" stroke-width="25" stroke-dasharray="'+len+' '+(circ-len)+'" stroke-dashoffset="'+(-shiftOffset)+'" transform="rotate(-90 '+cx+' '+cy+')" tabindex="0" role="button"><title>'+esc(name)+': '+value+'</title></circle>';shiftOffset+=len;return seg}).join('');
-  $('intShifts').innerHTML=shiftRows.length?'<div class="int-donut-layout"><svg class="int-donut-svg" viewBox="0 0 210 210" role="img" aria-label="'+(lang==='ar'?'توزيع الشيفتات':'Shift distribution')+'"><circle cx="105" cy="105" r="66" fill="none" stroke="rgba(148,163,184,.15)" stroke-width="25"/>'+shiftSegments+'<text x="105" y="101" text-anchor="middle" class="int-donut-total">'+totalShifts+'</text><text x="105" y="120" text-anchor="middle" class="int-donut-caption">'+(lang==='ar'?'تقارير':'Reports')+'</text></svg><div class="int-donut-legend">'+shiftRows.map(([name,value],i)=>'<button type="button" data-filter-value="'+esc(name)+'"><i style="background:'+palette[i%palette.length]+'"></i><span>'+esc(name)+'</span><b>'+value+'</b></button>').join('')+'</div></div>':'<p class="muted">لا توجد بيانات</p>';
-  const dateRows=Object.entries(dates).sort((a,b)=>a[0].localeCompare(b[0])).slice(-14),trendMax=Math.max(1,...dateRows.map(x=>x[1]));
-  if(dateRows.length){const points=dateRows.map(([date,value],i)=>({date,value,x:35+i*(610/Math.max(1,dateRows.length-1)),y:145-value/trendMax*112}));const path=points.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');$('intTrend').innerHTML='<div class="int-svg-wrap"><svg class="int-chart-svg int-trend-svg" viewBox="0 0 680 190" role="img" aria-label="'+(lang==='ar'?'اتجاه التقارير حسب التاريخ':'Report trend by date')+'"><path d="M35 145H645" class="int-svg-axis"/><path d="M35 89H645M35 33H645" class="int-svg-grid"/><path d="'+path+'" class="int-trend-line"/>'+points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="6" class="int-trend-point" tabindex="0" role="button" data-filter-value="'+p.date+'"><title>'+p.date+': '+p.value+' تقرير</title></circle><text x="'+p.x+'" y="174" text-anchor="middle" class="int-svg-date">'+esc(p.date.slice(5))+'</text><text x="'+p.x+'" y="'+(p.y-12)+'" text-anchor="middle" class="int-svg-value">'+p.value+'</text>').join('')+'</svg></div>'}else $('intTrend').innerHTML='<p class="muted">'+(lang==='ar'?'لا توجد بيانات زمنية':'No timeline data')+'</p>';
-  const top=workerRows[0];
-  $('intHighlights').innerHTML='<div><span>'+(lang==='ar'?'أكثر موظف في عدد الأعمال المسجلة':'Top employee by recorded tasks')+'</span><strong>'+escapeHtml(top?top.name:'—')+'</strong></div><div><span>'+(lang==='ar'?'عدد الأعمال المسجلة له':'Tasks recorded for this employee')+'</span><strong>'+(top?top.tasks:0)+'</strong></div><div><span>'+(lang==='ar'?'متوسط الأعمال لكل تقرير':'Average tasks per report')+'</span><strong>'+(rows.length?(tasks/rows.length).toFixed(1):'0')+'</strong></div>';
-  $('intStatus').textContent=(from||to?(lang==='ar'?'عدد التقارير داخل الفترة المحددة: ':'Reports in selected period: '):(lang==='ar'?'يتم عرض جميع التقارير المحفوظة: ':'All saved reports: '))+rows.length+(lang==='ar'?'. الرسومات والإحصائيات تتحدث تلقائيًا مع تحديث البيانات.':'. Charts and statistics update automatically when data is refreshed.');
+  const ranked=Object.values(workers).sort((a,b)=>b.tasks-a.tasks||b.reports-a.reports||a.name.localeCompare(b.name));
+  const top=ranked[0],maxTasks=Math.max(1,...ranked.slice(0,5).map(x=>x.tasks));
+  $('intReports').textContent=rows.length;
+  $('intStaff').textContent=ranked.length;
+  $('intTasks').textContent=tasks;
+  $('intSnags').textContent=snags;
+  $('intSystems').textContent=systems;
+  $('intPending').textContent=pending;
+  $('intTopPerformer').textContent=top?(ar?'🏆 الأكثر إنجازًا: ':'🏆 Top Performer: ')+top.name:(ar?'🏆 لا توجد بيانات':'🏆 No data');
+  const workerRows=ranked.slice(0,5);
+  $('intWorkers').innerHTML=workerRows.length?'<div class="int-bars">'+workerRows.map((p,i)=>'<div class="int-bar-col"><b class="int-bar-value">'+p.tasks+'</b><div class="int-bar-track"><i style="height:'+Math.max(2,p.tasks/maxTasks*100)+'%"></i></div><span class="int-bar-name" title="'+escapeHtml(p.name)+'">'+escapeHtml(p.name)+'</span></div>').join('')+'</div>':'<div class="int-empty"><p>'+(ar?'لا توجد بيانات موظفين':'No employee data')+'</p></div>';
+  $('intRanking').innerHTML=ranked.length?ranked.slice(0,10).map((p,i)=>'<tr><td>'+(i===0?'<span class="int-rank-medal">🏆</span>':i+1)+'</td><td>'+escapeHtml(p.name)+'</td><td><strong>'+p.tasks+'</strong></td><td>'+p.reports+'</td><td>'+p.issues+'</td><td>'+p.followups+'</td></tr>').join(''):'<tr><td colspan="6">'+(ar?'لا توجد بيانات مطابقة':'No matching data')+'</td></tr>';
+  const shiftRows=Object.entries(shifts).sort((a,b)=>b[1]-a[1]),shiftTotal=shiftRows.reduce((sum,v)=>sum+v[1],0);
+  const shiftColors=['#1687ee','#8b43e6','#f59e0b','#22c55e','#06b6d4'];
+  let shiftAngle=0;
+  const shiftStops=shiftRows.map((v,i)=>{const start=shiftAngle;shiftAngle+=shiftTotal?v[1]/shiftTotal*360:0;return shiftColors[i%shiftColors.length]+' '+start+'deg '+shiftAngle+'deg'}).join(',');
+  $('intShifts').innerHTML=shiftRows.length?'<div class="int-donut-layout"><div class="int-donut" style="background:conic-gradient('+shiftStops+')"><div class="int-donut-center">'+shiftTotal+'<small>'+(ar?'تقارير':'Reports')+'</small></div></div><div class="int-legend">'+shiftRows.map((v,i)=>'<div class="int-legend-row"><i class="int-legend-dot" style="background:'+shiftColors[i%shiftColors.length]+'"></i><span>'+escapeHtml(v[0])+'</span><b>'+v[1]+' <small>'+(shiftTotal?Math.round(v[1]/shiftTotal*100):0)+'%</small></b></div>').join('')+'</div></div>':'<div class="int-empty"><p>'+(ar?'لا توجد بيانات للشيفتات':'No shift data')+'</p></div>';
+  const dateRows=Object.entries(dates).sort((a,b)=>a[0].localeCompare(b[0])).slice(-12);
+  if(dateRows.length){
+    const W=520,H=190,L=30,R=14,T=16,B=34,max=Math.max(1,...dateRows.map(v=>v[1]));
+    const pts=dateRows.map((v,i)=>({x:L+(dateRows.length===1?(W-L-R)/2:i*(W-L-R)/(dateRows.length-1)),y:H-B-v[1]/max*(H-T-B),value:v[1],date:v[0]}));
+    const line=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+    const area=line+' L '+pts[pts.length-1].x+' '+(H-B)+' L '+pts[0].x+' '+(H-B)+' Z';
+    $('intTrend').innerHTML='<svg class="int-trend-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(ar?'عدد التقارير حسب التاريخ':'Reports by date')+'"><path class="int-trend-grid" d="M'+L+' '+(H-B)+'H'+(W-R)+' M'+L+' '+(T+(H-B-T)/2)+'H'+(W-R)+' M'+L+' '+T+'H'+(W-R)+'"/><path class="int-trend-area" d="'+area+'"/><path class="int-trend-line" d="'+line+'"/>'+pts.map(p=>'<circle class="int-trend-point" cx="'+p.x+'" cy="'+p.y+'" r="4"/><text class="int-trend-value" x="'+p.x+'" y="'+(p.y-9)+'" text-anchor="middle">'+p.value+'</text><text class="int-trend-label" x="'+p.x+'" y="'+(H-12)+'" text-anchor="middle">'+escapeHtml(p.date.slice(5))+'</text>').join('')+'</svg>';
+  }else $('intTrend').innerHTML='<div class="int-empty"><p>'+(ar?'لا توجد بيانات زمنية':'No timeline data')+'</p></div>';
+  const priorityTotal=priorities.high+priorities.medium+priorities.low;
+  const issueStops=priorityTotal?[
+    '#ef3340 0deg '+(priorities.high/priorityTotal*360)+'deg',
+    '#f59e0b '+(priorities.high/priorityTotal*360)+'deg '+((priorities.high+priorities.medium)/priorityTotal*360)+'deg',
+    '#1687ee '+((priorities.high+priorities.medium)/priorityTotal*360)+'deg 360deg'
+  ].join(','):'#26364d 0deg 360deg';
+  $('intIssues').innerHTML='<div class="int-donut-layout"><div class="int-donut" style="background:conic-gradient('+issueStops+')"><div class="int-donut-center">'+snags+'<small>'+(ar?'أعطال':'Issues')+'</small></div></div><div class="int-legend"><div class="int-legend-row"><i class="int-legend-dot" style="background:#ef3340"></i><span>'+(ar?'عالية':'High')+'</span><b>'+priorities.high+'</b></div><div class="int-legend-row"><i class="int-legend-dot" style="background:#f59e0b"></i><span>'+(ar?'متوسطة':'Medium')+'</span><b>'+priorities.medium+'</b></div><div class="int-legend-row"><i class="int-legend-dot" style="background:#1687ee"></i><span>'+(ar?'منخفضة':'Low')+'</span><b>'+priorities.low+'</b></div></div></div>';
+  const health=systems?Math.round(normalSystems/systems*100):0;
+  const healthText=systems?health+'%':'—';
+  $('intSummary').innerHTML='<div class="int-summary-layout"><div class="int-health-ring" style="--health:'+(systems?health*3.6:0)+'deg"><b>'+healthText+'</b></div><div class="int-summary-stats"><div><strong>'+systems+'</strong><small>'+(ar?'إجمالي فحوصات الأنظمة':'Total System Checks')+'</small></div><div><strong>'+pending+'</strong><small>'+(ar?'متابعات مفتوحة':'Open Follow-ups')+'</small></div><div><strong>'+completedFollowups+'/'+totalFollowups+'</strong><small>'+(ar?'متابعات مكتملة':'Completed Follow-ups')+'</small></div></div></div>';
+  $('intStatus').textContent=(ar?'تم تحديث الداشبورد من ':'Dashboard updated from ')+rows.length+(ar?' تقرير محفوظ.':' saved reports.');
 }
+
 ['intFrom','intTo'].forEach(id=>{
   const input=$(id);
   if(input){
