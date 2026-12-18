@@ -975,6 +975,46 @@ footer{color:#71849d}
 #mainHeaderTop .header-actions{direction:ltr;display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:9px;flex-wrap:nowrap}
 #mainHeaderTop #logoutBtn,#mainHeaderTop #langBtn{position:static;inset:auto;top:auto;z-index:auto;white-space:nowrap;min-width:82px;box-shadow:none}
 @media(max-width:560px){#mainHeaderTop{gap:8px}#mainHeaderTop .brand{font-size:19px}#mainHeaderTop .header-actions{gap:6px}#mainHeaderTop #logoutBtn,#mainHeaderTop #langBtn{padding:7px 9px;font-size:11px;min-width:0}}
+
+/* Compact workforce layout: keep Morning and Evening side by side. */
+#formView #workforce > .field:nth-child(1),
+#formView #workforce > .field:nth-child(3){
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:12px;
+}
+#formView #workforce > .field:nth-child(1) > label,
+#formView #workforce > .field:nth-child(3) > label{
+  grid-column:1/-1;
+  margin:0;
+}
+#formView #workforce > .field:nth-child(1) > .item,
+#formView #workforce > .field:nth-child(3) > .item{
+  min-width:0;
+  margin:0;
+  padding:10px;
+  border-radius:10px;
+}
+#formView #workforce > .field:nth-child(1) .itemhead,
+#formView #workforce > .field:nth-child(3) .itemhead{
+  margin-bottom:7px;
+  padding-bottom:5px;
+}
+#formView #workforce > .field:nth-child(1) .grid{gap:7px}
+#formView #workforce > .field:nth-child(3) .grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+}
+#formView #workforce .item .field{min-width:0;margin-bottom:3px}
+#formView #workforce .item label{font-size:11px;margin-bottom:4px;line-height:1.35}
+#formView #workforce .item input{min-height:36px;padding:7px 9px;border-radius:8px;font-size:13px}
+#formView #workforce .item .field.full{grid-column:1/-1}
+@media(max-width:560px){
+  #formView #workforce > .field:nth-child(1),
+  #formView #workforce > .field:nth-child(3){grid-template-columns:1fr}
+  #formView #workforce > .field:nth-child(3) .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style><style>
 /* Refined executive dashboard layout */
 #interactiveView{padding:22px;border:1px solid #26364d;border-radius:24px;background:radial-gradient(ellipse at 8% 0%,rgba(56,189,248,.13),transparent 34%),radial-gradient(ellipse at 92% 4%,rgba(225,29,72,.13),transparent 30%),linear-gradient(145deg,#080f1d,#0c1729 58%,#101d32);box-shadow:0 22px 55px rgba(0,0,0,.22)}
