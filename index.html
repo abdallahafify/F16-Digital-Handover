@@ -1303,6 +1303,10 @@ footer{color:#71849d}
 @media(prefers-reduced-motion:reduce){
   #interactiveView .int-kpi{transition:none}
 }
+
+/* Remove Recent Issues & Snags from the dashboard only */
+#interactiveView #intRecentIssuesPanel{display:none!important}
+#interactiveView #intIssuesPanel{grid-column:1/-1;min-height:220px}
 </style>
 </head>
 <body class="auth-locked">
