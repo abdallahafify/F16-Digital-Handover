@@ -1408,6 +1408,60 @@ footer{color:#71849d}
     </form>
   </div>
 </div>
+<script>
+/* Independent F16 sign-in handler: must work even if the main application script fails. */
+(function () {
+  const form = document.getElementById("authForm");
+  if (!form || form.dataset.independentAuth === "1") return;
+  form.dataset.independentAuth = "1";
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const button = document.getElementById("authSubmit");
+    const username = document.getElementById("authUsername");
+    const password = document.getElementById("authPassword");
+    const message = document.getElementById("authMessage");
+    if (!button || !username || !password) return;
+    if (!username.value.trim() || !password.value) {
+      if (message) message.textContent = "يرجى إدخال اسم المستخدم وكلمة المرور.";
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "جارٍ التحقق...";
+    if (message) message.textContent = "";
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch("https://f16-ho-api.abdallahafify2003.workers.dev/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: username.value.trim(), password: password.value }),
+        signal: controller.signal
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success || !data.token) {
+        if (message) message.textContent =
+          data.message === "Invalid username or password"
+            ? "اسم المستخدم أو كلمة المرور غير صحيحة."
+            : (data.message || "تعذر تسجيل الدخول. حاول مرة أخرى.");
+        return;
+      }
+      sessionStorage.setItem("f16_session", data.token);
+      password.value = "";
+      window.location.reload();
+    } catch (error) {
+      if (message) message.textContent = error.name === "AbortError"
+        ? "انتهت مهلة الاتصال بالخادم. حاول مرة أخرى."
+        : "تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.";
+    } finally {
+      clearTimeout(timeout);
+      if (button.isConnected) {
+        button.disabled = false;
+        button.textContent = "تسجيل الدخول";
+      }
+    }
+  });
+})();
+</script>
 <header>
   <div class="top" id="mainHeaderTop">
     <div class="header-brand-block">
@@ -1678,42 +1732,7 @@ let lang='ar',step=0,reportId=null;
 
 const $=id=>document.getElementById(id);
 
-// Register login before the rest of the page initialization so an unrelated
-// dashboard/form initialization error cannot leave the sign-in button inert.
-const authFormEarly = document.getElementById("authForm");
-if (authFormEarly) authFormEarly.addEventListener("submit", async function(event) {
-  event.preventDefault();
-  const button = document.getElementById("authSubmit");
-  const username = document.getElementById("authUsername").value.trim();
-  const password = document.getElementById("authPassword").value;
-  if (!button) return;
-  button.disabled = true;
-  button.textContent = lang === "ar" ? "جارٍ التحقق..." : "Verifying...";
-  setAuthMessage("");
-  try {
-    const response = await f16Fetch(F16_API + "/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password })
-    }, 15000);
-    const data = await response.json();
-    if (!response.ok || !data.success) {
-      setAuthMessage(data.message === "Invalid username or password"
-        ? "اسم المستخدم أو كلمة المرور غير صحيحة."
-        : (data.message || "تعذر تسجيل الدخول."));
-      return;
-    }
-    sessionStorage.setItem("f16_session", data.token);
-    document.getElementById("authPassword").value = "";
-    showAuthenticated(data.user);
-  } catch (error) {
-    setAuthMessage(error.name === "AbortError" ? (lang === "ar" ? "انتهت مهلة الاتصال بالخادم. حاول تسجيل الدخول مرة أخرى." : "Connection timed out. Please try signing in again.") : (lang === "ar" ? "تعذر الاتصال بالخادم. حاول مرة أخرى." : "Could not connect to the server. Please try again."));
-  } finally {
-    button.disabled = false;
-    button.textContent = lang === "ar" ? "تسجيل الدخول" : "Sign in";
-  }
-});
-const names=['بيانات الشيفت','الأعمال المنفذة','حالة المبنى','أعطال الصيانة','المتابعة','المخاطر','التسليم'];
+// Login is handled by the independent auth script above.\nconst names=['بيانات الشيفت','الأعمال المنفذة','حالة المبنى','أعطال الصيانة','المتابعة','المخاطر','التسليم'];
 const namesEn=['Shift details','Completed tasks','Building status','Maintenance','Follow-up','Risks','Sign-off'];
 const systems=['الكهرباء / Electrical','التكييف / HVAC','الحريق والإنذار / Fire & Alarm','المصاعد / Elevators'];
 const sectors=['النظافة / Cleaning','الصيانة / Maintenance','الأمن والسلامة / Security & Safety'];
