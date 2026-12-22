@@ -1447,7 +1447,16 @@ footer{color:#71849d}
       }
       sessionStorage.setItem("f16_session", data.token);
       password.value = "";
-      window.location.reload();
+      button.textContent = "جارٍ فتح النظام...";
+      /* Validate the new token and reveal the app in-place; avoid a reload race. */
+      if (typeof window.checkF16Session === "function") {
+        await window.checkF16Session();
+        if (document.body.classList.contains("auth-locked")) {
+          if (message && !message.textContent) message.textContent = "تم تسجيل الدخول لكن تعذر فتح الجلسة. حاول مرة أخرى أو تواصل مع المسؤول.";
+        }
+      } else {
+        window.location.reload();
+      }
     } catch (error) {
       if (message) message.textContent = error.name === "AbortError"
         ? "انتهت مهلة الاتصال بالخادم. حاول مرة أخرى."
