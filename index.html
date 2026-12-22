@@ -3076,6 +3076,8 @@ function showAuthenticated(user) {
     notice.textContent = "التقارير تُحفظ في الأرشيف الخاص على GitHub، ويمكن للمستخدمين المصرّح لهم الوصول إليها من أجهزتهم بعد تسجيل الدخول.";
   }
 }
+/* Explicitly expose the app-opening function to the independent sign-in handler. */
+window.showAuthenticated = showAuthenticated;
 
 function showLogin() {
   document.body.classList.add("auth-locked");
