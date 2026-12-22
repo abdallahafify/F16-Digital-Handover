@@ -1448,12 +1448,11 @@ footer{color:#71849d}
       sessionStorage.setItem("f16_session", data.token);
       password.value = "";
       button.textContent = "جارٍ فتح النظام...";
-      /* Validate the new token and reveal the app in-place; avoid a reload race. */
-      if (typeof window.checkF16Session === "function") {
-        await window.checkF16Session();
-        if (document.body.classList.contains("auth-locked")) {
-          if (message && !message.textContent) message.textContent = "تم تسجيل الدخول لكن تعذر فتح الجلسة. حاول مرة أخرى أو تواصل مع المسؤول.";
-        }
+      /* The login endpoint has already authenticated this user and issued the token.
+         Reveal the app using that verified response; do not make a second network
+         request to /api/me during sign-in. The session is revalidated on page load. */
+      if (typeof window.showAuthenticated === "function") {
+        window.showAuthenticated(data.user);
       } else {
         window.location.reload();
       }
@@ -3099,9 +3098,10 @@ async function checkF16Session() {
     }
     showAuthenticated(data.user);
   } catch (error) {
-    sessionStorage.removeItem("f16_session");
+    /* A temporary network failure does not prove that the stored token is invalid.
+       Keep it so the user can retry validation without being forced to sign in again. */
     showLogin();
-    setAuthMessage(error.name === "AbortError" ? "استغرق الاتصال بالخادم وقتًا طويلًا. سجّل الدخول مرة أخرى." : "تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.");
+    setAuthMessage(error.name === "AbortError" ? "استغرق الاتصال بالخادم وقتًا طويلًا. حاول تحديث الصفحة مرة أخرى." : "تعذر التحقق من الجلسة بسبب مشكلة اتصال مؤقتة. حاول تحديث الصفحة مرة أخرى.");
   }
   })();
   try { await f16SessionCheckPromise; }
