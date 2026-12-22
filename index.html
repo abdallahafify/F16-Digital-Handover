@@ -1448,12 +1448,18 @@ footer{color:#71849d}
       sessionStorage.setItem("f16_session", data.token);
       password.value = "";
       button.textContent = "جارٍ فتح النظام...";
-      /* The login endpoint has already authenticated this user and issued the token.
-         Reveal the app using that verified response; do not make a second network
-         request to /api/me during sign-in. The session is revalidated on page load. */
-      if (typeof window.showAuthenticated === "function") {
-        window.showAuthenticated(data.user);
-      } else {
+      /* Authentication succeeded. Keep UI startup errors separate from network errors. */
+      try {
+        if (typeof window.showAuthenticated === "function") {
+          window.showAuthenticated(data.user);
+          if (document.body.classList.contains("auth-locked")) {
+            window.location.reload();
+          }
+        } else {
+          window.location.reload();
+        }
+      } catch (uiError) {
+        console.error("F16 sign-in succeeded, but the app could not open in-place:", uiError);
         window.location.reload();
       }
     } catch (error) {
