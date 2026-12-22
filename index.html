@@ -1056,6 +1056,253 @@ footer{color:#71849d}
 #tabInteractive.active{color:#fff!important;background:linear-gradient(120deg,#0e7490,#164e63)!important;border-color:#38bdf8!important}
 @media(max-width:900px){#interactiveView .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#interactiveView{padding:10px;border-radius:16px}#interactiveView>.card:first-child{padding:18px}#interactiveView .dash-charts{grid-template-columns:1fr}#interactiveView .int-highlights{grid-template-columns:1fr}#interactiveView .int-bar-button{grid-template-columns:80px 1fr 28px}}
+
+
+/* F16 Executive Dashboard Redesign — presentation layer only */
+#interactiveView{
+  --dash-bg:#091321;
+  --dash-panel:#101e31;
+  --dash-panel-2:#14253b;
+  --dash-line:rgba(148,174,204,.17);
+  --dash-muted:#93a8c2;
+  --dash-accent:#55c4e8;
+  padding:clamp(16px,2vw,26px);
+  border:1px solid rgba(113,151,190,.18);
+  border-radius:22px;
+  background:
+    radial-gradient(ellipse at 5% 0%,rgba(56,189,248,.11),transparent 34%),
+    radial-gradient(ellipse at 100% 8%,rgba(225,29,72,.08),transparent 28%),
+    linear-gradient(145deg,#08111f 0%,#0b1728 55%,#0e1b2e 100%);
+  box-shadow:0 24px 60px rgba(0,0,0,.24);
+}
+#interactiveView .int-dashboard-main{
+  padding:0;
+  background:transparent;
+}
+#interactiveView .int-hero{
+  min-height:154px;
+  gap:22px;
+  margin-bottom:16px;
+  padding:24px 28px;
+  border:1px solid rgba(125,211,252,.2);
+  border-radius:18px;
+  background:
+    radial-gradient(circle at 76% 20%,rgba(56,189,248,.16),transparent 25%),
+    linear-gradient(112deg,#142b46 0%,#10223a 58%,#17243a 100%);
+  box-shadow:inset 0 1px rgba(255,255,255,.055),0 16px 34px rgba(0,0,0,.18);
+}
+#interactiveView .int-hero:after{
+  width:250px;height:250px;inset-inline-end:17%;top:-145px;
+  border-color:rgba(125,211,252,.1);
+  box-shadow:0 0 0 24px rgba(125,211,252,.022),0 0 0 50px rgba(125,211,252,.016);
+}
+#interactiveView .int-hero-brand{
+  min-width:116px;padding-inline:0 20px;
+  border-inline:0;border-inline-end:1px solid rgba(125,211,252,.28);
+}
+#interactiveView:not(.is-en) .int-hero-brand{
+  border-inline-end:0;border-inline-start:1px solid rgba(125,211,252,.28);
+  padding-inline:20px 0;
+}
+#interactiveView .int-hero-brand strong{
+  font-size:40px;letter-spacing:-2.5px;
+  text-shadow:0 0 24px rgba(56,189,248,.22);
+}
+#interactiveView .int-hero-brand span{
+  margin-top:5px;color:#b7cbe1;font-size:9px;letter-spacing:.7px;
+}
+#interactiveView .int-eyebrow{
+  color:#7dd3fc;font-size:9px;letter-spacing:2px;
+}
+#interactiveView .int-hero h2{
+  margin:8px 0 5px;font-size:clamp(22px,2.3vw,31px);
+  line-height:1.2;letter-spacing:0;
+}
+#interactiveView .int-hero p{font-size:12px;color:#aebfd3}
+#interactiveView .int-hero-plane{
+  font-size:66px;color:rgba(147,197,253,.52);
+  filter:drop-shadow(0 10px 18px rgba(56,189,248,.18));
+}
+#interactiveView .int-refresh{
+  align-self:center;margin:0;padding:10px 14px;
+  border:1px solid rgba(125,211,252,.3);border-radius:10px;
+  background:rgba(7,20,36,.62);color:#d9f2ff;
+  font-size:10px;font-weight:800;
+}
+#interactiveView .int-date-filter{
+  display:grid;grid-template-columns:auto minmax(0,1fr);
+  align-items:center;gap:10px 22px;margin-bottom:16px;
+  padding:13px 16px;border:1px solid var(--dash-line);
+  border-radius:14px;background:linear-gradient(110deg,#13243a,#0e1b2d);
+  box-shadow:0 9px 22px rgba(0,0,0,.12);
+}
+#interactiveView .int-date-filter-title{min-width:175px}
+#interactiveView .int-date-filter-title>span{
+  width:36px;height:36px;border-radius:10px;
+  background:rgba(56,189,248,.12);color:#7dd3fc;
+}
+#interactiveView .int-date-filter-title strong{font-size:11px}
+#interactiveView .int-date-filter-title small{font-size:9px}
+#interactiveView .int-date-fields{gap:9px}
+#interactiveView .int-date-fields label{min-width:130px;font-size:9px;color:#b7c8dc}
+#interactiveView .int-date-fields input{
+  min-height:35px;padding:6px 9px;border:1px solid #344a64;
+  border-radius:8px;background:#0a1728;font-size:10px;
+}
+#interactiveView .int-date-apply,#interactiveView .int-date-reset{
+  min-height:35px;padding:7px 13px!important;border-radius:8px!important;
+  font-size:10px!important;
+}
+#interactiveView .int-date-apply{
+  background:linear-gradient(120deg,#0e7490,#2563eb)!important;
+  box-shadow:0 5px 14px rgba(14,116,144,.18);
+}
+#interactiveView .int-date-reset{
+  background:#1a2d45!important;border-color:#344a64!important;
+}
+#interactiveView .int-date-summary,#interactiveView .int-date-error{
+  grid-column:1/-1;font-size:9px;
+}
+#interactiveView .int-kpis{
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:12px;margin:0 0 16px;
+}
+#interactiveView .int-kpi{
+  min-height:122px;padding:15px 16px;
+  grid-template-columns:38px minmax(0,1fr);
+  column-gap:10px;border:1px solid rgba(148,174,204,.18);
+  border-radius:15px;background:linear-gradient(145deg,#172b44,#101d30 82%);
+  box-shadow:0 10px 24px rgba(0,0,0,.14);
+}
+#interactiveView .int-kpi:after{
+  width:100px;height:100px;inset-inline-end:-35px;bottom:-48px;
+  border:1px solid rgba(125,211,252,.09);background:rgba(56,189,248,.025);
+}
+#interactiveView .int-kpi:hover{
+  transform:translateY(-3px);border-color:rgba(125,211,252,.42);
+  box-shadow:0 16px 28px rgba(0,0,0,.2);
+}
+#interactiveView .int-kpi-icon{
+  width:38px;height:38px;border:1px solid rgba(125,211,252,.13);
+  border-radius:11px;background:rgba(56,189,248,.1);color:#8bdcf6;
+}
+#interactiveView .int-kpi-green .int-kpi-icon{color:#86efac;background:rgba(34,197,94,.1)}
+#interactiveView .int-kpi-purple .int-kpi-icon{color:#c4b5fd;background:rgba(139,92,246,.12)}
+#interactiveView .int-kpi-orange .int-kpi-icon{color:#fdba74;background:rgba(249,115,22,.12)}
+#interactiveView .int-kpi-indigo .int-kpi-icon{color:#a5b4fc;background:rgba(99,102,241,.13)}
+#interactiveView .int-kpi small{font-size:10px;color:#b6c8dc}
+#interactiveView .int-kpi strong{font-size:29px;letter-spacing:-.5px}
+#interactiveView .int-kpi em{font-size:8px;letter-spacing:1.1px;color:#8198b4}
+#interactiveView .int-chart-grid{
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:14px;
+}
+#interactiveView .int-panel{
+  grid-column:span 6;min-height:260px;padding:18px 19px;
+  border:1px solid var(--dash-line);border-radius:16px;
+  background:linear-gradient(145deg,rgba(19,36,57,.98),rgba(12,25,42,.98));
+  box-shadow:0 12px 26px rgba(0,0,0,.13);
+}
+#interactiveView .int-panel:before{
+  height:2px;background:linear-gradient(90deg,transparent,rgba(85,196,232,.42),transparent);
+}
+#interactiveView #intWorkersPanel{grid-column:span 7}
+#interactiveView #intShiftsPanel{grid-column:span 5}
+#interactiveView #intTrendPanel{grid-column:span 5}
+#interactiveView #intRankingPanel{grid-column:span 7}
+#interactiveView #intIssuesPanel{grid-column:span 5}
+#interactiveView #intRecentIssuesPanel{grid-column:span 7}
+#interactiveView .int-panel:hover{border-color:rgba(125,211,252,.28)}
+#interactiveView .int-panel-head{
+  align-items:center;margin-bottom:14px;padding-bottom:12px;
+  border-bottom:1px solid rgba(148,174,204,.13);
+}
+#interactiveView .int-panel-tag{font-size:8px;letter-spacing:1.45px;color:#7daecc}
+#interactiveView .int-panel-head h3{font-size:15px;margin-top:5px;letter-spacing:0}
+#interactiveView .int-panel-symbol{
+  width:34px;height:34px;border-radius:10px;
+  background:rgba(56,189,248,.09);border-color:rgba(125,211,252,.17);
+}
+#interactiveView .int-top-performer{
+  padding:6px 10px;border-color:rgba(245,190,80,.28);
+  background:rgba(146,96,14,.13);color:#f7d58a;font-size:9px;
+}
+#interactiveView .int-chart-area{min-height:190px;padding:6px 0}
+#interactiveView .int-bars{
+  height:220px;gap:12px;padding:15px 10px 0;
+  border-color:rgba(148,174,204,.2);
+  background:repeating-linear-gradient(to top,transparent 0,transparent 43px,rgba(148,163,184,.075) 44px);
+}
+#interactiveView .int-bar-value{font-size:11px}
+#interactiveView .int-bar-track{width:min(66%,48px);background:rgba(148,163,184,.075)}
+#interactiveView .int-bar-name{font-size:9px;color:#b1c2d6}
+#interactiveView .int-donut-layout{gap:18px;min-height:205px}
+#interactiveView .int-donut{width:154px;height:154px}
+#interactiveView .int-donut:after{inset:22px;background:#112138}
+#interactiveView .int-donut-center{font-size:25px}
+#interactiveView .int-legend{gap:12px;min-width:120px}
+#interactiveView .int-legend-row{gap:9px;font-size:10px;color:#c7d6e7}
+#interactiveView .int-legend-row b{font-size:10px}
+#interactiveView .int-trend-svg{min-height:190px}
+#interactiveView .int-trend-line{stroke:#55c4e8;stroke-width:3}
+#interactiveView .int-trend-area{fill:rgba(85,196,232,.12)}
+#interactiveView .int-trend-point{fill:#0f2035;stroke:#7dd3fc;stroke-width:2.5}
+#interactiveView .int-trend-label{fill:#9bb0c9;font-size:10px}
+#interactiveView .int-trend-value{fill:#f1f7ff;font-size:11px}
+#interactiveView .int-ranking-table{min-width:520px;font-size:10px}
+#interactiveView .int-ranking-table th{
+  padding:11px 10px;background:#192e48;color:#cfe7f6;
+  border-bottom:1px solid rgba(125,211,252,.16);
+}
+#interactiveView .int-ranking-table td{
+  padding:10px;border-bottom:1px solid rgba(148,174,204,.11);
+}
+#interactiveView .int-ranking-table tbody tr:nth-child(odd){background:rgba(255,255,255,.018)}
+#interactiveView .int-ranking-table tbody tr:hover{background:rgba(56,189,248,.055)}
+#interactiveView .int-issue-row{padding:14px 5px}
+#interactiveView .int-issue-title{font-size:12px;line-height:1.6}
+#interactiveView .int-issue-meta,#interactiveView .int-issue-response{font-size:10px;line-height:1.55}
+#interactiveView .int-status{
+  margin-top:15px;padding:11px 14px;border-radius:11px;
+  border-color:rgba(125,211,252,.13);background:rgba(7,19,35,.45);
+  color:#9bb0c9;font-size:10px;
+}
+#interactiveView .int-empty{min-height:175px;color:#a4b8ce}
+#interactiveView .int-empty p{font-size:11px}
+@media(max-width:1250px){
+  #interactiveView .int-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #interactiveView #intWorkersPanel,#interactiveView #intShiftsPanel,
+  #interactiveView #intTrendPanel,#interactiveView #intRankingPanel,
+  #interactiveView #intIssuesPanel,#interactiveView #intRecentIssuesPanel{grid-column:span 6}
+}
+@media(max-width:900px){
+  #interactiveView{padding:12px;border-radius:15px}
+  #interactiveView .int-hero{min-height:0;padding:17px;gap:12px;flex-wrap:wrap}
+  #interactiveView .int-hero-brand{min-width:76px;padding-inline-end:10px}
+  #interactiveView:not(.is-en) .int-hero-brand{padding-inline:10px 0}
+  #interactiveView .int-hero-brand strong{font-size:28px}
+  #interactiveView .int-hero-plane{display:none}
+  #interactiveView .int-refresh{margin-inline-start:auto}
+  #interactiveView .int-date-filter{grid-template-columns:1fr}
+  #interactiveView .int-date-fields{justify-content:flex-start;flex-wrap:wrap}
+  #interactiveView .int-date-fields label{flex:1;min-width:125px}
+  #interactiveView .int-date-summary,#interactiveView .int-date-error{grid-column:1}
+  #interactiveView .int-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #interactiveView .int-kpi{min-height:105px;padding:11px}
+  #interactiveView .int-chart-grid{grid-template-columns:1fr}
+  #interactiveView #intWorkersPanel,#interactiveView #intShiftsPanel,
+  #interactiveView #intTrendPanel,#interactiveView #intRankingPanel,
+  #interactiveView #intIssuesPanel,#interactiveView #intRecentIssuesPanel{grid-column:1}
+  #interactiveView .int-panel{min-height:0;padding:15px}
+}
+@media(max-width:520px){
+  #interactiveView .int-kpis{grid-template-columns:1fr}
+  #interactiveView .int-kpi{min-height:88px}
+  #interactiveView .int-refresh{width:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  #interactiveView .int-kpi{transition:none}
+}
 </style>
 </head>
 <body class="auth-locked">
