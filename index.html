@@ -2846,7 +2846,183 @@ function reportHTML(r,print=false){
     const translations = [["لا توجد بيانات مسجلة / No entries recorded","لا توجد بيانات مسجلة"],["لا توجد بيانات / No data","لا توجد بيانات"],["INTERNAL DOCUMENT","مستند داخلي"],["SHIFT HANDOVER RECORD","سجل تسليم واستلام الشيفت"],["FACILITY MANAGEMENT","إدارة المرافق"],["Shift Handover Report · إدارة المرافق والخدمات المساندة","تقرير تسليم واستلام الشيفت · إدارة المرافق والخدمات المساندة"],["التاريخ / Date","التاريخ"],["الشيفت / Shift","الشيفت"],["حالة المبنى / Building status","حالة المبنى"],["المسؤول المسلّم / Handed over by","المسؤول المسلّم"],["المسؤول المستلم / Received by","المسؤول المستلم"],["المسمى الوظيفي / Job title","المسمى الوظيفي"],["الأعمال المنفذة / Completed Tasks","الأعمال المنفذة"],["حالة المبنى والتشغيل / Building & Operations","حالة المبنى والتشغيل"],["النظام / System","النظام"],["الحالة / Status","الحالة"],["ملاحظات / Remarks","ملاحظات"],["القوى العاملة / Workforce","القوى العاملة"],["القطاع / Sector","القطاع"],["العدد والملاحظات / Headcount & details","العدد والملاحظات"],["أعطال وملاحظات الصيانة / Maintenance Snags","أعطال وملاحظات الصيانة"],["الوصف / Description","الوصف"],["الأولوية / Priority","الأولوية"],["رقم البلاغ / Ticket","رقم البلاغ"],["الإبلاغ / Reported","الإبلاغ"],["الإجراء / Response","الإجراء"],["مهام الشيفت التالي / Next Shift Follow-ups","مهام الشيفت التالي"],["المهمة / Action","المهمة"],["المخاطر والتصعيد / Risks & Escalation","المخاطر والتصعيد"],["تأكيد التسليم والاستلام / Handover Sign-off","تأكيد التسليم والاستلام"],["طلبات العميل والشكاوى:","طلبات العميل والشكاوى:"],["أعطال التشغيل:","أعطال التشغيل:"],["MEP & Safety Systems","أنظمة MEP والسلامة"],["System checks","فحوصات الأنظمة"],["Completed tasks","الأعمال المنفذة"],["Recorded issues","الأعطال المسجلة"],["Follow-ups","مهام المتابعة"],["Building & Operations","حالة المبنى والتشغيل"],["Customer requests & complaints:","طلبات العميل والشكاوى:"],["Operational issues:","أعطال التشغيل:"],["Workforce","القوى العاملة"],["Headcount & details","العدد والملاحظات"],["Maintenance Snags","أعطال وملاحظات الصيانة"],["Next Shift Follow-ups","مهام الشيفت التالي"],["Risks & Escalation","المخاطر والتصعيد"],["Escalation status:","حالة التصعيد:"],["Handover Sign-off","تأكيد التسليم والاستلام"],["Print / Save as PDF","طباعة / حفظ كملف PDF"],["F16 Facility Management · Confidential / Internal Use","F16 إدارة المرافق · سري / للاستخدام الداخلي"],["Submitted:","وقت الإرسال:"]];
     translations.forEach(([arText,enText]) => { reportHtml = reportHtml.replaceAll(arText,enText); });
     reportHtml = reportHtml.replace('<html lang="ar" dir="rtl">','<html lang="en" dir="ltr">');
-    reportHtml = reportHtml.replace('</style>','body{direction:ltr}.clean-list{direction:ltr}.clean-list li{padding:4px 0 4px 18px}.clean-list li::before{left:0;right:auto}td,th{text-align:left}.doc-label{text-align:right}</style>');
+    reportHtml = reportHtml.replace('</style>','body{direction:ltr}.clean-list{direction:ltr}.clean-list li{padding:4px 0 4px 18px}.clean-list li::before{left:0;right:auto}td,th{text-align:left}.doc-label{text-align:right}
+/* F16 COMMAND CENTER — full dashboard visual rebuild */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--f16-cyan:#54d6f2;--f16-mint:#55e0bd;--f16-amber:#f4bd68;--f16-violet:#a99bff}
+.wrap:has(#interactiveView:not(.hidden)){max-width:1580px;padding:22px clamp(14px,2.2vw,34px) 54px}
+#interactiveView{
+  --dash-bg:#080e19;--dash-panel:#111d2d;--dash-panel-2:#152438;
+  --dash-line:rgba(145,174,207,.16);--dash-muted:#91a6bf;
+  --dash-accent:#54d6f2;
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:clamp(16px,2.1vw,30px);
+  border:1px solid rgba(115,153,192,.17);border-radius:28px;
+  color:#edf5ff;
+  background:
+    radial-gradient(ellipse at 4% 0%,rgba(45,174,220,.14),transparent 32%),
+    radial-gradient(ellipse at 98% 8%,rgba(124,91,230,.12),transparent 28%),
+    linear-gradient(145deg,#080e19 0%,#0b1422 48%,#0d1929 100%);
+  box-shadow:0 28px 75px rgba(1,7,16,.38);
+  font-family:'DM Sans','Segoe UI',sans-serif;
+}
+#interactiveView:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(rgba(148,180,214,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(148,180,214,.055) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,black,transparent 78%)}
+#interactiveView .int-dashboard-shell,#interactiveView .int-dashboard-main{width:100%;max-width:none;padding:0;margin:0;background:transparent}
+#interactiveView .int-dashboard-main{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+#interactiveView .int-hero{
+  grid-column:1/-1;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:26px;min-height:190px;margin:0;padding:30px 34px;
+  overflow:hidden;border:1px solid rgba(84,214,242,.22);border-radius:22px;
+  background:radial-gradient(circle at 72% 45%,rgba(84,214,242,.13),transparent 24%),linear-gradient(110deg,#142a40 0%,#102338 48%,#15233d 100%);
+  box-shadow:0 18px 42px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.07)
+}
+#interactiveView .int-hero:before{content:"";position:absolute;width:370px;height:370px;border:1px solid rgba(84,214,242,.10);border-radius:50%;inset-inline-end:13%;top:-245px;box-shadow:0 0 0 34px rgba(84,214,242,.025),0 0 0 72px rgba(84,214,242,.018)}
+#interactiveView .int-hero:after{content:"";position:absolute;inset-inline-end:0;bottom:0;width:34%;height:3px;background:linear-gradient(90deg,transparent,#54d6f2,#55e0bd)}
+#interactiveView .int-hero-brand{position:relative;z-index:1;min-width:128px;padding:0 26px 0 0;border-inline-end:1px solid rgba(130,190,220,.27)}
+#interactiveView:not(.is-en) .int-hero-brand{padding:0 0 0 26px;border-inline-end:0;border-inline-start:1px solid rgba(130,190,220,.27)}
+#interactiveView .int-hero-brand strong{font-family:Manrope,sans-serif;font-size:58px;line-height:1;font-weight:800;letter-spacing:-4px;color:#65ddf5;text-shadow:0 0 32px rgba(84,214,242,.24)}
+#interactiveView .int-hero-brand span{display:block;margin-top:9px;font-size:9px;letter-spacing:1.7px;color:#b5cce0;text-transform:uppercase}
+#interactiveView .int-hero-copy{position:relative;z-index:1}
+#interactiveView .int-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#65ddf5;font-size:9px;font-weight:800;letter-spacing:2.2px}
+#interactiveView .int-eyebrow:before{content:"";width:20px;height:2px;background:#55e0bd;border-radius:4px}
+#interactiveView .int-hero h2{margin:12px 0 7px;font-family:Manrope,sans-serif;font-size:clamp(25px,2.5vw,36px);font-weight:800;line-height:1.15;letter-spacing:-.8px;color:#f5f9ff}
+#interactiveView .int-hero p{margin:0;color:#a9bfd4;font-size:13px;letter-spacing:.1px}
+#interactiveView .int-hero-plane{display:none}
+#interactiveView .int-refresh{position:relative;z-index:2;align-self:center;white-space:nowrap;padding:12px 17px;margin:0;border:1px solid rgba(101,221,245,.3);border-radius:12px;background:rgba(5,17,30,.56);color:#dff8ff;font-size:11px;font-weight:800;box-shadow:0 7px 18px rgba(0,0,0,.12)}
+#interactiveView .int-refresh:hover{background:rgba(34,112,139,.34);border-color:#54d6f2;transform:translateY(-2px)}
+#interactiveView .int-date-filter{
+  grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;
+  margin:0;padding:13px 18px;border:1px solid var(--dash-line);border-radius:16px;
+  background:linear-gradient(110deg,rgba(18,34,53,.96),rgba(14,27,44,.96));box-shadow:0 10px 26px rgba(0,0,0,.13)
+}
+#interactiveView .int-date-filter-title{display:flex;align-items:center;gap:11px;min-width:190px}
+#interactiveView .int-date-filter-title>span{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(84,214,242,.17);border-radius:11px;background:rgba(84,214,242,.1);color:#65ddf5;font-size:19px}
+#interactiveView .int-date-filter-title strong{display:block;color:#edf6ff;font-size:11px}
+#interactiveView .int-date-filter-title small{display:block;margin-top:3px;color:#8199b3;font-size:9px}
+#interactiveView .int-date-fields{display:flex;align-items:end;justify-content:flex-end;gap:9px;flex-wrap:nowrap}
+#interactiveView .int-date-fields label{display:grid;gap:5px;min-width:135px;margin:0;color:#a9bfd4;font-size:9px;font-weight:700}
+#interactiveView .int-date-fields input{width:100%;min-height:37px;padding:7px 10px;border:1px solid #30465e;border-radius:9px;background:#091626;color:#e9f5ff;color-scheme:dark;font-size:10px}
+#interactiveView .int-date-apply,#interactiveView .int-date-reset{min-height:37px;padding:8px 13px!important;border-radius:9px!important;font-size:10px!important;white-space:nowrap}
+#interactiveView .int-date-apply{background:linear-gradient(120deg,#0e8ca9,#2875cb)!important;box-shadow:0 6px 16px rgba(14,140,169,.2)}
+#interactiveView .int-date-reset{background:#1a2b40!important;border:1px solid #344a62!important;color:#d0dfef!important}
+#interactiveView .int-date-summary{grid-column:1/-1;margin:0;color:#7892ac;font-size:9px}
+#interactiveView .int-date-error{grid-column:1/-1;margin:0;color:#fda4af;font-size:10px}
+#interactiveView .int-kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0}
+#interactiveView .int-kpi{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  min-height:148px;padding:20px 21px 18px;overflow:hidden;border:1px solid rgba(137,169,204,.17);border-radius:18px;
+  background:linear-gradient(145deg,rgba(22,40,62,.98),rgba(14,27,44,.98));box-shadow:0 12px 28px rgba(0,0,0,.17);
+  transition:transform .2s,border-color .2s,box-shadow .2s
+}
+#interactiveView .int-kpi:before{content:"";position:absolute;z-index:-1;inset-inline-start:0;top:0;width:100%;height:3px;background:var(--kpi-accent,#54d6f2);opacity:.9}
+#interactiveView .int-kpi:after{content:"";position:absolute;z-index:-1;width:125px;height:125px;inset-inline-end:-55px;bottom:-62px;border:1px solid color-mix(in srgb,var(--kpi-accent,#54d6f2) 24%,transparent);border-radius:50%;background:color-mix(in srgb,var(--kpi-accent,#54d6f2) 7%,transparent);box-shadow:0 0 0 18px color-mix(in srgb,var(--kpi-accent,#54d6f2) 3%,transparent)}
+#interactiveView .int-kpi:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--kpi-accent,#54d6f2) 48%,transparent);box-shadow:0 19px 35px rgba(0,0,0,.25)}
+#interactiveView .int-kpi-blue{--kpi-accent:#54d6f2}
+#interactiveView .int-kpi-green{--kpi-accent:#55e0bd}
+#interactiveView .int-kpi-purple{--kpi-accent:#aa9aff}
+#interactiveView .int-kpi-orange{--kpi-accent:#f4bd68}
+#interactiveView .int-kpi-indigo{--kpi-accent:#8da8ff}
+#interactiveView .int-kpi-icon{position:absolute;inset-inline-end:18px;top:18px;display:grid;place-items:center;width:42px;height:42px;border:1px solid color-mix(in srgb,var(--kpi-accent) 25%,transparent);border-radius:13px;background:color-mix(in srgb,var(--kpi-accent) 11%,transparent);color:var(--kpi-accent);font-size:21px}
+#interactiveView .int-kpi small{margin:0 48px 10px 0;color:#a8bdd2;font-size:11px;font-weight:700}
+#interactiveView:not(.is-en) .int-kpi small{margin:0 0 10px 48px}
+#interactiveView .int-kpi strong{font-family:Manrope,sans-serif;font-size:clamp(30px,2.5vw,39px);font-weight:800;line-height:1.05;letter-spacing:-1px;color:#f5f9ff}
+#interactiveView .int-kpi em{margin-top:9px;color:#718aa5;font-size:8px;font-style:normal;font-weight:800;letter-spacing:1.5px}
+#interactiveView .int-chart-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin:0}
+#interactiveView .int-panel{
+  position:relative;min-width:0;min-height:290px;padding:21px 22px;overflow:hidden;
+  border:1px solid rgba(139,171,205,.16);border-radius:19px;
+  background:linear-gradient(150deg,rgba(19,35,55,.98),rgba(12,24,40,.99));
+  box-shadow:0 13px 30px rgba(0,0,0,.16);transition:border-color .2s,transform .2s,box-shadow .2s
+}
+#interactiveView .int-panel:before{content:"";position:absolute;top:0;inset-inline:24px;height:1px;background:linear-gradient(90deg,transparent,rgba(84,214,242,.48),transparent)}
+#interactiveView .int-panel:hover{border-color:rgba(84,214,242,.34);box-shadow:0 18px 36px rgba(0,0,0,.22);transform:translateY(-2px)}
+#interactiveView #intWorkersPanel{grid-column:span 8;min-height:340px}
+#interactiveView #intShiftsPanel{grid-column:span 4;min-height:340px}
+#interactiveView #intTrendPanel{grid-column:span 7;min-height:320px}
+#interactiveView #intIssuesPanel{grid-column:span 5;min-height:320px}
+#interactiveView #intRankingPanel{grid-column:1/-1;min-height:300px}
+#interactiveView .int-panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:0 0 15px;border-bottom:1px solid rgba(139,171,205,.13)}
+#interactiveView .int-panel-tag{color:#6f9fba;font-size:8px;font-weight:800;letter-spacing:1.8px}
+#interactiveView .int-panel-head h3{margin:6px 0 0;color:#f0f6ff;font-family:Manrope,sans-serif;font-size:16px;font-weight:800;letter-spacing:-.2px}
+#interactiveView .int-panel-symbol{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(84,214,242,.18);border-radius:12px;background:rgba(84,214,242,.08);color:#65ddf5;font-size:17px}
+#interactiveView .int-red-symbol{border-color:rgba(251,113,133,.2);background:rgba(251,113,133,.08);color:#fb91a4}
+#interactiveView .int-gold-symbol{border-color:rgba(244,189,104,.22);background:rgba(244,189,104,.09);color:#f4bd68}
+#interactiveView .int-top-performer{padding:8px 12px;border:1px solid rgba(244,189,104,.24);border-radius:999px;background:rgba(146,96,14,.13);color:#f6d18f;font-size:9px;font-weight:800;white-space:nowrap}
+#interactiveView .int-chart-area{min-height:220px;padding:7px 0}
+#interactiveView .int-bars{height:245px;gap:clamp(8px,1.5vw,20px);padding:17px 13px 0;border-color:rgba(139,171,205,.16);background:repeating-linear-gradient(to top,transparent 0,transparent 48px,rgba(148,163,184,.07) 49px)}
+#interactiveView .int-bar-value{color:#eaf7ff;font-size:11px;font-weight:800}
+#interactiveView .int-bar-track{width:min(66%,54px);border:1px solid rgba(148,163,184,.08);border-radius:9px 9px 3px 3px;background:rgba(148,163,184,.07)}
+#interactiveView .int-bar-fill{border-radius:8px 8px 2px 2px;background:linear-gradient(180deg,#69e1f4 0%,#218ebc 100%);box-shadow:0 0 16px rgba(84,214,242,.18)}
+#interactiveView .int-bar-name{color:#9db2c9;font-size:9px;font-weight:700}
+#interactiveView .int-donut-layout{gap:17px;min-height:225px}
+#interactiveView .int-donut{width:min(170px,15vw);height:min(170px,15vw);min-width:128px;min-height:128px}
+#interactiveView .int-donut:after{inset:24px;background:#122238;box-shadow:inset 0 0 18px rgba(0,0,0,.2)}
+#interactiveView .int-donut-center{color:#f3f8ff;font-family:Manrope,sans-serif;font-size:27px;font-weight:800}
+#interactiveView .int-legend{gap:14px;min-width:100px}
+#interactiveView .int-legend-row{gap:9px;color:#b7c9dc;font-size:10px}
+#interactiveView .int-legend-row b{color:#f1f7ff;font-size:11px}
+#interactiveView .int-trend-svg{min-height:220px}
+#interactiveView .int-trend-line{stroke:#54d6f2;stroke-width:3.5;filter:drop-shadow(0 2px 5px rgba(84,214,242,.28))}
+#interactiveView .int-trend-area{fill:rgba(84,214,242,.12)}
+#interactiveView .int-trend-point{fill:#102239;stroke:#7ce7f7;stroke-width:3}
+#interactiveView .int-trend-label{fill:#91a9c2;font-size:10px}
+#interactiveView .int-trend-value{fill:#f3f8ff;font-size:11px;font-weight:800}
+#interactiveView .int-ranking-table{width:100%;min-width:650px;border-collapse:separate;border-spacing:0;font-size:11px}
+#interactiveView .int-ranking-table th{padding:14px 13px;background:#172b42;color:#9fdff0;border-bottom:1px solid rgba(84,214,242,.19);font-size:9px;font-weight:800;letter-spacing:.6px}
+#interactiveView .int-ranking-table th:first-child{border-radius:10px 0 0 0}
+#interactiveView .int-ranking-table th:last-child{border-radius:0 10px 0 0}
+#interactiveView .int-ranking-table td{padding:14px 13px;border-bottom:1px solid rgba(139,171,205,.11);color:#d1deec;font-size:11px}
+#interactiveView .int-ranking-table tbody tr:nth-child(odd){background:rgba(255,255,255,.018)}
+#interactiveView .int-ranking-table tbody tr:hover{background:rgba(84,214,242,.07)}
+#interactiveView .int-ranking-table tbody tr:last-child td{border-bottom:0}
+#interactiveView .int-issue-row{padding:15px 5px;border-bottom:1px solid rgba(139,171,205,.12)}
+#interactiveView .int-issue-title{color:#eaf2fb;font-size:12px;line-height:1.65}
+#interactiveView .int-issue-meta,#interactiveView .int-issue-response{color:#8fa6bf;font-size:10px;line-height:1.6}
+#interactiveView .int-status{grid-column:1/-1;margin:0;padding:12px 16px;border:1px solid rgba(139,171,205,.13);border-radius:12px;background:rgba(7,17,30,.65);color:#829ab4;font-size:10px}
+#interactiveView .int-empty{min-height:190px;color:#91a8c1}
+#interactiveView .int-empty p{font-size:11px}
+#interactiveView .int-table-wrap{overflow:auto;border:1px solid rgba(139,171,205,.12);border-radius:12px}
+#interactiveView #intRecentIssuesPanel{display:none!important}
+#interactiveView #intIssuesPanel{grid-column:span 5}
+@media(max-width:1250px){
+  #interactiveView .int-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #interactiveView #intWorkersPanel{grid-column:span 7}
+  #interactiveView #intShiftsPanel{grid-column:span 5}
+  #interactiveView #intTrendPanel{grid-column:span 7}
+  #interactiveView #intIssuesPanel{grid-column:span 5}
+}
+@media(max-width:900px){
+  .wrap:has(#interactiveView:not(.hidden)){padding:12px 9px 36px}
+  #interactiveView{padding:12px;border-radius:17px}
+  #interactiveView .int-dashboard-main{gap:11px}
+  #interactiveView .int-hero{grid-template-columns:auto minmax(0,1fr);min-height:0;padding:18px;gap:14px}
+  #interactiveView .int-hero-brand{min-width:70px;padding-inline-end:12px}
+  #interactiveView:not(.is-en) .int-hero-brand{padding-inline:0 12px}
+  #interactiveView .int-hero-brand strong{font-size:32px}
+  #interactiveView .int-hero-brand span{font-size:7px;letter-spacing:.8px}
+  #interactiveView .int-hero h2{font-size:21px}
+  #interactiveView .int-refresh{grid-column:1/-1;justify-self:start}
+  #interactiveView .int-date-filter{grid-template-columns:1fr;gap:11px;padding:13px}
+  #interactiveView .int-date-fields{justify-content:flex-start;flex-wrap:wrap}
+  #interactiveView .int-date-fields label{flex:1;min-width:120px}
+  #interactiveView .int-date-summary,#interactiveView .int-date-error{grid-column:1}
+  #interactiveView .int-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #interactiveView .int-kpi{min-height:112px;padding:15px}
+  #interactiveView .int-kpi strong{font-size:28px}
+  #interactiveView .int-chart-grid{grid-template-columns:1fr;gap:11px}
+  #interactiveView #intWorkersPanel,#interactiveView #intShiftsPanel,#interactiveView #intTrendPanel,#interactiveView #intRankingPanel,#interactiveView #intIssuesPanel{grid-column:1;min-height:0}
+  #interactiveView .int-panel{padding:15px}
+  #interactiveView .int-bars{height:195px}
+  #interactiveView .int-donut{width:145px;height:145px}
+}
+@media(max-width:520px){
+  #interactiveView .int-kpis{grid-template-columns:1fr}
+  #interactiveView .int-kpi{min-height:92px}
+  #interactiveView .int-refresh{width:auto}
+}
+@media(prefers-reduced-motion:reduce){#interactiveView .int-kpi,#interactiveView .int-panel{transition:none}}
+
+</style>');
   } else {
     const translations = [['INTERNAL DOCUMENT','مستند داخلي'],['SHIFT HANDOVER RECORD','سجل تسليم واستلام الشيفت'],['FACILITY MANAGEMENT','إدارة المرافق'],['Shift Handover Report','تقرير تسليم واستلام الشيفت'],['Date','التاريخ'],['Shift','الشيفت'],['Building status','حالة المبنى'],['Handed over by','المسؤول المسلّم'],['Received by','المسؤول المستلم'],['Job title','المسمى الوظيفي'],['Completed Tasks','الأعمال المنفذة'],['System checks','فحوصات الأنظمة'],['Recorded issues','الأعطال المسجلة'],['Follow-ups','مهام المتابعة'],['Building & Operations','حالة المبنى والتشغيل'],['Customer requests & complaints:','طلبات العميل والشكاوى:'],['Operational issues:','أعطال التشغيل:'],['MEP & Safety Systems','أنظمة MEP والسلامة'],['System','النظام'],['Status','الحالة'],['Remarks','ملاحظات'],['Workforce','القوى العاملة'],['Sector','القطاع'],['Headcount & details','العدد والملاحظات'],['Maintenance Snags','أعطال وملاحظات الصيانة'],['Description','الوصف'],['Priority','الأولوية'],['Ticket','رقم البلاغ'],['Reported','الإبلاغ'],['Response','الإجراء'],['Next Shift Follow-ups','مهام الشيفت التالي'],['Action','المهمة'],['Risks & Escalation','المخاطر والتصعيد'],['Escalation status:','حالة التصعيد:'],['Handover Sign-off','تأكيد التسليم والاستلام'],['Print / Save as PDF','طباعة / حفظ كملف PDF'],['Confidential / Internal Use','سري / للاستخدام الداخلي'],['Submitted:','وقت الإرسال:']];
     translations.forEach(([enText,arText]) => { reportHtml = reportHtml.replaceAll(enText,arText); });
